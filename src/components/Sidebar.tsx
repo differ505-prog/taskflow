@@ -145,10 +145,10 @@ export function Sidebar({ onOpenSettings, onOpenListForm, editingList, onEditLis
               <button
                 key={item.view}
                 onClick={() => setCurrentView(item.view)}
-                className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition-all duration-150 group ${isInbox && active ? "inbox-active-glow" : ""}`}
+                className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition-all duration-150 group hover:bg-[var(--hover-bg)] ${isInbox && active ? "inbox-active-glow" : ""}`}
                 style={
                   active
-                    ? { background: "neutral-100 dark:bg-neutral-800", color: "var(--text-primary)" }
+                    ? { background: "var(--surface-hover)", color: "var(--text-primary)" }
                     : { color: "var(--text-secondary)" }
                 }
               >
@@ -177,10 +177,10 @@ export function Sidebar({ onOpenSettings, onOpenListForm, editingList, onEditLis
           {/* Pinned */}
           <button
             onClick={() => setCurrentView("pinned")}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition-all duration-150 group"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition-all duration-150 group hover:bg-[var(--hover-bg)]"
             style={
               isActive("pinned")
-                ? { background: "neutral-100 dark:bg-neutral-800", color: "var(--text-primary)" }
+                ? { background: "var(--surface-hover)", color: "var(--text-primary)" }
                 : { color: "var(--text-secondary)" }
             }
             title="跨清單收集所有置頂任務"

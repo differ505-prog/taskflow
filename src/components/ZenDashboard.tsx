@@ -916,7 +916,7 @@ function EmptyState() {
         <div
           className="absolute inset-0 rounded-full"
           style={{
-            background: "radial-gradient(circle, rgba(var(--accent-warm-start-rgb, 167 139 250) / 0.25) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgb(var(--accent-warm-start-rgb, 167 139 250) / 0.25) 0%, transparent 70%)",
             animation: "zen-glow 3s ease-in-out infinite",
           }}
           aria-hidden
@@ -924,7 +924,7 @@ function EmptyState() {
         <div
           className="absolute inset-4 rounded-full"
           style={{
-            background: "radial-gradient(circle, rgba(var(--accent-warm-end-rgb, 250 204 21) / 0.15) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgb(var(--accent-warm-end-rgb, 250 204 21) / 0.15) 0%, transparent 70%)",
             animation: "zen-glow 3s ease-in-out infinite 0.5s",
           }}
           aria-hidden

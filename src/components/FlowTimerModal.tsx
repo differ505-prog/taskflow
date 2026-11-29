@@ -238,7 +238,7 @@ export function FlowTimerModal({ isOpen, onClose }: FlowTimerModalProps) {
             <div className="flex flex-col items-center gap-2">
               <div
                 className="group/omnibox-modal relative w-20 h-20 rounded-full overflow-hidden border transition-all flex items-center justify-center bg-[var(--brand-tint)]"
-                style={{ borderColor: "rgba(var(--brand-rgb), 0.3)", boxShadow: "0 0 24px rgba(var(--brand-rgb), 0.25)" }}
+                style={{ borderColor: "rgb(var(--brand-rgb) / 0.3)", boxShadow: "0 0 24px rgb(var(--brand-rgb) / 0.25)" }}
               >
                 {zenFlow.state.isPlaying ? <Pause className="w-8 h-8 text-[var(--brand)]" /> : <Play className="w-8 h-8 text-[var(--brand)] ml-1" />}
                 

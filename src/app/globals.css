@@ -29,10 +29,12 @@
   --surface-sidebar: #F3F2EE;
 
   /* 陰影 — 極度柔和，多層次表達深度 */
+  --shadow-color: rgba(0, 0, 0, 0.06);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
   --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-xl: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
   --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.10);
 
   /* 文字灰階 — 嚴格的對比度層次 */
@@ -72,10 +74,10 @@
    */
   --accent-warm-start: #7BA8F5;  /* 精品藍 */
   --accent-warm-end: #5E8FE8;     /* 深海藍 */
-  --accent-warm-start-rgb: 123, 168, 245;
-  --accent-warm-end-rgb: 94, 143, 232;
+  --accent-warm-start-rgb: 123 168 245;
+  --accent-warm-end-rgb: 94 143 232;
   --accent-warm-pink: #EC4899;
-  --accent-warm-pink-rgb: 236, 72, 153;
+  --accent-warm-pink-rgb: 236 72 153;
   --accent-warm-tint: rgba(123 168 245 / 0.10);
   --accent-warm-glow: rgba(123 168 245 / 0.25);
 
@@ -125,7 +127,7 @@
   --priority-medium-ring: rgba(251, 191, 36, 0.30);
 
   /* 心流紫色光暈 */
-  --flow-glow-color: 192, 38, 211;
+  --flow-glow-color: 192 38 211;
   --flow-glow: rgba(192, 38, 211, 0.25);
 
   --surface: #1C1C1E;
@@ -134,13 +136,15 @@
   --surface-elevated: #2C2C2E;
   --surface-sidebar: #1A1A1C;
 
-  --flow-glow-color: 192, 38, 211;
+  --flow-glow-color: 192 38 211;
   --flow-glow: rgba(192, 38, 211, 0.35);
 
+  --shadow-color: rgba(0, 0, 0, 0.32);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.15);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.22);
   --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.30);
   --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.40);
+  --shadow-xl: 0 12px 32px rgba(0, 0, 0, 0.50), 0 2px 8px rgba(0, 0, 0, 0.32);
   --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.48);
 
   --text-primary: #F5F5F7;
@@ -167,10 +171,10 @@
   /* 暖色強調 — 深色模式加亮 */
   --accent-warm-start: #A8C4FA;
   --accent-warm-end: #93B8F8;
-  --accent-warm-start-rgb: 168, 196, 250;
-  --accent-warm-end-rgb: 147, 184, 248;
+  --accent-warm-start-rgb: 168 196 250;
+  --accent-warm-end-rgb: 147 184 248;
   --accent-warm-pink: #F0ABFC;
-  --accent-warm-pink-rgb: 240, 171, 252;
+  --accent-warm-pink-rgb: 240 171 252;
   --accent-warm-tint: rgba(168 196 250 / 0.10);
   --accent-warm-glow: rgba(147 184 248 / 0.20);
 }
@@ -291,7 +295,7 @@
   .btn-primary:hover {
     background: var(--brand-hover);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(var(--brand-rgb), 0.20);
+    box-shadow: 0 4px 12px rgb(var(--brand-rgb) / 0.20);
   }
 
   /* Zen 模式暖色 Primary CTA */
@@ -313,10 +317,10 @@
                 box-shadow 200ms ease;
   }
 
-  .btn-primary-zen.btn-primary-zen:hover {
+  .btn-primary-zen:hover {
     background: var(--accent-warm-end);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(var(--accent-warm-start-rgb), 0.20);
+    box-shadow: 0 4px 12px rgb(var(--accent-warm-start-rgb) / 0.20);
   }
 
   .btn-primary-zen.btn-primary-zen:active {
@@ -692,13 +696,13 @@
   .fab-zen:hover {
     background: var(--accent-warm-end);
     transform: scale(1.08) translateY(-2px);
-    box-shadow: 0 8px 24px rgba(var(--accent-warm-start-rgb), 0.60), 0 4px 12px rgba(0,0,0,0.16);
+    box-shadow: 0 8px 24px rgb(var(--accent-warm-start-rgb) / 0.60), 0 4px 12px rgba(0,0,0,0.16);
   }
 
   .fab-zen:active {
     background: #4A7BD4;
     transform: scale(0.94);
-    box-shadow: 0 2px 8px rgba(var(--accent-warm-start-rgb), 0.40);
+    box-shadow: 0 2px 8px rgb(var(--accent-warm-start-rgb) / 0.40);
   }
 
   /* Bottom Navigation */
@@ -724,11 +728,12 @@
     align-items: center;
     justify-content: center;
     gap: 3px;
-    padding: 6px 4px;
+    padding: 6px 2px;
     border-radius: var(--radius-md);
     color: var(--text-tertiary);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 500;
+    letter-spacing: -0.01em;
     cursor: pointer;
     transition: color 180ms ease, background 180ms ease;
     -webkit-tap-highlight-color: transparent;
@@ -737,7 +742,8 @@
     min-height: 44px;
     background: none;
     border: none;
-    flex: 1;
+    flex: 1 1 0;
+    max-width: 84px;
   }
 
   .bottom-nav-item:active {
@@ -746,6 +752,12 @@
 
   .bottom-nav-item.active {
     color: var(--brand);
+  }
+
+  .bottom-nav-item:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+    border-radius: var(--radius-md);
   }
 
   .bottom-nav-badge {
@@ -1002,16 +1014,16 @@
 @keyframes focus-breathe {
   0%, 100% {
     box-shadow:
-      0 2px 8px rgba(var(--accent-warm-start-rgb, 167 139 250) / 0.10),
-      0 8px 24px rgba(var(--accent-warm-end-rgb, 129 140 248) / 0.06),
-      0 0 0 1px rgba(var(--accent-warm-start-rgb, 167 139 250) / 0.08);
+      0 2px 8px rgb(var(--accent-warm-start-rgb, 167 139 250) / 0.10),
+      0 8px 24px rgb(var(--accent-warm-end-rgb, 129 140 248) / 0.06),
+      0 0 0 1px rgb(var(--accent-warm-start-rgb, 167 139 250) / 0.08);
   }
   50% {
     box-shadow:
-      0 4px 16px rgba(var(--accent-warm-start-rgb, 167 139 250) / 0.16),
-      0 16px 40px rgba(var(--accent-warm-end-rgb, 129 140 248) / 0.10),
-      0 0 0 1px rgba(var(--accent-warm-start-rgb, 167 139 250) / 0.12),
-      0 0 32px rgba(var(--accent-warm-end-rgb, 129 140 248) / 0.08);
+      0 4px 16px rgb(var(--accent-warm-start-rgb, 167 139 250) / 0.16),
+      0 16px 40px rgb(var(--accent-warm-end-rgb, 129 140 248) / 0.10),
+      0 0 0 1px rgb(var(--accent-warm-start-rgb, 167 139 250) / 0.12),
+      0 0 32px rgb(var(--accent-warm-end-rgb, 129 140 248) / 0.08);
   }
 }
 
@@ -1022,10 +1034,10 @@
 .focus-card-hover:hover {
   transform: translateY(-3px) scale(1.01);
   box-shadow:
-    0 8px 32px rgba(var(--accent-warm-start-rgb, 167 139 250) / 0.18),
-    0 24px 64px rgba(var(--accent-warm-end-rgb, 129 140 248) / 0.12),
-    0 0 0 1px rgba(var(--accent-warm-start-rgb, 167 139 250) / 0.14),
-    0 0 48px rgba(var(--accent-warm-end-rgb, 129 140 248) / 0.12) !important;
+    0 8px 32px rgb(var(--accent-warm-start-rgb, 167 139 250) / 0.18),
+    0 24px 64px rgb(var(--accent-warm-end-rgb, 129 140 248) / 0.12),
+    0 0 0 1px rgb(var(--accent-warm-start-rgb, 167 139 250) / 0.14),
+    0 0 48px rgb(var(--accent-warm-end-rgb, 129 140 248) / 0.12) !important;
 }
 
 /* 完成波紋 — 點完成時泛開一圈漣漪 */
@@ -1042,7 +1054,7 @@
   inset: 0;
   border-radius: inherit;
   animation: complete-ripple 700ms ease-out forwards;
-  background: radial-gradient(circle at center, rgba(var(--accent-warm-start-rgb, 167 139 250) / 0.20) 0%, transparent 70%);
+  background: radial-gradient(circle at center, rgb(var(--accent-warm-start-rgb, 167 139 250) / 0.20) 0%, transparent 70%);
 }
 @keyframes complete-ripple {
   0% { opacity: 0; transform: scale(0.85); }

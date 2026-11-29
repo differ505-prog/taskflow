@@ -83,3 +83,14 @@
 - [x] **Step 5.1–5.3**：導入 `@tanstack/react-query` + `QueryProvider.tsx` 掛入 `AppProviders.tsx`，遷移 `useExternalCalendar.ts`（完整回傳 `lastError` 與 unmount `cancelQueries`），拆解 `AppShell.tsx`（2,027 行 → 1,376 行）為 `AppShellHeader.tsx`、`InboxTaskSections.tsx` 等純展示元件
 - [x] **Step 6.1**：Build Gate 全綠驗收：`tsc` exit 0、`vitest` 27 檔 / 295 測試全綠、`next build` 36/36 頁零警告、`check:sw` exit 0、紅線掃描 0 命中
 - [x] **Step 1.2 / 1.5 收尾**：經用戶確認後，透過 Vercel CLI 輪換 `NEXT_PUBLIC_VAPID_PUBLIC_KEY`、`VAPID_PRIVATE_KEY`、`INTERNAL_PUSH_SECRET`（`production` + `preview`）並同步更新 `src/lib/push/vapid.ts`，且以 `git rm` 移除根目錄 34 支歷史臨時腳本
+
+
+## 外觀上市成熟度升級 ＋ 今日檢核框雙重根因修復（6.8 → 9.2｜Round 2 驗收通過，2026-11-29）
+- [x] **Step 1**：`tailwind.config.ts` 補齊 `darkMode: ["class", '[data-theme="dark"]']` 與 `var(--font-tc)`；`src/app/globals.css` 補齊雙主題 `--shadow-color`/`--shadow-xl` 並統一空白分隔 RGB 變數；修復 `Sidebar.tsx`、`EmptyState.tsx`、`waitlist/page.tsx`、`FlowTimerModal.tsx`、`StatusWindow.tsx` 全部 CSS 壞鏈；`layout.tsx` 載入 `Noto_Sans_TC`
+- [x] **Step 2**：安裝 `clsx`、`tailwind-merge`、`vaul`，建立 `src/lib/cn.ts` 與 `src/components/ui/`（`Drawer.tsx`、`Card.tsx`、`Badge.tsx`），將 `AIShredPreviewSheet.tsx`（含 44px 熱區、`Pencil` Lucide 圖示、IME 防護）與 `WrapUpReflectionSheet.tsx` 遷移至 `vaul` 手勢抽屜
+- [x] **Step 3**：`BottomNavigation.tsx` 精簡至 5 槽導覽（`收集箱/今天/禪/日曆/更多`、11px 字級、44px 熱區），修正 `moreTriggerRef` 二次點擊關閉與移除重複入口
+- [x] **Step 4**：安裝 `cmdk`，升級 `GlobalSearchBar.tsx` 為 Radix Dialog + `cmdk` 全站指令面板（`/` 或 `⌘J` 避開 `⌘K` 快速捕捉、支援子任務與描述 `keywords`、中文 IME `stopPropagation` 防護）
+- [x] **Step 5**：重塑 `LandingPage.tsx` 雙欄商業門面（品牌合規 `bg-white dark:bg-[#F5F5F7] text-[#1C1C1E]` Google 登入鈕、訪客入口、可互動打勾禪模式預覽卡、3 張核心價值卡、`prefers-reduced-motion`）
+- [x] **Step 6**：安裝 `recharts`，升級 `StatsClient.tsx` 新增近 7 天完成節奏柱狀圖（`minWidth={0}` 與深淺 Token Tooltip）、`StatsSkeleton` 骨架屏、本地時區統一（`getLocalToday`/`toLocalDateString`）與空狀態 `<Link href="/">` 主 CTA
+- [x] **Step 7**：全站 Build Gate 全綠驗證（`tsc --noEmit` exit 0、`vitest` 28 檔 / 300 測試全綠、`next build` 36/36 頁通過、`npm run check:sw` exit 0、`rgb(var(...)` 壞鏈 0 命中）
+- [x] **Step 8**：修復「今天」清單檢核框無法完成任務之雙重根因（`TasksProvider.tsx` `completeRecurringAndClone`/`escapeTask` 改讀 `tasksRef.current` + `getLocalToday()`、`AppShell.tsx` 新增 `resolveSharedId` 統一 5 個 `route*` handler、`TaskListItem.tsx` 檢核框補 `type="button"` / `relative z-20` / `onPointerDown` 停止冒泡）

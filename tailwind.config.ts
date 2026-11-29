@@ -1,6 +1,8 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  // 深色模式：class 策略 + data-theme 屬性雙軌（與 globals.css 的 [data-theme="dark"] 對應）
+  darkMode: ["class", '[data-theme="dark"]'],
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -26,7 +28,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "var(--font-tc)", "system-ui", "sans-serif"],
       },
       boxShadow: {
         "soft-sm": "0 1px 3px 0 var(--shadow-color)",

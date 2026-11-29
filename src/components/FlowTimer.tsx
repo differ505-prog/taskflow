@@ -167,7 +167,7 @@ export function FlowTimer() {
           }}
           aria-label={zenFlow.state.isPlaying ? "心流音樂播放中 🎵" : "點這裡播放心流音樂 🎵"}
           title={zenFlow.state.isPlaying ? "心流音樂暫停 🎵" : (isRunning ? "點這裡播放心流音樂 🎵" : "請先開啟心流計時器")}
-          className={`group/omnibox relative flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border border-[var(--brand)]/30 bg-[var(--brand-tint)] shadow-[0_0_12px_rgba(var(--flow-glow-color,var(--brand-rgb)),0.25)] transition-all ${
+          className={`group/omnibox relative flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border border-[var(--brand)]/30 bg-[var(--brand-tint)] shadow-[0_0_12px_rgb(var(--flow-glow-color,var(--brand-rgb))/0.25)] transition-all ${
             isRunning ? "hover:scale-105 active:scale-95 cursor-pointer" : "cursor-not-allowed opacity-60"
           }`}
         >

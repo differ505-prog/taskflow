@@ -1,16 +1,23 @@
 "use client";
 
 import { useMemo, useEffect, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import {
+  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell,
+} from "recharts";
+import {
   Sparkles, CheckCircle2, Flame, Trophy,
-  TrendingUp, Calendar, Star, Zap,
-  Lock, ArrowUpRight, Heart
+  TrendingUp, TrendingDown, Calendar, Star, Zap,
+  Lock, ArrowUpRight, Heart, Minus
 } from "lucide-react";
 import { Task } from "@/lib/types";
 import { getTasks } from "@/lib/storage";
+import { getLocalToday, toLocalDateString } from "@/lib/dateUtils";
 import { useAuth } from "@/lib/AuthContext";
 import { useRhythmSettings } from "@/hooks/useRhythmSettings";
+import { Skeleton } from "@/components/Skeleton";
+import { Badge } from "@/components/ui/Badge";
 
 function useTaskStats() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -39,8 +46,10 @@ function calcWeeklyDone(tasks: Task[]): { thisWeek: number; lastWeek: number; be
 
   tasks.forEach((t) => {
     if (t.status === "done" && t.completedAt) {
-      const d = t.completedAt.split("T")[0];
-      dayCount[d] = (dayCount[d] || 0) + 1;
+      // completedAt 為 UTC ISO 字串，須轉成本地日期後比對，
+      // 否則 UTC+8 凌晨 0–8 點會與本地日曆錯位 1 天
+      const key = toLocalDateString(new Date(t.completedAt));
+      dayCount[key] = (dayCount[key] || 0) + 1;
     }
   });
 
@@ -49,7 +58,8 @@ function calcWeeklyDone(tasks: Task[]): { thisWeek: number; lastWeek: number; be
   let bestDay = { date: "", count: 0 };
 
   Object.entries(dayCount).forEach(([date, count]) => {
-    const d = new Date(date);
+    // date 已是本地日期字串，補成當地 00:00 再比對週界線
+    const d = new Date(`${date}T00:00:00`);
     if (d >= startOfThisWeek) thisWeek += count;
     else if (d >= startOfLastWeek) lastWeek += count;
 
@@ -60,8 +70,7 @@ function calcWeeklyDone(tasks: Task[]): { thisWeek: number; lastWeek: number; be
 }
 
 // 里程碑訊息
-const MILESTONES = [
-  { threshold: 1, emoji: "🌱", message: "好的開始！完成第一個任務" },
+const MILESTONES = [  { threshold: 1, emoji: "🌱", message: "好的開始！完成第一個任務" },
   { threshold: 5, emoji: "⭐", message: "5 個任務已被消滅" },
   { threshold: 10, emoji: "🎯", message: "雙位數達成！你是認真的" },
   { threshold: 25, emoji: "🔥", message: "25 個任務完成，節奏正在形成" },
@@ -81,10 +90,122 @@ function formatDate(dateStr: string): string {
   const yesterday = new Date(today);
   yesterday.setDate(today.getDate() - 1);
 
-  if (dateStr === today.toISOString().split("T")[0]) return "今天";
-  if (dateStr === yesterday.toISOString().split("T")[0]) return "昨天";
+  if (dateStr === getLocalToday()) return "今天";
+  if (dateStr === toLocalDateString(yesterday)) return "昨天";
 
   return `${d.getMonth() + 1}/${d.getDate()} ${["日", "一", "二", "三", "四", "五", "六"][d.getDay()]}`;
+}
+
+/** 近 7 天完成節奏資料 */
+interface RhythmPoint {
+  /** YYYY-MM-DD */
+  date: string;
+  /** 軸標籤（星期） */
+  label: string;
+  /** 完整標籤（Tooltip 用） */
+  fullLabel: string;
+  count: number;
+}
+
+/**
+ * 計算近 7 天（今天往回推）的每日完成數
+ * 回傳固定 7 個資料點（含 0 完成的日子），讓圖表節奏完整可讀
+ */
+function calcRhythm(tasks: Task[]): RhythmPoint[] {
+  const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+  const dayCount: Record<string, number> = {};
+
+  tasks.forEach((t) => {
+    if (t.status === "done" && t.completedAt) {
+      // completedAt 為 UTC ISO 字串，須轉成本地日期後比對，
+      // 否則 UTC+8 凌晨 0–8 點會與本地日曆錯位 1 天
+      const key = toLocalDateString(new Date(t.completedAt));
+      dayCount[key] = (dayCount[key] || 0) + 1;
+    }
+  });
+
+  const points: RhythmPoint[] = [];
+  const now = new Date();
+
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    points.push({
+      date: key,
+      label: WEEKDAYS[d.getDay()],
+      fullLabel: `${d.getMonth() + 1}/${d.getDate()}（週${WEEKDAYS[d.getDay()]}）`,
+      count: dayCount[key] || 0,
+    });
+  }
+  return points;
+}
+
+/** 圖表用 Tooltip — 深淺主題皆走 CSS Token */
+function RhythmTooltip({
+  active,
+  payload,
+}: {
+  active?: boolean;
+  payload?: Array<{ payload: RhythmPoint }>;
+}) {
+  if (!active || !payload || payload.length === 0) return null;
+  const point = payload[0].payload;
+  return (
+    <div
+      className="rounded-lg px-3 py-2 text-[12px]"
+      style={{
+        background: "var(--surface-elevated)",
+        border: "1px solid var(--border)",
+        boxShadow: "var(--shadow-md)",
+      }}
+    >
+      <p style={{ color: "var(--text-tertiary)" }}>{point.fullLabel}</p>
+      <p className="font-semibold tabular-nums" style={{ color: "var(--text-primary)" }}>
+        完成 {point.count} 個任務
+      </p>
+    </div>
+  );
+}
+
+/** 統計頁載入骨架屏 — 取代純 spinner */
+function StatsSkeleton() {
+  return (
+    <div
+      className="min-h-screen"
+      style={{ background: "var(--surface-muted)" }}
+      role="status"
+      aria-label="載入中"
+    >
+      <header className="sticky top-0 z-40 glass">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3 h-16">
+            <Skeleton className="w-8 h-8 rounded-xl" />
+            <Skeleton className="h-4 w-28" />
+          </div>
+        </div>
+      </header>
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="card px-5 py-5 space-y-3">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-8 w-16" />
+              <Skeleton className="h-3 w-28" />
+            </div>
+          ))}
+        </div>
+        <div className="card px-5 py-5 space-y-4">
+          <Skeleton className="h-3 w-32" />
+          <Skeleton className="h-[200px] w-full rounded-xl" />
+        </div>
+        <div className="card px-5 py-5 space-y-3">
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="h-4 w-40" />
+        </div>
+      </main>
+    </div>
+  );
 }
 
 export default function StatsClient() {
@@ -97,8 +218,10 @@ export default function StatsClient() {
     if (!isLoaded) return null;
 
     const done = tasks.filter((t) => t.status === "done");
-    const todayKey = new Date().toISOString().split("T")[0];
-    const todayDone = done.filter((t) => t.completedAt?.split("T")[0] === todayKey).length;
+    const todayKey = getLocalToday();
+    const todayDone = done.filter(
+      (t) => t.completedAt && toLocalDateString(new Date(t.completedAt)) === todayKey
+    ).length;
     const weekly = calcWeeklyDone(tasks);
     const doneCount = done.length;
     const milestone = getMilestoneMessage(doneCount);
@@ -132,15 +255,13 @@ export default function StatsClient() {
         };
       });
 
-    return { doneCount, todayDone, weekly, milestone, thisWeekPct, outputTotals, totalFocusMinutes, themeStats };
+    const rhythm = calcRhythm(tasks);
+
+    return { doneCount, todayDone, weekly, milestone, thisWeekPct, outputTotals, totalFocusMinutes, themeStats, rhythm };
   }, [tasks, isLoaded, rhythmSettings.themeDays]);
 
   if (!isLoaded) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="spinner" role="status" aria-label="載入中" />
-      </div>
-    );
+    return <StatsSkeleton />;
   }
 
   // Free 用戶鎖定畫面（但給一個免費預覽）
@@ -230,16 +351,10 @@ export default function StatsClient() {
             </div>
             <h1 className="text-[17px] font-semibold text-[var(--text-primary)]">多巴胺金庫</h1>
             {!isFree && (
-              <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide"
-                style={{
-                  background: isPro ? "rgba(245, 158, 11, 0.12)" : "var(--surface-muted)",
-                  color: isPro ? "#F59E0B" : "var(--text-tertiary)",
-                }}
-              >
+              <Badge tone={isPro ? "warning" : "neutral"}>
                 <Sparkles className="w-3 h-3" aria-hidden="true" />
                 {isPro ? "PRO" : isAdmin ? "Admin" : "Beta"}
-              </span>
+              </Badge>
             )}
           </div>
         </div>
@@ -317,9 +432,20 @@ export default function StatsClient() {
             </div>
             {stats && stats.thisWeekPct !== 0 && (
               <div className="flex items-center gap-1 mt-1.5">
-                <ArrowUpRight className="w-3.5 h-3.5" style={{ color: stats.thisWeekPct > 0 ? "var(--status-success)" : "var(--status-danger)" }} aria-hidden="true" />
-                <span className="text-[12px]" style={{ color: stats.thisWeekPct > 0 ? "var(--status-success)" : "var(--status-danger)" }}>
-                  {Math.abs(stats.thisWeekPct)}% {stats.thisWeekPct > 0 ? "vs 上週" : "vs 上週"}
+                {stats.thisWeekPct > 0 ? (
+                  <ArrowUpRight className="w-3.5 h-3.5" style={{ color: "var(--status-success)" }} aria-hidden="true" />
+                ) : (
+                  <TrendingDown className="w-3.5 h-3.5" style={{ color: "var(--text-tertiary)" }} aria-hidden="true" />
+                )}
+                <span
+                  className="text-[12px]"
+                  style={{
+                    color: stats.thisWeekPct > 0 ? "var(--status-success)" : "var(--text-tertiary)",
+                  }}
+                >
+                  {stats.thisWeekPct > 0
+                    ? `較上週 +${stats.thisWeekPct}%`
+                    : `較上週 -${Math.abs(stats.thisWeekPct)}%`}
                 </span>
               </div>
             )}
@@ -349,6 +475,100 @@ export default function StatsClient() {
             </p>
           </motion.div>
         </div>
+
+        {/* 近 7 天完成節奏 — 互動式圓角柱狀圖 */}
+        {stats && (
+          <motion.div
+            className="card px-5 py-5"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.16 }}
+          >
+            <div className="flex items-center justify-between mb-1">
+              <p className="text-[12px] font-medium uppercase tracking-wide" style={{ color: "var(--text-tertiary)" }}>
+                近 7 天完成節奏
+              </p>
+              <span className="text-[11px] tabular-nums" style={{ color: "var(--text-tertiary)" }}>
+                共 {stats.rhythm.reduce((sum, p) => sum + p.count, 0)} 個
+              </span>
+            </div>
+
+            {stats.rhythm.some((p) => p.count > 0) ? (
+              <>
+                <div className="w-full h-[200px]" role="img" aria-label="近 7 天完成節奏柱狀圖">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                    <BarChart
+                      data={stats.rhythm}
+                      margin={{ top: 12, right: 4, bottom: 0, left: -22 }}
+                    >
+                      <XAxis
+                        dataKey="label"
+                        tickLine={false}
+                        axisLine={false}
+                        tick={{ fill: "var(--text-tertiary)", fontSize: 11 }}
+                        dy={4}
+                      />
+                      <YAxis
+                        tickLine={false}
+                        axisLine={false}
+                        allowDecimals={false}
+                        tick={{ fill: "var(--text-tertiary)", fontSize: 11 }}
+                        width={44}
+                      />
+                      <Tooltip
+                        content={<RhythmTooltip />}
+                        cursor={{ fill: "var(--hover-bg)" }}
+                      />
+                      <Bar
+                        dataKey="count"
+                        radius={[8, 8, 4, 4]}
+                        maxBarSize={40}
+                        animationDuration={600}
+                      >
+                        {stats.rhythm.map((point) => (
+                          <Cell
+                            key={point.date}
+                            fill={
+                              point.count > 0 ? "var(--brand)" : "var(--surface-hover)"
+                            }
+                          />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <p className="text-[12px] mt-1" style={{ color: "var(--text-tertiary)" }}>
+                  {stats.rhythm[6].count > 0
+                    ? "今天已經有進度 — 節奏正在形成。"
+                    : "今天還沒開始，選一件最小的先動手。"}
+                </p>
+              </>
+            ) : (
+              /* 零紀錄 — 溫柔空狀態引導 */
+              <div className="py-10 text-center">
+                <div
+                  className="w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center"
+                  style={{ background: "var(--brand-tint)", color: "var(--brand)" }}
+                  aria-hidden="true"
+                >
+                  <Zap className="w-5 h-5" />
+                </div>
+                <p className="text-[13px] font-medium mb-1" style={{ color: "var(--text-primary)" }}>
+                  節奏還沒開始
+                </p>
+                <p className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                  完成第一個任務，這裡就會長出你的節奏。
+                </p>
+                <Link
+                  href="/"
+                  className="btn-primary inline-flex items-center justify-center min-h-[44px] px-5 mt-4 text-[13px] font-medium"
+                >
+                  前往禪模式開始第一件
+                </Link>
+              </div>
+            )}
+          </motion.div>
+        )}
 
         {/* 產出區 */}
         {stats && (
@@ -418,14 +638,19 @@ export default function StatsClient() {
                   <div className="flex flex-col items-center gap-1">
                     <TrendingUp className="w-5 h-5" style={{ color: "var(--status-success)" }} aria-hidden="true" />
                     <span className="text-[13px] font-medium" style={{ color: "var(--status-success)" }}>+{stats.thisWeekPct}%</span>
+                    <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>較上週</span>
                   </div>
                 ) : stats.thisWeekPct < 0 ? (
                   <div className="flex flex-col items-center gap-1">
-                    <TrendingUp className="w-5 h-5 rotate-180" style={{ color: "var(--status-danger)" }} aria-hidden="true" />
-                    <span className="text-[13px] font-medium" style={{ color: "var(--status-danger)" }}>{stats.thisWeekPct}%</span>
+                    <TrendingDown className="w-5 h-5" style={{ color: "var(--text-tertiary)" }} aria-hidden="true" />
+                    <span className="text-[13px] font-medium" style={{ color: "var(--text-secondary)" }}>-{Math.abs(stats.thisWeekPct)}%</span>
+                    <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>較上週</span>
                   </div>
                 ) : (
-                  <span className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>持平</span>
+                  <div className="flex flex-col items-center gap-1">
+                    <Minus className="w-5 h-5" style={{ color: "var(--text-tertiary)" }} aria-hidden="true" />
+                    <span className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>持平</span>
+                  </div>
                 )}
               </div>
               <div className="text-center">

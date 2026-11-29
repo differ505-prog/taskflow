@@ -258,8 +258,10 @@ export function TaskListItem({
 
       {/* Checkbox */}
       <button
+        type="button"
         onClick={handleCheckboxClick}
-        className="touch-target -ml-2.5 -mt-2 flex-shrink-0 transition-transform hover:scale-110 active:scale-95 z-10"
+        onPointerDown={(e) => e.stopPropagation()}
+        className="touch-target -ml-2.5 -mt-2 flex-shrink-0 transition-transform hover:scale-110 active:scale-95 relative z-20"
         aria-label={isDone ? "標記未完成" : "標記完成"}
       >
         {isDone ? (

@@ -26,7 +26,7 @@ import {
   getSharedLists,
   SharedListData,
 } from "../storage";
-import { toLocalDateString } from "../dateUtils";
+import { getLocalToday, toLocalDateString } from "../dateUtils";
 import {
   saveTask as savePersonalTask,
   batchSaveTasks as batchSavePersonalTasks,
@@ -652,10 +652,10 @@ export function TasksProvider({
 
   const escapeTask = useCallback(
     (id: string) => {
-      const task = tasks.find((t) => t.id === id);
+      const task = tasksRef.current.find((t) => t.id === id);
       if (!task) return;
       if (task.recurrence) {
-        const baseFrom = task.dueDate || new Date().toISOString().split("T")[0];
+        const baseFrom = task.dueDate || getLocalToday();
         const { dueDate: nextDate, startDate: nextStartDate } = getNextRecurrenceDate(
           baseFrom,
           task.recurrence,
@@ -674,7 +674,7 @@ export function TasksProvider({
         updateTask(id, { dueDate: undefined });
       }
     },
-    [tasks, updateTask]
+    [updateTask]
   );
 
   // ── SubTasks ──────────────────────────────────────────────────
@@ -733,9 +733,11 @@ export function TasksProvider({
   // ── completeRecurringAndClone ─────────────────────────────────
   const completeRecurringAndClone = useCallback(
     (taskId: string) => {
-      const task = tasks.find((t) => t.id === taskId);
+      // 必須讀 tasksRef.current：此 callback 的依賴陣列不含 tasks，
+      // 若用 tasks 閉包會永遠拿到初始空陣列，導致循環任務點檢核框靜默無反應
+      const task = tasksRef.current.find((t) => t.id === taskId);
       if (!task?.recurrence) return;
-      const baseFrom = task.dueDate || new Date().toISOString().split("T")[0];
+      const baseFrom = task.dueDate || getLocalToday();
       const { dueDate: nextDate, startDate: nextStartDate } = getNextRecurrenceDate(
         baseFrom,
         task.recurrence,

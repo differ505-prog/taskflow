@@ -131,3 +131,14 @@ Tailwind 與 CSS Token 嚴格一致，禁止任意混用非標準圓角：
 3. **Error 與 Empty 狀態**：表單驗證錯誤套用 `.input-error`（`--status-danger` 邊框 + 10% 外光暈）；空狀態須提供清晰引導與操作入口（如禪模式 `zen-glow` 呼吸動畫）。
 4. **禪模式與專注微互動**：`.focus-card-breathe`（4s 呼吸光暈）、`.focus-complete-ripple`（700ms 完成漣漪）、`.inbox-active-glow`（2.4s 收件匣脈動）。
 5. **動態減弱 (Reduced Motion)**：持續性呼吸/脈動動畫須在 `@media (prefers-reduced-motion: reduce)` 中停用 `animation: none`。
+
+---
+
+## 6. 商業上市品質與品牌合規規範 (Commercial Launch Standards)
+
+1. **雙主題與 Tailwind 對齊**：`tailwind.config.ts` 必須配置 `darkMode: ["class", '[data-theme="dark"]']`，RGB 變數一律使用空白分隔（如 `94 116 214`）並以 `rgb(var(--token-rgb) / alpha)` 呼叫，禁止混用逗號與斜線。
+2. **繁中跨平台字體棧**：同時載入 `Inter` (`--font-sans`) 與 `Noto_Sans_TC` (`--font-tc`)，確保 macOS / Windows / Android 繁中視覺一致。
+3. **第三方登入按鈕合規**：Google 登入按鈕採高對比淺底（`#FFFFFF` / 深色模式 `#F5F5F7`）搭配深色字（`#1C1C1E`）與細邊框，禁止將彩色 Google G 直接壓於藍色背景上。
+4. **行動端導覽紀律**：底部導覽列上限 **5 項**（字級 `>= 11px`、熱區 `>= 44×44px`）；底部抽屜優先使用 `vaul` 提供跟手阻尼拖曳與捲動鎖定。
+5. **品牌口吻**：所有微文案對齊根目錄 `VOICE_AND_TONE.md`（溫柔、精準、儀式感；始終用「你」、禁用責備詞與工程腔）。
+

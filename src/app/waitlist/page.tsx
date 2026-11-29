@@ -197,7 +197,7 @@ export default function WaitlistPage() {
               style={{
                 background: "linear-gradient(135deg, var(--accent-warm-start), var(--accent-warm-end))",
                 color: "#fff",
-                boxShadow: "0 0 20px rgba(var(--accent-warm-start-rgb), 0.40), 0 4px 12px rgba(0,0,0,0.15)",
+                boxShadow: "0 0 20px rgb(var(--accent-warm-start-rgb) / 0.40), 0 4px 12px rgba(0,0,0,0.15)",
               }}
             >
               <Sparkles className="w-3 h-3" aria-hidden="true" />

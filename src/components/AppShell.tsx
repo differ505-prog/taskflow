@@ -387,16 +387,32 @@ export function AppShell({
     ? `智慧排入 ${formatShortDateLabel(nextInboxOpenSlot.targetDate, inboxTodayStr)}（原 ${nextInboxOpenSlot.existingLoadBefore} 件硬排程）`
     : undefined;
 
+  // ── 共用清單 ID 解析 ────────────────────────────────────────
+  // getFilteredTasks() 會把共用任務的 listId 映射為「本地清單 id」（若存在），
+  // 而 sharedLists 是以「sharedId」為 key 的，故 sharedLists[task.listId] 恆為 undefined，
+  // 導致共用任務的完成/更新/刪除誤掉進個人流程而靜默失敗。
+  // 此 helper 統一把 task.listId 解析回真正的 sharedId。
+  const resolveSharedId = useCallback(
+    (task: Task): string | undefined => {
+      if (!task.listId) return undefined;
+      if (sharedLists[task.listId]) return task.listId;
+      const localList = lists.find((l) => l.id === task.listId);
+      if (localList?.sharedId && sharedLists[localList.sharedId]) return localList.sharedId;
+      return undefined;
+    },
+    [sharedLists, lists]
+  );
+
   const routeUpdateTask = useCallback((taskId: string, updates: Partial<Task>) => {
     const task = [...activeTasks, ...completedTasks].find(t => t.id === taskId);
     if (!task) return;
-    const isShared = task.listId && sharedLists[task.listId];
-    if (isShared) {
-      updateSharedTask(task.listId!, taskId, updates);
+    const sharedId = resolveSharedId(task);
+    if (sharedId) {
+      updateSharedTask(sharedId, taskId, updates);
     } else {
       updateTask(taskId, updates);
     }
-  }, [activeTasks, completedTasks, sharedLists, updateSharedTask, updateTask]);
+  }, [activeTasks, completedTasks, resolveSharedId, updateSharedTask, updateTask]);
 
   const routeCompleteTask = useCallback((taskId: string) => {
     const task = [...activeTasks, ...completedTasks].find(t => t.id === taskId);
@@ -404,55 +420,59 @@ export function AppShell({
       import("sonner").then(m => m.toast.error("找不到該任務 (routeCompleteTask)"));
       return;
     }
-    const isShared = task.listId && sharedLists[task.listId];
-    if (isShared) {
-      updateSharedTask(task.listId!, taskId, { status: task.status === "done" ? "todo" : "done" });
-      if (task.status === "todo") {
+    const sharedId = resolveSharedId(task);
+    if (sharedId) {
+      const nextDone = task.status !== "done";
+      updateSharedTask(sharedId, taskId, {
+        status: nextDone ? "done" : "todo",
+        completedAt: nextDone ? new Date().toISOString() : undefined,
+      });
+      if (nextDone) {
         import("@/lib/confetti").then(m => { m.fireTaskDoneConfetti(null); m.playTaskDoneSound(); });
       }
     } else {
       completeTask(taskId);
     }
-  }, [activeTasks, completedTasks, sharedLists, updateSharedTask, completeTask]);
+  }, [activeTasks, completedTasks, resolveSharedId, updateSharedTask, completeTask]);
 
   const routeDeleteTask = useCallback((taskId: string) => {
     const task = [...activeTasks, ...completedTasks].find(t => t.id === taskId);
     if (!task) return;
-    const isShared = task.listId && sharedLists[task.listId];
-    if (isShared) {
-      deleteSharedTask(task.listId!, taskId);
+    const sharedId = resolveSharedId(task);
+    if (sharedId) {
+      deleteSharedTask(sharedId, taskId);
     } else {
       deleteTask(taskId);
     }
-  }, [activeTasks, completedTasks, sharedLists, deleteSharedTask, deleteTask]);
+  }, [activeTasks, completedTasks, resolveSharedId, deleteSharedTask, deleteTask]);
 
   const routeDeclineTask = useCallback((taskId: string) => {
     const task = [...activeTasks, ...completedTasks].find(t => t.id === taskId);
     if (!task) return;
-    const isShared = task.listId && sharedLists[task.listId];
+    const sharedId = resolveSharedId(task);
     const updates = buildDeclineUpdates(task);
-    if (isShared) {
-      updateSharedTask(task.listId!, taskId, updates);
+    if (sharedId) {
+      updateSharedTask(sharedId, taskId, updates);
     } else {
       updateTask(taskId, updates);
     }
     addPp(DECLINE_PP);
     toast.success("已守住注意力，送進封存 ✓");
-  }, [activeTasks, completedTasks, sharedLists, updateSharedTask, updateTask, addPp]);
+  }, [activeTasks, completedTasks, resolveSharedId, updateSharedTask, updateTask, addPp]);
 
   const routeToggleSubTask = useCallback((taskId: string, subId: string) => {
     const task = [...activeTasks, ...completedTasks].find(t => t.id === taskId);
     if (!task) return;
-    const isShared = task.listId && sharedLists[task.listId];
-    if (isShared) {
+    const sharedId = resolveSharedId(task);
+    if (sharedId) {
       const sub = task.subTasks?.find(s => s.id === subId);
       if (!sub) return;
       const updatedSubtasks = task.subTasks!.map(s => s.id === subId ? { ...s, status: s.status === "done" ? "todo" : "done" as "todo" | "done" } : s);
-      updateSharedTask(task.listId!, taskId, { subTasks: updatedSubtasks });
+      updateSharedTask(sharedId, taskId, { subTasks: updatedSubtasks });
     } else {
       toggleSubTask(taskId, subId);
     }
-  }, [activeTasks, completedTasks, sharedLists, updateSharedTask, toggleSubTask]);
+  }, [activeTasks, completedTasks, resolveSharedId, updateSharedTask, toggleSubTask]);
 
   // ── 收集箱智慧排程（Pull-based）────────────────────────────────
   // 紅線：不呼叫 router.push / setCurrentView / order = -1 / Modal

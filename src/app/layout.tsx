@@ -1,6 +1,6 @@
 
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Noto_Sans_TC } from "next/font/google";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { ConfirmProvider } from "@/hooks/useConfirm";
@@ -12,6 +12,16 @@ const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
+});
+
+// 繁體中文字型 — 跨平台一致的繁中渲染（避免各系統 fallback 字重不一致）
+// preload: false — 中文字型體積大，改由 swap 延遲載入，不阻塞首屏
+const notoSansTC = Noto_Sans_TC({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  preload: false,
+  display: "swap",
+  variable: "--font-tc",
 });
 
 export const metadata: Metadata = {
@@ -81,7 +91,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-TW" className={inter.variable} suppressHydrationWarning>
+    <html lang="zh-TW" className={`${inter.variable} ${notoSansTC.variable}`} suppressHydrationWarning>
       <head>
         {/* 主題同步：reload 時在 React hydrate 前先讀 localStorage 套用 data-theme，避免白閃 */}
         <script
