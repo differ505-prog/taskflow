@@ -82,3 +82,4 @@
 - [x] **Step 4.1–4.3**：導入 `@serwist/next` + `src/app/sw.ts`（保留 Safari `clientsClaim: false` 與零 RSC 攔截護欄 + 推播邏輯）、移除 `patch-sw.js` hook，並於 `src/app/layout.tsx` 補齊 `metadataBase`
 - [x] **Step 5.1–5.3**：導入 `@tanstack/react-query` + `QueryProvider.tsx` 掛入 `AppProviders.tsx`，遷移 `useExternalCalendar.ts`（完整回傳 `lastError` 與 unmount `cancelQueries`），拆解 `AppShell.tsx`（2,027 行 → 1,376 行）為 `AppShellHeader.tsx`、`InboxTaskSections.tsx` 等純展示元件
 - [x] **Step 6.1**：Build Gate 全綠驗收：`tsc` exit 0、`vitest` 27 檔 / 295 測試全綠、`next build` 36/36 頁零警告、`check:sw` exit 0、紅線掃描 0 命中
+- [x] **Step 1.2 / 1.5 收尾**：經用戶確認後，透過 Vercel CLI 輪換 `NEXT_PUBLIC_VAPID_PUBLIC_KEY`、`VAPID_PRIVATE_KEY`、`INTERNAL_PUSH_SECRET`（`production` + `preview`）並同步更新 `src/lib/push/vapid.ts`，且以 `git rm` 移除根目錄 34 支歷史臨時腳本

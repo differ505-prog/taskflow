@@ -20,10 +20,6 @@
 - [x] **Step 3.1–3.4｜以 Radix Dialog / Popover 重構 `ConfirmDialog.tsx`、`IconPopover.tsx`、`QuickCaptureModal.tsx`、`ShareListModal.tsx`**
 - [x] **Step 4.1–4.3｜遷移至 `@serwist/next`（`src/app/sw.ts` 保留 Safari 護欄與推播）並於 `src/app/layout.tsx` 補齊 `metadataBase`**
 - [x] **Step 5.1–5.3｜接入 TanStack Query（`QueryProvider` + `useExternalCalendar`）並拆解 `AppShell.tsx`（2,027 行 → 1,376 行）**
-- [x] **Step 6.1｜最終上市紅線與 Build Gate 總驗收全綠（`tsc` / `vitest` 295 tests / `next build` / `check:sw`）**
-
----
-
-## 待用戶人工確認項目 (`[M]` — 依系統憲法 §11 保留不擅動)
-- [M] **Step 1.2｜`[MANUAL]` 人工輪換已外洩金鑰**：請於 Vercel Dashboard 輪換 `VAPID_PRIVATE_KEY`（連同公鑰）與 `INTERNAL_PUSH_SECRET`（若 Repo 為 Public，另以 `git filter-repo` 清歷史）。
-- [M] **Step 1.5｜`[需口頭確認]` 清理根目錄 34 支歷史臨時腳本**：`check_db.*`、`debug_patch.js`、`fix*.js`、`patch*.js`、`resolve_zen.py`、`scratch*`、`test_fix.js`、`test_pg*.js`，待你口頭說「確認刪除」後再執行 `git rm`。
+- [x] **Step 6.1｜最終上市紅線與 Build Gate 總檢查全綠（`tsc` / `vitest` 295 tests / `next build` / `check:sw`）**
+- [x] **Step 1.2｜輪換 Vercel VAPID 公私鑰與 `INTERNAL_PUSH_SECRET`（Production + Preview）並同步 `src/lib/push/vapid.ts`**
+- [x] **Step 1.5｜清理根目錄 34 支歷史臨時腳本（`git rm` 完成）**

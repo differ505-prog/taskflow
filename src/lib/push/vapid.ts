@@ -16,7 +16,8 @@
  */
 
 export const VAPID_PUBLIC_KEY =
-  "BMkZA2s-HcC9554layYDt7aIjzXyMghnNEbiaqTTDIB5ALszTuUHsRdlj5KhUXaBKaOwpgAxhL13Jegs0Kk1zf0";
+  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ||
+  "BFpAZV-c30SRLOCRcOFnpLzIIqySuvV5t2DHd8GVLDAarj3sTQRBM93aZbkgv1f6EOZoPPoPMGm5v5Tc66Rh5qU";
 
 /**
  * 把 base64url VAPID 公鑰轉成 Uint8Array（pushManager.subscribe 需要的格式）
