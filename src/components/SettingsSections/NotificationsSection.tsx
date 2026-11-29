@@ -10,6 +10,7 @@
 import { CheckCircle2, AlertCircle, X } from "lucide-react";
 import { useSettingsContext } from "./index";
 import { useApp } from "@/lib/AppContext";
+import { getPushDeniedCaption, getPushPermissionHint } from "@/lib/push/pushHints";
 
 export function NotificationsSection() {
   const {
@@ -101,8 +102,8 @@ export function NotificationsSection() {
               <span className="flex items-center gap-1 text-[12px]" style={{ color: "var(--status-danger)" }}>
                 <AlertCircle className="w-4 h-4" /> 已拒絕
               </span>
-              <span className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>
-                設定 → Safari → 進階 → 網站資料 → 刪除 vercel domain
+              <span className="text-[10px] text-right" style={{ color: "var(--text-tertiary)" }}>
+                {getPushDeniedCaption(typeof navigator !== "undefined" ? navigator.userAgent : "")}
               </span>
             </div>
           ) : (
@@ -111,16 +112,20 @@ export function NotificationsSection() {
                 onClick={async () => {
                   const ok = await requestNotificationPermission();
                   if (!ok) {
-                    const permNow = typeof Notification !== "undefined" ? Notification.permission : "default";
+                    const supported = typeof Notification !== "undefined";
+                    const permNow = supported ? Notification.permission : "default";
+                    const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
                     setPushSafariHint(
-                      permNow === "denied"
-                        ? "瀏覽器已封鎖,請到 iOS 設定 → Safari → 進階 → 網站資料 → 刪除此網站再重試"
-                        : isPwa
-                          ? "瀏覽器已靜默拒絕,請檢查 iOS 設定 → Safari → 進階 → 網站資料"
-                          : "Safari 分頁不支援,請將網站加入主畫後再開啟通知",
+                      getPushPermissionHint({
+                        permission: permNow,
+                        isPwa,
+                        supported,
+                        userAgent: ua,
+                      }),
                     );
                   } else {
                     setPushSafariHint(null);
+                    void handleResubscribePush();
                   }
                 }}
                 className="px-3 py-1.5 rounded-xl text-[12px] font-medium"

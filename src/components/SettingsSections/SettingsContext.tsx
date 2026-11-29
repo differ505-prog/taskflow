@@ -22,6 +22,7 @@ import { createContext, useContext, useState, useCallback, useRef, useEffect, ty
 import { toast } from "sonner";
 import { translatePushError } from "@/lib/errorMessages";
 import { subscribeToPush, unsubscribeFromPush } from "@/lib/push/vapid";
+import { getPushPermissionHint } from "@/lib/push/pushHints";
 import { logger } from "@/lib/logger";
 import { getConfettiEnabled } from "@/lib/confetti";
 import { THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
@@ -195,12 +196,17 @@ export function SettingsProvider({
         new Promise<PushSubscription | null>((resolve) => setTimeout(() => resolve(null), 12000)),
       ]);
       if (!sub) {
-        if (typeof Notification === "undefined") {
-          toast.error("此瀏覽器不支援推播");
-        } else if (Notification.permission === "denied") {
-          toast.error("推播被拒絕,到 iOS 設定 → Safari 開啟");
-        } else if (Notification.permission === "default") {
-          toast.error("通知權限視窗被略過,請用 Safari 一般 tab 開站一次並允許");
+        const supported = typeof Notification !== "undefined";
+        const permNow = supported ? Notification.permission : "default";
+        if (!supported || permNow !== "granted") {
+          toast.error(
+            getPushPermissionHint({
+              permission: permNow,
+              isPwa,
+              supported,
+              userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "",
+            }),
+          );
         } else {
           toast.error("訂閱逾時,請再試一次");
         }
@@ -247,7 +253,7 @@ export function SettingsProvider({
       clearTimeout(timeout);
       rescue();
     }
-  }, []);
+  }, [isPwa]);
 
   const handleUnsubscribePush = useCallback(async () => {
     if (pushBusyRef.current) return;
@@ -282,7 +288,7 @@ export function SettingsProvider({
       clearTimeout(timeout);
       rescue();
     }
-  }, []);
+  }, [isPwa]);
 
   const handleForceResetPush = useCallback(async () => {
     if (pushBusyRef.current) return;

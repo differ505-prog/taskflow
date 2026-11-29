@@ -561,6 +561,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const requestNotificationPermission = useCallback(async (): Promise<boolean> => {
     if (typeof Notification === "undefined") return false;
     const perm = await Notification.requestPermission();
+    setNotificationPermission(perm);
     if (perm === "granted" && typeof window !== "undefined") {
       const { saveNotificationPermission } = require("../storage");
       saveNotificationPermission(perm);
