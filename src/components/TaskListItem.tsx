@@ -276,7 +276,7 @@ export function TaskListItem({
         {/* 標題行：左標題，右上「旗子 + 標籤 + 附件 + 子任務」三件套 */}
         <div className="flex items-start justify-between gap-2">
           <h3
-            className={`text-[14px] font-medium leading-snug tracking-tight min-w-0 flex-1 ${
+            className={`text-[14px] font-medium leading-[1.5] tracking-[0.005em] min-w-0 flex-1 ${
               isDone ? "line-through" : ""
             }`}
             style={isDone ? { color: "var(--text-tertiary)" } : { color: "var(--text-primary)" }}

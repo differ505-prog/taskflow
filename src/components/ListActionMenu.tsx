@@ -1,6 +1,6 @@
 "use client";
 
-import { Edit3, Share2, Trash2 } from "lucide-react";
+import { BookmarkPlus, Edit3, Share2, Trash2 } from "lucide-react";
 import { TaskList, Task } from "@/lib/types";
 import { useConfirm } from "@/hooks/useConfirm";
 
@@ -16,6 +16,12 @@ interface ListActionMenuProps {
   onShare?: (list: TaskList, tasks: Task[]) => void;
   onDelete?: (list: TaskList) => void | Promise<void>;
   onLeaveShared?: (sharedId: string) => void;
+  /**
+   * 存為模板（自助模板工坊）
+   * - 直接寫入 customTemplates 並顯示溫柔 Toast
+   * - 不跳頁、不開阻斷窗（§5a 流程鎖定）
+   */
+  onSaveAsTemplate?: (list: TaskList, tasks: Task[]) => void;
   // 刪除確認時需要的「此清單下未封存任務數」
   taskCount?: number;
   // 樣式變體：floating(預設,桌機/絕對定位用) / inline(嵌於父層內,手機展開用)
@@ -41,6 +47,7 @@ export function ListActionMenu({
   onShare,
   onDelete,
   onLeaveShared,
+  onSaveAsTemplate,
   taskCount = 0,
   variant = "floating",
 }: ListActionMenuProps) {
@@ -84,6 +91,12 @@ export function ListActionMenu({
     }
   };
 
+  const handleSaveAsTemplate = () => {
+    const source = sharedList ? sharedList.tasks : (tasksForShare ?? []);
+    onSaveAsTemplate?.(targetList, source);
+    onClose();
+  };
+
   const handleLeave = () => {
     const sharedId = sharedList?.list.sharedId ?? targetList.sharedId;
     if (sharedId) {
@@ -123,8 +136,9 @@ export function ListActionMenu({
     >
       {onEdit && (
         <button
+          type="button"
           onClick={handleEdit}
-          className="w-full flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+          className="w-full flex items-center gap-2 px-3 min-h-[40px] py-2 text-[13px] hover:bg-[var(--hover-bg)] transition-colors"
           style={{ color: "var(--text-primary)" }}
           role="menuitem"
         >
@@ -133,18 +147,31 @@ export function ListActionMenu({
       )}
       {onShare && (
         <button
+          type="button"
           onClick={handleShare}
-          className="w-full flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+          className="w-full flex items-center gap-2 px-3 min-h-[40px] py-2 text-[13px] hover:bg-[var(--hover-bg)] transition-colors"
           style={{ color: "var(--brand)" }}
           role="menuitem"
         >
           <Share2 className="w-3.5 h-3.5" /> 分享清單
         </button>
       )}
+      {onSaveAsTemplate && (
+        <button
+          type="button"
+          onClick={handleSaveAsTemplate}
+          className="w-full flex items-center gap-2 px-3 min-h-[40px] py-2 text-[13px] hover:bg-[var(--hover-bg)] transition-colors"
+          style={{ color: "var(--text-secondary)" }}
+          role="menuitem"
+        >
+          <BookmarkPlus className="w-3.5 h-3.5" /> 存為模板
+        </button>
+      )}
       {onDelete && (
         <button
+          type="button"
           onClick={handleDelete}
-          className="w-full flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+          className="w-full flex items-center gap-2 px-3 min-h-[40px] py-2 text-[13px] hover:bg-[var(--hover-danger)] transition-colors"
           style={{ color: "var(--status-danger)" }}
           role="menuitem"
         >

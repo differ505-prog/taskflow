@@ -310,7 +310,7 @@ export function AppShellHeader({
               <button
                 onClick={onSharedQuickAddSubmit}
                 className="absolute right-2 p-1.5 rounded-lg transition-all"
-                style={{ background: "var(--brand)", color: "#fff" }}
+                style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
                 aria-label="送出快速新增"
               >
                 <Plus className="w-4 h-4" />

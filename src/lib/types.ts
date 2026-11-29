@@ -438,6 +438,37 @@ export interface CustomRhythmAnchor {
   enabled: boolean;
 }
 
+/**
+ * 使用者自訂模板（自助模板工坊）
+ *
+ * 免改 DB：存在 RhythmSettings.customTemplates，隨 rhythm-profile 一起同步到
+ * Supabase 個人帳號與 localStorage。
+ */
+export interface CustomTemplate {
+  id: string;
+  name: string;
+  /** emoji 圖示（單一字元） */
+  icon?: string;
+  /** 清單顏色（hex） */
+  color?: string;
+  /** 套用時套上的標籤（最多 1 個，§L0 限制） */
+  tags?: string[];
+  /** 任務草稿（結構與內建範本 TemplateTaskDraft 一致） */
+  tasks: CustomTemplateTask[];
+  /** 建立時間（ISO datetime） */
+  createdAt?: string;
+}
+
+/** 自訂模板內的單一任務草稿 */
+export interface CustomTemplateTask {
+  title: string;
+  description?: string;
+  priority: Priority;
+  /** 從套用日起算 offsetDays 後當作 dueDate */
+  offsetDays?: number;
+  subTasks?: { title: string }[];
+}
+
 /** 已休眠方案的紀錄（可設定自動喚醒日） */
 export interface PausedPlanEntry {
   pausedAt: string;     // ISO datetime
@@ -456,6 +487,8 @@ export interface RhythmSettings {
   customAnchor?: CustomRhythmAnchor;
   /** 已休眠方案（key = planId） */
   pausedPlans?: Record<string, PausedPlanEntry>;
+  /** 使用者自訂模板（自助模板工坊）— 免改 DB，隨 rhythm-profile 雲端同步 */
+  customTemplates?: CustomTemplate[];
 }
 
 export const DEFAULT_RHYTHM_SETTINGS: RhythmSettings = {

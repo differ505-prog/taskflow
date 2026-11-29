@@ -288,8 +288,8 @@ export default function StatsClient() {
             role="region"
             aria-label="多巴胺金庫預覽"
           >
-            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center" style={{ background: "rgba(245, 158, 11, 0.12)" }}>
-              <Flame className="w-7 h-7" style={{ color: "#F59E0B" }} aria-hidden="true" />
+            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center" style={{ background: "var(--status-warning-tint)" }}>
+              <Flame className="w-7 h-7" style={{ color: "var(--status-warning)" }} aria-hidden="true" />
             </div>
             <h2 className="text-[18px] font-semibold mb-1" style={{ color: "var(--text-primary)" }}>
               追蹤你的多巴胺足跡
@@ -319,14 +319,14 @@ export default function StatsClient() {
                 解鎖完整金庫
               </p>
               <ul className="text-[13px] text-left space-y-2 mb-5" style={{ color: "var(--text-secondary)" }}>
-                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-500" /> 每週 vs 上週對比</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-500" /> 連續完成天數</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-500" /> 成就里程碑</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4" style={{ color: "var(--status-success)" }} /> 每週 vs 上週對比</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4" style={{ color: "var(--status-success)" }} /> 連續完成天數</li>
+                <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4" style={{ color: "var(--status-success)" }} /> 成就里程碑</li>
               </ul>
               <button
                 disabled
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-[14px] font-medium opacity-60 cursor-not-allowed"
-                style={{ background: "rgba(245, 158, 11, 0.12)", color: "#F59E0B" }}
+                style={{ background: "var(--status-warning-tint)", color: "var(--status-warning)" }}
                 aria-label="升級 PRO（敬請期待）"
               >
                 <Sparkles className="w-4 h-4" aria-hidden="true" />
@@ -366,7 +366,10 @@ export default function StatsClient() {
         {stats && stats.milestone && (
           <motion.div
             className="rounded-2xl px-6 py-5 text-center"
-            style={{ background: "linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(59, 130, 246, 0.05))", border: "1px solid rgba(245, 158, 11, 0.2)" }}
+            style={{
+              background: "linear-gradient(135deg, var(--status-warning-tint), var(--brand-tint))",
+              border: "1px solid var(--border-hover)",
+            }}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, ease: [0.34, 1.56, 0.64, 1] }}
@@ -399,7 +402,7 @@ export default function StatsClient() {
               <CheckCircle2 className="w-4 h-4" style={{ color: "var(--status-success)" }} aria-hidden="true" />
             </div>
             <div className="flex items-end gap-2">
-              <span className="text-[32px] font-bold leading-none" style={{ color: "var(--text-primary)" }}>
+              <span className="text-[32px] font-bold leading-none font-mono tabular-nums" style={{ color: "var(--text-primary)" }}>
                 {stats?.todayDone ?? 0}
               </span>
               <span className="text-[14px] pb-1" style={{ color: "var(--text-secondary)" }}>個</span>
@@ -425,7 +428,7 @@ export default function StatsClient() {
               <Calendar className="w-4 h-4" style={{ color: "var(--brand)" }} aria-hidden="true" />
             </div>
             <div className="flex items-end gap-2">
-              <span className="text-[32px] font-bold leading-none" style={{ color: "var(--text-primary)" }}>
+              <span className="text-[32px] font-bold leading-none font-mono tabular-nums" style={{ color: "var(--text-primary)" }}>
                 {stats?.weekly.thisWeek ?? 0}
               </span>
               <span className="text-[14px] pb-1" style={{ color: "var(--text-secondary)" }}>個</span>
@@ -438,7 +441,7 @@ export default function StatsClient() {
                   <TrendingDown className="w-3.5 h-3.5" style={{ color: "var(--text-tertiary)" }} aria-hidden="true" />
                 )}
                 <span
-                  className="text-[12px]"
+                  className="text-[12px] font-mono tabular-nums"
                   style={{
                     color: stats.thisWeekPct > 0 ? "var(--status-success)" : "var(--text-tertiary)",
                   }}
@@ -462,10 +465,10 @@ export default function StatsClient() {
               <span className="text-[12px] font-medium uppercase tracking-wide" style={{ color: "var(--text-tertiary)" }}>
                 最佳單日
               </span>
-              <Trophy className="w-4 h-4" style={{ color: "#F59E0B" }} aria-hidden="true" />
+              <Trophy className="w-4 h-4" style={{ color: "var(--status-warning)" }} aria-hidden="true" />
             </div>
             <div className="flex items-end gap-2">
-              <span className="text-[32px] font-bold leading-none" style={{ color: "var(--text-primary)" }}>
+              <span className="text-[32px] font-bold leading-none font-mono tabular-nums" style={{ color: "var(--text-primary)" }}>
                 {stats?.weekly.bestDay.count ?? 0}
               </span>
               <span className="text-[14px] pb-1" style={{ color: "var(--text-secondary)" }}>個</span>

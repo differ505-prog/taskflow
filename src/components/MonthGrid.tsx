@@ -228,7 +228,7 @@ function PlanDateCell({
           {format(day, "d")}
         </span>
         {doneCount > 0 && isPast && (
-          <span className="text-[10px] font-medium text-amber-500" aria-label={`已完成 ${doneCount} 個`}>
+          <span className="text-[11px] font-medium text-amber-500" aria-label={`已完成 ${doneCount} 個`}>
             ✦ {doneCount}
           </span>
         )}
@@ -248,7 +248,7 @@ function PlanDateCell({
           </div>
         ))}
         {tasks.length > maxTasks && (
-          <span className="text-[10px] text-slate-400">+{tasks.length - maxTasks}</span>
+          <span className="text-[11px] text-slate-400">+{tasks.length - maxTasks}</span>
         )}
       </div>
     </div>
@@ -311,7 +311,7 @@ function ViewDateCell({
     >
       <div className="flex flex-row items-center justify-between px-1 pt-0.5">
         <span
-          className="w-5 h-5 flex items-center justify-center rounded-full text-[10px] font-medium"
+          className="w-5 h-5 flex items-center justify-center rounded-full text-[11px] font-medium"
           style={{
             background: isToday ? "var(--brand)" : "transparent",
             color: isToday
@@ -325,7 +325,7 @@ function ViewDateCell({
         </span>
         {pendingCount > 0 && (
           <span
-            className="text-[9px] font-medium px-1 rounded-full"
+            className="text-[11px] font-medium px-1 rounded-full"
             style={{
               background: "var(--brand-tint)",
               color: "var(--brand)",
@@ -343,7 +343,7 @@ function ViewDateCell({
               e.stopPropagation();
               onSelectTask?.(task);
             }}
-            className={`text-[10px] truncate rounded px-1 py-0.5 text-left transition-colors hover:opacity-80 ${
+            className={`text-[11px] truncate rounded px-1 py-0.5 text-left transition-colors hover:opacity-80 ${
               task.status === "done" ? "line-through opacity-60" : ""
             }`}
             style={{
@@ -356,7 +356,7 @@ function ViewDateCell({
           </button>
         ))}
         {tasks.length > 3 && (
-          <span className="text-[9px] text-center" style={{ color: "var(--text-tertiary)" }}>
+          <span className="text-[11px] text-center" style={{ color: "var(--text-tertiary)" }}>
             +{tasks.length - 3}
           </span>
         )}

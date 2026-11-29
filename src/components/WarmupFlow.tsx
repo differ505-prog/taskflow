@@ -291,12 +291,12 @@ export function WarmupFlow({ open, onClose, onComplete }: WarmupFlowProps) {
                     )}
                     {/* 底部狀態標籤 */}
                     {completedIds.has(current.id) && (
-                      <div className="absolute bottom-3 rounded-full bg-[var(--accent-warm)] px-3 py-1 text-[10px] font-medium uppercase tracking-widest text-white">
+                      <div className="absolute bottom-3 rounded-full bg-[var(--accent-warm)] px-3 py-1 text-[11px] font-medium uppercase tracking-widest text-white">
                         已完成
                       </div>
                     )}
                     {skippedIds.has(current.id) && (
-                      <div className="absolute bottom-3 rounded-full bg-slate-300 px-3 py-1 text-[10px] font-medium uppercase tracking-widest text-white">
+                      <div className="absolute bottom-3 rounded-full bg-slate-300 px-3 py-1 text-[11px] font-medium uppercase tracking-widest text-white">
                         稍後再完成
                       </div>
                     )}

@@ -4,9 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/lib/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { parseHHmm } from "@/lib/rhythm";
-import { normalizeSettings } from "@/lib/rhythmSettings";
+import { normalizeSettings, MAX_CUSTOM_TEMPLATES } from "@/lib/rhythmSettings";
+export { MAX_CUSTOM_TEMPLATES };
 import {
   DEFAULT_RHYTHM_SETTINGS,
+  type CustomTemplate,
   type PausedPlanEntry,
   type RhythmAnchorId,
   type RhythmProfile,
@@ -120,6 +122,10 @@ export interface UseRhythmSettingsReturn {
   pausePlan: (planId: string, resumeDate?: string) => void;
   /** 立即喚醒整套方案 */
   resumePlan: (planId: string) => void;
+  /** 新增／覆寫一組自訂模板（自助模板工坊） */
+  saveCustomTemplate: (template: CustomTemplate) => void;
+  /** 刪除一組自訂模板 */
+  removeCustomTemplate: (templateId: string) => void;
 }
 
 export function useRhythmSettings(): UseRhythmSettingsReturn {
@@ -379,6 +385,38 @@ export function useRhythmSettings(): UseRhythmSettingsReturn {
     [commit]
   );
 
+  // ── 自訂模板（自助模板工坊）──────────────────────────────
+  const saveCustomTemplate = useCallback(
+    (template: CustomTemplate) => {
+      if (!template?.id || !template.name?.trim()) return;
+      commit((prev) => {
+        const existing = prev.customTemplates ?? [];
+        const idx = existing.findIndex((t) => t.id === template.id);
+        const next =
+          idx >= 0
+            ? existing.map((t, i) => (i === idx ? template : t))
+            : [...existing, template];
+        return { ...prev, customTemplates: next };
+      });
+    },
+    [commit]
+  );
+
+  const removeCustomTemplate = useCallback(
+    (templateId: string) => {
+      if (!templateId) return;
+      commit((prev) => {
+        const existing = prev.customTemplates ?? [];
+        if (!existing.some((t) => t.id === templateId)) return prev;
+        return {
+          ...prev,
+          customTemplates: existing.filter((t) => t.id !== templateId),
+        };
+      });
+    },
+    [commit]
+  );
+
   return {
     settings,
     isHydrated,
@@ -393,5 +431,7 @@ export function useRhythmSettings(): UseRhythmSettingsReturn {
     setCustomAnchor,
     pausePlan,
     resumePlan,
+    saveCustomTemplate,
+    removeCustomTemplate,
   };
 }

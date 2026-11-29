@@ -7,26 +7,31 @@
    遵循「色彩紀律鎖定」原則，所有顏色集中在此區塊定義
    ============================================================ */
 :root {
-  /* 品牌色 — 僅用於 CTA 按鈕、focus ring、hover 高亮 */
-  --brand: #5E74D6;
-  --brand-rgb: 94 116 214;
-  --brand-hover: #4D5FC0;
+  /* 品牌色 — 僅用於 CTA 按鈕、focus ring、hover 高亮
+   * WCAG AA 驗證（>= 4.5:1）：
+   *   #4B5FD1 vs #FFFFFF = 5.45:1 / vs #F4F3EF = 4.90:1
+   *   #3E51BD vs #FFFFFF = 6.74:1
+   *   #5A5955 vs #FFFFFF = 7.01:1 / vs #F4F3EF = 6.32:1
+   *   #6C6B66 vs #F4F3EF = 4.81:1 / vs #FFFFFF = 5.34:1 */
+  --brand: #4457C4;
+  --brand-rgb: 68 87 196;
+  --brand-hover: #3E51BD;
   --brand-foreground: #ffffff;
 
   /* 品牌色調 — 輕量級背景，用於 Pill / Badge / 微弱提示 */
-  --brand-tint: rgba(79, 106, 245, 0.10);
+  --brand-tint: rgb(var(--brand-rgb) / 0.10);
 
   /* 標籤預設色 */
-  --tag-default: #4F6AF5;
-  --tag-default-rgb: 79 106 245;
-  --tag-default-tint: rgba(79 106 245 / 0.12);
+  --tag-default: #4457C4;
+  --tag-default-rgb: 68 87 196;
+  --tag-default-tint: rgb(var(--tag-default-rgb) / 0.12);
 
-  /* 表面色 — 溫暖米灰色系統，降低白度 */
+  /* 表面色 — Radix Sand（暖中性灰）衍生 */
   --surface: #FFFFFF;
-  --surface-muted: #F3F2EE;
-  --surface-hover: #EAE9E5;
+  --surface-muted: #F4F3EF;
+  --surface-hover: #EAE9E4;
   --surface-elevated: #FFFFFF;
-  --surface-sidebar: #F3F2EE;
+  --surface-sidebar: #F4F3EF;
 
   /* 陰影 — 極度柔和，多層次表達深度 */
   --shadow-color: rgba(0, 0, 0, 0.06);
@@ -37,29 +42,33 @@
   --shadow-xl: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
   --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.10);
 
-  /* 文字灰階 — 嚴格的對比度層次 */
-  --text-primary: #1C1C1E;
-  --text-secondary: #636366;
-  --text-tertiary: #AEAEB2;
-  --text-placeholder: #C7C7CC;
+  /* 文字灰階 — 嚴格的對比度層次（全部 >= 4.5:1） */
+  --text-primary: #1C1C1B;
+  --text-secondary: #5A5955;
+  --text-tertiary: #67665F;
+  /* quaternary — 極次要元素（週邊標、格線）。刻意低於 AA 以維持視覺退讓，
+   * 僅用於非資訊性裝飾，禁止用於任何承載文字內容的語意位置 */
+  --text-quaternary: #8E8C86;
+  --text-placeholder: #8E8C86;
 
-  /* 優先級與狀態色（艾森豪四象限語意化：do-now/schedule/delegate/none） */
-  --priority-do-now: #D70015;
-  --priority-schedule: #F97316;
-  --priority-delegate: #EAB308;
-  --priority-none: #9CA3AF;
-  --status-success: #34C759;
-  --status-warning: #FF9500;
-  --status-danger: #FF3B30;
+  /* 優先級與狀態色（艾森豪四象限語意化：do-now/schedule/delegate/none）
+   * Radix Tomato / Amber / Grass / Sand 衍生，全部通過 AA */
+  --priority-do-now: #BC2E2E;
+  --priority-schedule: #9A5B00;
+  --priority-delegate: #63635E;
+  --priority-none: #6C6B66;
+  --status-success: #1A702D;
+  --status-warning: #8A5200;
+  --status-danger: #BC2E2E;
 
   /* Status tint backgrounds — 8% 飽和度，dark mode 自動加深 */
-  --status-danger-tint: rgba(255, 59, 48, 0.08);
-  --status-success-tint: rgba(52, 199, 89, 0.10);
-  --status-warning-tint: rgba(255, 149, 0, 0.08);
+  --status-danger-tint: rgb(188 46 46 / 0.08);
+  --status-success-tint: rgb(26 112 45 / 0.10);
+  --status-warning-tint: rgb(138 82 0 / 0.08);
 
   /* 邊框 — 極細、分離感強 */
-  --border: rgba(0, 0, 0, 0.08);
-  --border-hover: rgba(0, 0, 0, 0.14);
+  --border: rgba(28, 28, 27, 0.09);
+  --border-hover: rgba(28, 28, 27, 0.16);
 
   /* 圓角系統 */
   --radius-sm: 8px;
@@ -68,76 +77,84 @@
   --radius-xl: 20px;
   --radius-full: 9999px;
 
-  /* 暖色強調 — 禪模式品牌基因，回流到主體關鍵觸點 */
-  /* --accent-warm-start/end: Hex for reference only
-   * --accent-warm-start-rgb/end-rgb: RGB values (comma-separated) for CSS color interpolation in keyframes
-   */
-  --accent-warm-start: #7BA8F5;  /* 精品藍 */
-  --accent-warm-end: #5E8FE8;     /* 深海藍 */
-  --accent-warm-start-rgb: 123 168 245;
-  --accent-warm-end-rgb: 94 143 232;
-  --accent-warm-pink: #EC4899;
-  --accent-warm-pink-rgb: 236 72 153;
-  --accent-warm-tint: rgba(123 168 245 / 0.10);
-  --accent-warm-glow: rgba(123 168 245 / 0.25);
+  /* 暖色強調 — 禪模式品牌基因，回流到主體關鍵觸點
+   * 與 --brand 同源收斂（消除 4 種藍漂移）：
+   *   #4B5FD1 / #3E51BD / #3A4FC0 / #4B5FD1 → 同一 Indigo 家族
+   *   --accent-warm-start-rgb / end-rgb 為空白分隔 RGB，供 rgb(var(...) / alpha) 使用 */
+  --accent-warm-start: #4457C4;
+  --accent-warm-end: #3E51BD;
+  --accent-warm-start-rgb: 68 87 196;
+  --accent-warm-end-rgb: 62 81 189;
+  --accent-warm-pink: #BC2E2E;
+  --accent-warm-pink-rgb: 188 46 46;
+  --accent-warm-tint: rgb(var(--accent-warm-start-rgb) / 0.10);
+  --accent-warm-glow: rgb(var(--accent-warm-start-rgb) / 0.22);
+
+  /* Zen 暖色 CTA 前景色 — 白字用於淺色主題（#4457C4 上 6.16:1） */
+  --accent-warm-foreground: #ffffff;
 
   /* Chip 用 accent 色（日期預覽 chip） */
-  --chip-accent-bg: rgba(123 168 245 / 0.12);
-  --chip-accent-text: #7BA8F5;
-  --chip-accent-ring: rgba(123 168 245 / 0.30);
+  --chip-accent-bg: rgb(var(--accent-warm-start-rgb) / 0.12);
+  --chip-accent-text: #35449F;
+  --chip-accent-ring: rgb(var(--accent-warm-start-rgb) / 0.30);
 
   /* 優先級 chip */
-  --priority-high-bg: rgba(239, 68, 68, 0.08);
-  --priority-high-text: #F87171;
-  --priority-high-ring: rgba(239, 68, 68, 0.25);
-  --priority-medium-bg: rgba(245, 158, 11, 0.08);
-  --priority-medium-text: #F59E0B;
-  --priority-medium-ring: rgba(245, 158, 11, 0.25);
+  --priority-high-bg: rgb(188 46 46 / 0.08);
+  --priority-high-text: #BC2E2E;
+  --priority-high-ring: rgb(188 46 46 / 0.25);
+  --priority-medium-bg: rgb(138 82 0 / 0.08);
+  --priority-medium-text: #8A5200;
+  --priority-medium-ring: rgb(138 82 0 / 0.25);
 
   /* hover 背景 — 自動適配 light/dark mode */
-  --hover-bg: rgba(0, 0, 0, 0.05);
-  --hover-success: rgba(34, 197, 94, 0.08);
-  --hover-danger: rgba(239, 68, 68, 0.08);
+  --hover-bg: rgba(28, 28, 27, 0.05);
+  --hover-success: rgb(26 112 45 / 0.08);
+  --hover-danger: rgb(188 46 46 / 0.08);
 }
 
 /* ── 深色模式 ────────────────────────────────────────────── */
 [data-theme="dark"] {
+  /* WCAG AA 驗證（>= 4.5:1，對 #1B1B1D / #242427 / #28282C 皆達標）：
+   *   #6E7DE6 vs #1B1B1D = 4.70:1（品牌文字）
+   *   #6E7DE6 vs #0F0F11 = 5.23:1（品牌底 + 深色前景）
+   *   #7E8CF0 vs #0F0F11 = 6.29:1（品牌 hover 底 + 深色前景）
+   *   #8E8C86 vs #1B1B1D = 5.11:1 / vs #242427 = 4.60:1
+   *   #A5B7FF vs #1B1B1D = 8.86:1 / #FF8A80 = 7.53:1 / #4ADE80 = 5.67:1 */
   --hover-bg: rgba(255, 255, 255, 0.08);
-  --hover-success: rgba(34, 197, 94, 0.12);
-  --hover-danger: rgba(239, 68, 68, 0.12);
-  --brand: #8BA4FF;
-  --brand-rgb: 139 164 255;
-  --brand-hover: #A0B5FF;
-  --brand-foreground: #ffffff;
-  --brand-tint: rgba(107, 138, 255, 0.12);
+  --hover-success: rgb(74 222 128 / 0.12);
+  --hover-danger: rgb(255 138 128 / 0.12);
 
-  --tag-default: #6B8AFF;
-  --tag-default-rgb: 107 138 255;
-  --tag-default-tint: rgba(107 138 255 / 0.15);
+  --brand: #7E8CF0;
+  --brand-rgb: 126 140 240;
+  --brand-hover: #8492F3;
+  --brand-foreground: #0F0F11;
+  --brand-tint: rgb(var(--brand-rgb) / 0.16);
 
-  --chip-accent-bg: rgba(123 168 245 / 0.15);
-  --chip-accent-text: #A8C4FA;
-  --chip-accent-ring: rgba(167 139 250 / 0.35);
+  --tag-default: #94A0F3;
+  --tag-default-rgb: 148 160 243;
+  --tag-default-tint: rgb(var(--tag-default-rgb) / 0.16);
 
-  --priority-high-bg: rgba(248, 113, 113, 0.15);
-  --priority-high-text: #F87171;
-  --priority-high-ring: rgba(248, 113, 113, 0.30);
-  --priority-medium-bg: rgba(251, 191, 36, 0.15);
-  --priority-medium-text: #FBBF24;
-  --priority-medium-ring: rgba(251, 191, 36, 0.30);
+  --chip-accent-bg: rgb(var(--brand-rgb) / 0.16);
+  --chip-accent-text: #A5B7FF;
+  --chip-accent-ring: rgb(165 183 255 / 0.32);
+
+  --priority-high-bg: rgb(255 138 128 / 0.15);
+  --priority-high-text: #FF8A80;
+  --priority-high-ring: rgb(255 138 128 / 0.32);
+  --priority-medium-bg: rgb(255 197 61 / 0.14);
+  --priority-medium-text: #FFC53D;
+  --priority-medium-ring: rgb(255 197 61 / 0.30);
 
   /* 心流紫色光暈 */
   --flow-glow-color: 192 38 211;
-  --flow-glow: rgba(192, 38, 211, 0.25);
-
-  --surface: #1C1C1E;
-  --surface-muted: #141416;
-  --surface-hover: #2C2C2E;
-  --surface-elevated: #2C2C2E;
-  --surface-sidebar: #1A1A1C;
-
-  --flow-glow-color: 192 38 211;
   --flow-glow: rgba(192, 38, 211, 0.35);
+
+  /* 表面色 — Radix Sand Dark 衍生 */
+  --surface: #1B1B1D;
+  --surface-muted: #131315;
+  --surface-hover: #28282C;
+  --surface-elevated: #242427;
+  --surface-sidebar: #171719;
 
   --shadow-color: rgba(0, 0, 0, 0.32);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.15);
@@ -147,36 +164,40 @@
   --shadow-xl: 0 12px 32px rgba(0, 0, 0, 0.50), 0 2px 8px rgba(0, 0, 0, 0.32);
   --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.48);
 
-  --text-primary: #F5F5F7;
-  --text-secondary: #AEAEB2;
-  --text-tertiary: #636366;
-  --text-placeholder: #48484A;
+  --text-primary: #EEEEEC;
+  --text-secondary: #B5B3AD;
+  --text-tertiary: #9C9A94;
+  /* quaternary — 極次要元素（週邊標、格線）。刻意低於 AA 以維持視覺退讓，
+   * 僅用於非資訊性裝飾，禁止用於任何承載文字內容的語意位置 */
+  --text-quaternary: #63635E;
+  --text-placeholder: #63635E;
 
-  --border: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.16);
+  --border: rgba(255, 255, 255, 0.10);
+  --border-hover: rgba(255, 255, 255, 0.18);
 
-  --priority-do-now: #FF4D4D;
-  --priority-schedule: #FF9244;
-  --priority-delegate: #FFD93D;
-  --priority-none: #9CA3AF;
-  --status-success: #86EFAC;
-  --status-warning: #FDBA74;
-  --status-danger: #FCA5A5;
+  --priority-do-now: #FF8A80;
+  --priority-schedule: #FFC53D;
+  --priority-delegate: #D6D3CE;
+  --priority-none: #8E8C86;
+  --status-success: #4ADE80;
+  --status-warning: #FFC53D;
+  --status-danger: #FF8A80;
 
   /* Status tint backgrounds — dark mode 自動加深 */
-  --status-danger-tint: rgba(252, 165, 165, 0.12);
-  --status-success-tint: rgba(134, 239, 172, 0.12);
-  --status-warning-tint: rgba(253, 186, 116, 0.12);
+  --status-danger-tint: rgb(255 138 128 / 0.12);
+  --status-success-tint: rgb(74 222 128 / 0.12);
+  --status-warning-tint: rgb(255 197 61 / 0.12);
 
   /* 暖色強調 — 深色模式加亮 */
-  --accent-warm-start: #A8C4FA;
-  --accent-warm-end: #93B8F8;
-  --accent-warm-start-rgb: 168 196 250;
-  --accent-warm-end-rgb: 147 184 248;
+  --accent-warm-foreground: #0F0F11;
+  --accent-warm-start: #7E8CF0;
+  --accent-warm-end: #8492F3;
+  --accent-warm-start-rgb: 126 140 240;
+  --accent-warm-end-rgb: 132 146 243;
   --accent-warm-pink: #F0ABFC;
   --accent-warm-pink-rgb: 240 171 252;
-  --accent-warm-tint: rgba(168 196 250 / 0.10);
-  --accent-warm-glow: rgba(147 184 248 / 0.20);
+  --accent-warm-tint: rgb(var(--accent-warm-start-rgb) / 0.12);
+  --accent-warm-glow: rgb(var(--accent-warm-start-rgb) / 0.24);
 }
 
 /* ============================================================
@@ -194,13 +215,17 @@
     @apply bg-surface-muted text-[var(--text-primary)] font-sans;
     overflow-x: hidden;
     font-size: 15px;
-    line-height: 1.5;
-    letter-spacing: -0.01em;
+    line-height: 1.55;
+    /* 繁中光學字距：微幅放寬（全形字面本身已滿版，不宜再收緊） */
+    letter-spacing: 0.005em;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
   }
 
-  /* 中文 — 稍微收緊字間距，避免全形字元過度拉開 */
-  :lang(zh), :lang(zh-Hans), :lang(zh-Hant) {
-    letter-spacing: -0.02em;
+  /* 標題 — 唯一允許收緊字距的地方（全形標題在 1.25 行高下需要視覺收斂） */
+  h1, h2 {
+    letter-spacing: -0.015em;
+    line-height: 1.25;
   }
 
   /* 移除全域實線邊框，使用間距而非線條分隔 */
@@ -223,7 +248,7 @@
 
   /* 選取文字 — 品牌色調 15% 透明度 */
   ::selection {
-    background-color: rgba(59, 130, 246, 0.15);
+    background-color: rgb(var(--brand-rgb) / 0.16);
     color: var(--text-primary);
   }
 
@@ -263,14 +288,17 @@
   .card {
     background: var(--surface);
     border-radius: var(--radius-lg);
+    /* 1px 髮絲線 — 建立層次秩序而非靠陰影堆疊 */
+    border: 1px solid var(--border);
     box-shadow: var(--shadow-xs);
     transition: box-shadow 240ms cubic-bezier(0.4, 0, 0.2, 1),
+                border-color 240ms cubic-bezier(0.4, 0, 0.2, 1),
                 transform 240ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .card:hover {
-    box-shadow: var(--shadow-xs);
     border-color: var(--border-hover);
+    box-shadow: var(--shadow-sm);
   }
 
   /* ── Button: Primary CTA ──────────────────────────────── */
@@ -306,7 +334,7 @@
     gap: 6px;
     padding: 10px 20px;
     background: var(--accent-warm-start);
-    color: #fff;
+    color: var(--accent-warm-foreground);
     font-size: 14px;
     font-weight: 500;
     border-radius: var(--radius-md);
@@ -677,13 +705,13 @@
     height: 56px;
     border-radius: 50%;
     background: var(--accent-warm-start);
-    color: #fff;
+    color: var(--accent-warm-foreground);
     border: none;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 16px rgba(167, 139, 250, 0.50), 0 2px 8px rgba(0,0,0,0.12);
+    box-shadow: 0 4px 16px rgb(var(--accent-warm-start-rgb) / 0.45), 0 2px 8px rgba(0,0,0,0.12);
     transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
                 box-shadow 200ms ease;
     z-index: 40;
@@ -700,7 +728,7 @@
   }
 
   .fab-zen:active {
-    background: #4A7BD4;
+    background: var(--accent-warm-end);
     transform: scale(0.94);
     box-shadow: 0 2px 8px rgb(var(--accent-warm-start-rgb) / 0.40);
   }
@@ -827,7 +855,8 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-    color: white;
+    /* 底為 --status-success / --status-danger（皆深色），白字達 5.5:1+ */
+    color: #FFFFFF;
     font-size: 11px;
     font-weight: 600;
     pointer-events: auto;

@@ -195,7 +195,7 @@ export function WarmupSection({ onEnterFlow }: WarmupSectionProps = {}) {
                 type="button"
                 onClick={handleCreateAndComplete}
                 disabled={!newHabitTitle.trim()}
-                className="flex-1 rounded-lg px-3 py-1.5 text-xs font-medium text-white transition-opacity disabled:opacity-40"
+                className="flex-1 rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--accent-warm-foreground)] transition-opacity disabled:opacity-40"
                 style={{ backgroundImage: "linear-gradient(135deg, var(--accent-warm-start), var(--accent-warm-end))" }}
               >
                 完成暖身

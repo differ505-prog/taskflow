@@ -95,9 +95,9 @@ export function DebugConsole() {
         return (
           <>
             <div className="text-yellow-300 font-bold mt-1">🔴 C0: Touch Event Status</div>
-            <div className="text-red-400 text-[9px] mb-1">login x:0 y:0 t:touch</div>
+            <div className="text-red-400 text-[11px] mb-1">login x:0 y:0 t:touch</div>
             {/* §Safari-test: elementFromPoint 探測結果 */}
-            <div className="bg-red-900/50 text-white p-1 mb-1 rounded text-[9px]">
+            <div className="bg-red-900/50 text-white p-1 mb-1 rounded text-[11px]">
               <span className="font-bold">命中元素:</span> {elementAtPoint}
             </div>
             {touchLog.length === 0 && <div className="text-slate-400">（還沒偵測到任何觸控事件）</div>}
@@ -110,7 +110,7 @@ export function DebugConsole() {
         return (
           <>
             <div className="text-green-400 font-bold mt-1">🟢 C1: Google Login Works</div>
-            <div className="text-green-600 text-[9px] mb-1">All buttons functional</div>
+            <div className="text-green-600 text-[11px] mb-1">All buttons functional</div>
           </>
         );
       case "C2":
@@ -125,7 +125,7 @@ export function DebugConsole() {
   };
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[9999] bg-black/90 text-green-400 font-mono text-[10px] p-2 pointer-events-none backdrop-blur-sm shadow-lg max-h-[45vh] overflow-y-auto">
+    <div className="fixed top-0 left-0 right-0 z-[9999] bg-black/90 text-green-400 font-mono text-[11px] p-2 pointer-events-none backdrop-blur-sm shadow-lg max-h-[45vh] overflow-y-auto">
       <div className="font-bold text-white mb-1 flex justify-between items-center">
         <span>Debug (v15-capture)</span>
         <span>{new Date().toLocaleTimeString()}</span>
@@ -137,7 +137,7 @@ export function DebugConsole() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-2 py-0.5 rounded text-[9px] ${
+            className={`px-2 py-0.5 rounded text-[11px] ${
               activeTab === tab ? "bg-green-500 text-black" : "bg-slate-700 text-slate-300"
             }`}
           >

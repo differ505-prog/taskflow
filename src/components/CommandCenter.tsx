@@ -468,7 +468,7 @@ function DateCellView({
           </div>
         ))}
         {tasks.length === 0 && cell.isPast && (
-          <span className="text-[10px] text-amber-500/60">✦</span>
+          <span className="text-[11px] text-amber-500/60">✦</span>
         )}
       </div>
     </div>

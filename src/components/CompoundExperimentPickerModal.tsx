@@ -143,21 +143,21 @@ export function CompoundExperimentPickerModal({
                       </h3>
                       <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                         <span
-                          className="px-1.5 py-0.5 rounded-full text-[10px] font-medium"
+                          className="px-1.5 py-0.5 rounded-full text-[11px] font-medium"
                           style={{ background: "var(--brand-tint)", color: "var(--brand)" }}
                         >
                           {FREQUENCY_LABEL[tpl.frequency]}
                         </span>
                         {tpl.dailyTargetMinutes > 0 && (
                           <span
-                            className="px-1.5 py-0.5 rounded-full text-[10px] font-medium"
+                            className="px-1.5 py-0.5 rounded-full text-[11px] font-medium"
                             style={{ background: "var(--surface-hover)", color: "var(--text-tertiary)" }}
                           >
                             每日 {tpl.dailyTargetMinutes} 分
                           </span>
                         )}
                         <span
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[11px] font-medium"
                           style={{ background: "var(--surface-hover)", color: "var(--text-tertiary)" }}
                         >
                           <Clock className="w-3 h-3" aria-hidden="true" />

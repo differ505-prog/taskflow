@@ -120,7 +120,7 @@ export function SwipeableTaskCard({
         {/* Add-to-today button (leftmost of revealed strip — appears first on left-swipe) */}
         {onAddToToday && (
           <button
-            className="relative z-40 flex flex-col items-center justify-center gap-1 text-white text-[11px] font-semibold"
+            className="relative z-40 flex flex-col items-center justify-center gap-1 text-[var(--brand-foreground)] text-[11px] font-semibold"
             style={{ width: ACTION_WIDTH, background: "var(--brand)" }}
             onClick={() => {
               haptic("light");

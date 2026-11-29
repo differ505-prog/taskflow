@@ -141,7 +141,7 @@ export function DaySlotCard({
           </span>
         ) : rows.length > 0 ? (
           <span
-            className="flex-shrink-0 text-[10px] font-semibold tabular-nums rounded-full px-1.5"
+            className="flex-shrink-0 text-[11px] font-semibold tabular-nums rounded-full px-1.5"
             style={{ background: "var(--brand-tint)", color: "var(--brand)" }}
           >
             {rows.length}

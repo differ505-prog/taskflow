@@ -92,7 +92,7 @@ function MemberRow({
           <p className="text-[13px] font-medium truncate" style={{ color: "var(--text-primary)" }}>
             {member.memberEmail}
             {isSelf && (
-              <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded-full" style={{ background: "var(--brand-tint)", color: "var(--brand)" }}>
+              <span className="ml-1.5 text-[11px] px-1.5 py-0.5 rounded-full" style={{ background: "var(--brand-tint)", color: "var(--brand)" }}>
                 你
               </span>
             )}
@@ -100,13 +100,13 @@ function MemberRow({
         </div>
         <div className="flex items-center gap-2 mt-1">
           <span
-            className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full font-medium"
+            className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-full font-medium"
             style={{ background: "var(--surface-elevated)", color: meta.color, border: `1px solid ${meta.color}` }}
           >
             {meta.icon}{meta.label}
           </span>
           <span
-            className="text-[10px] px-1.5 py-0.5 rounded-full"
+            className="text-[11px] px-1.5 py-0.5 rounded-full"
             style={{
               background: member.status === "active" ? "var(--status-success-tint, #dcfce7)" : "var(--surface-elevated)",
               color: member.status === "active" ? "var(--status-success)" : "var(--text-tertiary)",

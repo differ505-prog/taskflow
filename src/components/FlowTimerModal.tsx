@@ -190,7 +190,7 @@ export function FlowTimerModal({ isOpen, onClose }: FlowTimerModalProps) {
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-5xl font-bold tracking-tight" style={{ color: "var(--text-primary)" }}>
+              <span className="text-5xl font-bold tracking-tight font-mono tabular-nums" style={{ color: "var(--text-primary)" }}>
                 {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
               </span>
               <span className="text-[12px] mt-1" style={{ color: "var(--text-tertiary)" }}>
@@ -215,12 +215,13 @@ export function FlowTimerModal({ isOpen, onClose }: FlowTimerModalProps) {
             </button>
             <button
               onClick={snapshot.phase === "running" ? handlePause : handleStart}
-              className="w-16 h-16 rounded-full flex items-center justify-center text-white transition-all hover:scale-105 active:scale-95"
+              className="w-16 h-16 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95"
               style={{
                 background: snapshot.type === "focus" ? "var(--brand)" : "var(--status-success)",
+                color: snapshot.type === "focus" ? "var(--brand-foreground)" : "#FFFFFF",
                 boxShadow: snapshot.type === "focus"
-                  ? "0 4px 20px rgba(79,106,245,0.4)"
-                  : "0 4px 20px rgba(52,199,89,0.4)",
+                  ? "0 4px 20px rgb(var(--brand-rgb) / 0.40)"
+                  : "0 4px 20px rgb(30 126 52 / 0.40)",
               }}
               aria-label={snapshot.phase === "running" ? "暫停" : "開始"}
             >
@@ -257,7 +258,7 @@ export function FlowTimerModal({ isOpen, onClose }: FlowTimerModalProps) {
                   title={snapshot.phase === "running" ? (zenFlow.state.isPlaying ? "暫停音樂" : "播放音樂") : "請先開啟心流計時器"}
                 />
               </div>
-              <p className="text-[10px] tracking-widest uppercase" style={{ color: "var(--text-tertiary)" }}>
+              <p className="text-[11px] tracking-widest uppercase" style={{ color: "var(--text-tertiary)" }}>
                 OmniSonic · Deep Focus · Free 25 分鐘
               </p>
             </div>

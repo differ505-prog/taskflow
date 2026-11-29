@@ -96,7 +96,7 @@ export function AccountSection() {
               </p>
               {role !== "free" && (
                 <span
-                  className="text-[10px] font-medium px-2 py-0.5 rounded-full"
+                  className="text-[11px] font-medium px-2 py-0.5 rounded-full"
                   style={{
                     background: roleConfig.badgeColor,
                     color: "white",
@@ -189,7 +189,7 @@ export function AccountSection() {
                 早期測試者管理（雲端）
               </p>
               <span
-                className="text-[10px] font-medium px-2 py-0.5 rounded-full ml-1"
+                className="text-[11px] font-medium px-2 py-0.5 rounded-full ml-1"
                 style={{ background: "var(--status-success-tint)", color: "var(--status-success)" }}
               >
                 所有裝置即時同步

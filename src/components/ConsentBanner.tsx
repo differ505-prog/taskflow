@@ -74,7 +74,7 @@ export function ConsentBanner() {
           </button>
           <button
             onClick={handleAccept}
-            className="flex-1 py-3 rounded-xl text-[14px] font-medium text-white transition-all active:scale-95"
+            className="flex-1 py-3 rounded-xl text-[14px] font-medium text-[var(--brand-foreground)] transition-all active:scale-95"
             style={{ background: "var(--brand)" }}
           >
             全部接受

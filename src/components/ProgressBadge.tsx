@@ -62,7 +62,7 @@ export function ProgressBadge() {
         {/* 等級符號 + PP */}
         <div className="flex items-center gap-1">
           <span className="font-mono text-[13px] font-bold leading-none">{level.code}</span>
-          <span className="text-[10px] font-medium leading-none opacity-70">{formatPp(displayPp)}</span>
+          <span className="text-[11px] font-medium leading-none opacity-70">{formatPp(displayPp)}</span>
         </div>
         {/* 微型進度條 — 始終可見 */}
         {nextLevel && (
@@ -106,7 +106,7 @@ export function ProgressBadge() {
           {/* 第 3 行:升級目標 */}
           {nextLevel && (
             <>
-              <p className="mt-0.5 text-[10px] text-slate-400">
+              <p className="mt-0.5 text-[11px] text-slate-400">
                 {nextLevel.min.toLocaleString()} PP → {nextLevel.label}
               </p>
               <div

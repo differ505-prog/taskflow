@@ -52,7 +52,7 @@ function CalendarDayCountBadge({
     return (
       <span className="inline-flex items-center gap-0.5" title={label} aria-label={label}>
         <span
-          className="min-w-[17px] h-[17px] flex items-center justify-center rounded-full text-[9px] font-semibold px-1"
+          className="min-w-[17px] h-[17px] flex items-center justify-center rounded-full text-[11px] font-semibold px-1"
           style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
         >
           {hardCount}
@@ -72,7 +72,7 @@ function CalendarDayCountBadge({
     const label = `僅 ${flexibleCount} 項重複或跨日進行中任務（可彈性安排）`;
     return (
       <span
-        className="min-w-[17px] h-[17px] flex items-center justify-center rounded-full text-[9px] font-medium px-1"
+        className="min-w-[17px] h-[17px] flex items-center justify-center rounded-full text-[11px] font-medium px-1"
         style={{
           border: "1px dashed var(--text-tertiary)",
           color: "var(--text-tertiary)",
@@ -88,7 +88,7 @@ function CalendarDayCountBadge({
 
   if (isSearchMatch) {
     return (
-      <span className="text-[10px] font-medium" style={{ color: "var(--brand)" }}>
+      <span className="text-[11px] font-medium" style={{ color: "var(--brand)" }}>
         ✓
       </span>
     );
@@ -443,7 +443,7 @@ export function CalendarView({
               {format(currentMonth, "yyyy 年 M 月", { locale: zhTW })}
             </h1>
             <span
-              className="hidden sm:inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold flex-shrink-0"
+              className="hidden sm:inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold flex-shrink-0"
               style={{ background: "var(--brand-tint)", color: "var(--brand)" }}
               aria-label="日曆視圖定位為戰報"
               title="戰報：看見已排程的任務"
@@ -573,7 +573,7 @@ export function CalendarView({
               >
                 <div className="flex flex-row items-center justify-between px-1 pt-0.5">
                   <span
-                    className="w-5 h-5 flex items-center justify-center rounded-full text-[10px]"
+                    className="w-5 h-5 flex items-center justify-center rounded-full text-[11px]"
                     style={
                       isToday_
                         ? { background: "var(--brand)", color: "var(--brand-foreground)", fontWeight: 600 }
@@ -612,7 +612,7 @@ export function CalendarView({
                 {holidayTitle && (
                   <div className="mt-auto px-0.5 pb-0.5 w-full flex justify-center">
                     <span
-                      className="truncate text-[9px] font-semibold leading-none px-1 py-0.5 rounded text-center block max-w-full"
+                      className="truncate text-[11px] font-semibold leading-none px-1 py-0.5 rounded text-center block max-w-full"
                       style={
                         isFullHoliday
                           ? {
@@ -786,7 +786,7 @@ function DesktopCalendarLayout({
               {format(currentMonth, "yyyy 年 M 月", { locale: zhTW })}
             </h1>
             <span
-              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold"
+              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
               style={{ background: "var(--brand-tint)", color: "var(--brand)" }}
               aria-label="日曆視圖定位為戰報"
               title="戰報：看見已排程的任務"
@@ -900,7 +900,7 @@ function DesktopCalendarLayout({
               >
                 <div className="flex flex-row items-center justify-between px-1 pt-0.5">
                   <span
-                    className="w-5 h-5 flex items-center justify-center rounded-full text-[10px]"
+                    className="w-5 h-5 flex items-center justify-center rounded-full text-[11px]"
                     style={
                       isToday_
                         ? { background: "var(--brand)", color: "var(--brand-foreground)", fontWeight: 600 }
@@ -939,7 +939,7 @@ function DesktopCalendarLayout({
                 {holidayTitle && (
                   <div className="mt-auto px-0.5 pb-0.5 w-full flex justify-center">
                     <span
-                      className="truncate text-[9px] font-semibold leading-none px-1 py-0.5 rounded text-center block max-w-full"
+                      className="truncate text-[11px] font-semibold leading-none px-1 py-0.5 rounded text-center block max-w-full"
                       style={
                         isFullHoliday
                           ? {
@@ -984,7 +984,7 @@ function DesktopCalendarLayout({
                   <button
                     type="button"
                     onClick={onToggleHideRecurring}
-                    className="ml-2 px-1.5 py-0.5 rounded-md text-[10px] font-medium transition-colors"
+                    className="ml-2 px-1.5 py-0.5 rounded-md text-[11px] font-medium transition-colors"
                     style={{ background: "var(--surface-muted)", color: "var(--text-secondary)" }}
                     title="點擊顯示全部重複與跨日任務"
                   >
@@ -1017,7 +1017,7 @@ function DesktopCalendarLayout({
                       >
                         <span>{isFull ? "🇹🇼" : "📌"}</span>
                         <span>{name}</span>
-                        <span className="text-[10px] opacity-80 font-normal">
+                        <span className="text-[11px] opacity-80 font-normal">
                           {isFull ? "法定放假" : "節日"}
                         </span>
                       </span>
@@ -1320,7 +1320,7 @@ function CalendarTaskSheetMobile({
                 <button
                   type="button"
                   onClick={onToggleHideRecurring}
-                  className="ml-2 px-1.5 py-0.5 rounded-md text-[10px] font-medium transition-colors"
+                  className="ml-2 px-1.5 py-0.5 rounded-md text-[11px] font-medium transition-colors"
                   style={{ background: "var(--surface-muted)", color: "var(--text-secondary)" }}
                   title="點擊顯示全部重複與跨日任務"
                 >
@@ -1372,7 +1372,7 @@ function CalendarTaskSheetMobile({
                   <span className="text-xs">{isFull ? "🇹🇼" : "📌"}</span>
                   <span className="font-semibold">{name}</span>
                   <span
-                    className="text-[10px] px-1.5 py-0.5 rounded font-medium"
+                    className="text-[11px] px-1.5 py-0.5 rounded font-medium"
                     style={{
                       background: isFull
                         ? "color-mix(in srgb, var(--status-danger) 18%, transparent)"

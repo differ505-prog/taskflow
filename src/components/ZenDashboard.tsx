@@ -817,7 +817,7 @@ function FocusCard({
           type="button"
           onClick={onComplete}
           disabled={isSlashing || isCrashing || isEditing}
-          className="group/btn inline-flex items-center gap-2 rounded-full bg-gradient-to-br px-6 py-3 text-sm font-medium text-white shadow-sm transition-all duration-200 ease-out hover:scale-[1.03] hover:shadow-md active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-warm-start)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
+          className="group/btn inline-flex items-center gap-2 rounded-full bg-gradient-to-br px-6 py-3 text-sm font-medium text-[var(--accent-warm-foreground)] shadow-sm transition-all duration-200 ease-out hover:scale-[1.03] hover:shadow-md active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-warm-start)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
           style={{
             backgroundImage: "linear-gradient(135deg, var(--accent-warm-start), var(--accent-warm-end))",
           }}
@@ -949,7 +949,7 @@ function EmptyState() {
 
       <Link
         href="/?board=1"
-        className="mt-1 inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-[13px] font-medium text-white shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
+        className="mt-1 inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-2.5 text-[13px] font-medium text-[var(--accent-warm-foreground)] shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
         style={{
           backgroundImage: "linear-gradient(135deg, var(--accent-warm-start), var(--accent-warm-end))",
         }}

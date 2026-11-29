@@ -222,7 +222,7 @@ export default function InvitePage() {
           <button
             onClick={() => router.push("/")}
             className="mt-5 w-full py-3 rounded-xl text-[14px] font-medium transition-all active:scale-95"
-            style={{ background: "var(--brand)", color: "#fff" }}
+            style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
           >
             返回首頁
           </button>
@@ -251,7 +251,7 @@ export default function InvitePage() {
           <button
             onClick={() => router.push("/login")}
             className="mt-5 w-full py-3 rounded-xl text-[14px] font-medium transition-all active:scale-95"
-            style={{ background: "var(--brand)", color: "#fff" }}
+            style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
           >
             前往登入
           </button>
@@ -279,7 +279,7 @@ export default function InvitePage() {
           <button
             onClick={() => router.push("/")}
             className="mt-5 w-full py-3 rounded-xl text-[14px] font-medium transition-all active:scale-95"
-            style={{ background: "var(--brand)", color: "#fff" }}
+            style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
           >
             前往使用
           </button>
@@ -309,7 +309,7 @@ export default function InvitePage() {
           <button
             onClick={() => router.push("/")}
             className="mt-5 w-full py-3 rounded-xl text-[14px] font-medium transition-all active:scale-95"
-            style={{ background: "var(--brand)", color: "#fff" }}
+            style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
           >
             開始使用
           </button>
@@ -353,7 +353,7 @@ export default function InvitePage() {
         <button
           onClick={handleJoin}
           disabled={pageState === "joining"}
-          className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-[15px] font-semibold text-white transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-[15px] font-semibold text-[var(--brand-foreground)] transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
           style={{ background: "var(--brand)" }}
         >
           {pageState === "joining" ? (

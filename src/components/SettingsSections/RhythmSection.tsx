@@ -8,6 +8,7 @@ import { useConfirm } from "@/hooks/useConfirm";
 import { useRhythmSettings } from "@/hooks/useRhythmSettings";
 import { toLocalDateString } from "@/lib/dateUtils";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { TemplateMarketplace } from "@/components/TemplateMarketplace";
 import {
   archivePlanTasks,
   collectInstalledPlans,
@@ -571,6 +572,11 @@ export function RhythmSection() {
             </div>
           </div>
         )}
+
+        {/* 6. 自助模板工坊（我的模板 + 精選範本） */}
+        <div className="card p-4">
+          <TemplateMarketplace embedded />
+        </div>
       </div>
     </section>
   );

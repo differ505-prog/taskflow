@@ -156,7 +156,7 @@ export function LandingPage({ onGuestMode }: LandingPageProps) {
               className="mb-4"
             >
               <h1
-                className="text-[28px] sm:text-[34px] font-semibold leading-tight text-balance"
+                className="text-[28px] sm:text-[34px] font-semibold leading-[1.25] tracking-[-0.015em] text-balance"
                 style={{ color: "var(--text-primary)" }}
               >
                 你需要的不是效率工具，<br className="hidden sm:block" />
@@ -168,7 +168,7 @@ export function LandingPage({ onGuestMode }: LandingPageProps) {
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={reduceMotion ? { duration: 0 } : { delay: 0.22, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="text-[13px] sm:text-[14px] leading-relaxed mb-7"
+              className="text-[13px] sm:text-[14px] leading-[1.7] tracking-[0.005em] mb-7"
               style={{ color: "var(--text-secondary)" }}
             >
               專為啟動癱瘓設計的極簡防線。

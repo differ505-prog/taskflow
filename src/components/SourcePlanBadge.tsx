@@ -39,7 +39,7 @@ export function SourcePlanBadge({
     <span
       className={`inline-flex items-center gap-1 rounded-md font-medium min-w-0 ${
         compact
-          ? "text-[10px] px-1.5 py-0.5 max-w-[140px]"
+          ? "text-[11px] px-1.5 py-0.5 max-w-[140px]"
           : "text-[11px] px-2 py-0.5 max-w-[168px]"
       } ${className}`}
       style={

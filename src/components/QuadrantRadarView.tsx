@@ -80,7 +80,7 @@ function QuadrantCard({ quadrant, emoji, label, caption, colorHex, tasks, onTask
       >
         <span className="text-base" aria-hidden="true">{emoji}</span>
         <span
-          className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded"
+          className="text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded"
           style={{ background: `${colorHex}25`, color: colorHex }}
         >
           {quadrant === "do-now" ? "Q1"
@@ -207,7 +207,7 @@ function QuadrantCard({ quadrant, emoji, label, caption, colorHex, tasks, onTask
             ))}
             {doneCount > 0 && (
               <li
-                className="text-[10.5px] px-2.5 py-1"
+                className="text-[11px] px-2.5 py-1"
                 style={{ color: "var(--text-tertiary)" }}
               >
                 + {doneCount} 項已完成

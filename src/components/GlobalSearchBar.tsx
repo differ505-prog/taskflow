@@ -186,7 +186,7 @@ export function GlobalSearchBar({ className = "", onSelectTask, onNavigateToTask
             搜尋任務或切換視圖…
           </span>
         <kbd
-          className="hidden sm:inline-flex items-center gap-0.5 flex-shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium"
+          className="hidden sm:inline-flex items-center gap-0.5 flex-shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium font-mono tabular-nums"
           style={{
             background: "var(--surface-muted)",
             color: "var(--text-tertiary)",
@@ -258,7 +258,7 @@ export function GlobalSearchBar({ className = "", onSelectTask, onNavigateToTask
                   style={{ color: "var(--text-primary)" }}
                 />
                 <kbd
-                  className="flex-shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium"
+                  className="flex-shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium font-mono tabular-nums"
                   style={{
                     background: "var(--surface-muted)",
                     color: "var(--text-tertiary)",

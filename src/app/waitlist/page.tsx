@@ -196,7 +196,7 @@ export default function WaitlistPage() {
               className="absolute -top-2 -right-8 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold max-w-24 truncate"
               style={{
                 background: "linear-gradient(135deg, var(--accent-warm-start), var(--accent-warm-end))",
-                color: "#fff",
+                color: "var(--accent-warm-foreground)",
                 boxShadow: "0 0 20px rgb(var(--accent-warm-start-rgb) / 0.40), 0 4px 12px rgba(0,0,0,0.15)",
               }}
             >

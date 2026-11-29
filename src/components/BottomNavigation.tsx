@@ -11,6 +11,7 @@ import { haptic } from "@/lib/haptics";
 import { supabase } from "@/lib/supabase";
 import { ListActionMenu } from "@/components/ListActionMenu";
 import { ListIcon as ListIconComponent } from "@/components/ListIcon";
+import { useSaveListAsTemplate } from "@/hooks/useSaveListAsTemplate";
 
 interface BottomNavItem {
   view: AppView;
@@ -213,6 +214,7 @@ export function BottomNavigation({
           currentView={currentView}
           currentListId={currentListId}
           lists={lists}
+          tasks={tasks}
           onEditList={onEditList}
           onDeleteList={onDeleteList}
           onOpenShareModal={onOpenShareModal}
@@ -236,6 +238,7 @@ interface MorePopoverProps {
   currentView: AppView;
   currentListId: string | null;
   lists: TaskList[];
+  tasks: Task[];
   onEditList?: (list: TaskList) => void;
   onDeleteList?: (id: string) => void;
   onOpenShareModal?: (list: TaskList, tasks: Task[]) => void;
@@ -248,10 +251,11 @@ interface MorePopoverProps {
 
 const MorePopover = React.forwardRef<HTMLDivElement, MorePopoverProps>(function MorePopover({
   onItem, onFlowTimer, onSettings, onSelectList, onOpenSidebar,
-  currentView, currentListId, lists,
+  currentView, currentListId, lists, tasks,
   onEditList, onDeleteList, onOpenShareModal,
   onListMore, menuListId, onMenuClose, onClose, onCloseAll,
 }, ref) {
+  const handleSaveAsTemplate = useSaveListAsTemplate(onCloseAll);
   const handleSignOut = async () => {
     try {
       await supabase.auth.signOut();
@@ -262,7 +266,7 @@ const MorePopover = React.forwardRef<HTMLDivElement, MorePopoverProps>(function 
   };
 
   const menuTargetList = menuListId ? lists.find((l) => l.id === menuListId) ?? null : null;
-  const listHasHandlers = onEditList != null || onDeleteList != null || onOpenShareModal != null;
+  const listHasHandlers = true;
 
   return (
     <div
@@ -340,9 +344,11 @@ const MorePopover = React.forwardRef<HTMLDivElement, MorePopoverProps>(function 
                       open
                       onClose={onMenuClose}
                       list={menuTargetList}
-                      tasksForShare={[]}
+                      tasksForShare={tasks.filter((t) => t.listId === menuTargetList.id)}
+                      taskCount={tasks.filter((t) => t.listId === menuTargetList.id && !t.isArchived).length}
                       onEdit={onEditList ? (l) => { onEditList(l); onCloseAll(); } : undefined}
-                      onShare={onOpenShareModal ? (l, tasks) => { onOpenShareModal(l, tasks); onCloseAll(); } : undefined}
+                      onShare={onOpenShareModal ? (l, listTasks) => { onOpenShareModal(l, listTasks); onCloseAll(); } : undefined}
+                      onSaveAsTemplate={handleSaveAsTemplate}
                       onDelete={onDeleteList ? (l) => { onDeleteList(l.id); onCloseAll(); } : undefined}
                     />
                   </div>

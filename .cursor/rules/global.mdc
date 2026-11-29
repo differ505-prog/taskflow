@@ -1,176 +1,59 @@
 ---
-description: 系統憲法 - 全域設計與工程最高原則 (任務管理器專案)
+description: 工程安全護欄 — 失物招領情緒防線 / 部署安全 / Build Gate / 同步層確認
 globs: **/*
 alwaysApply: true
 ---
 
-# 系統憲法（濃縮版）
+# 工程安全護欄
 
-> 設計基調：功能極簡 × 視覺優雅 × 工程嚴謹
-> 定位：TickTick 同類任務管理網站
-> 遠端倉庫：https://github.com/differ505-prog/taskflow
+> **視覺、配色、字體與排版的唯一權威是 `docs/DESIGN_SYSTEM.md`。** 本檔只規定會造成真實傷害的工程行為。
 
----
+## §5 失物招領防線（情緒保護）
 
-## 一、核心死罪（約束帶來真實傷害的規則）
+觸發 `LostAndFound.tsx` 改動時：**禁止任何 red 色系**（`bg-red-*`/`text-red-*`）、**禁止驚嘆號 / 抖動動畫 / 倒計時**、**禁止 Cron / setInterval 自動刪除或標記過期**、**禁止責備語氣**（「過期」「未完成」「逾期」）。組件**只能在 `currentView === "inbox"` 下顯示**。
 
-### §5 失物招領防線（情緒保護）
+**§5a 流程鎖定**：單一任務動作禁止同時觸發「改變視圖 / 搶 Zen 焦點 / 阻斷式 modal」，例外為使用者明確點擊全域 CTA。
 
-觸發 `LostAndFound.tsx` 新增或修改時：
+## §11 push 安全
 
-- **禁止任何 red 色系**（`bg-red-*` / `text-red-*` 等）→ ADHD 用戶焦慮迴路
-- **禁止驚嘆號、抖動動畫、倒計時** → 恐慌 = 逃避
-- **禁止 Cron / setInterval 自動刪除或標記過期** → 用戶必須親手按下按鈕才叫放下
-- **禁止責備語氣**（「過期」「未完成」「逾期」）→ 情緒保護殼
-- `LostAndFound` 組件**只能在 `currentView === "inbox"` 下顯示**
+- `git push --force` / `--force-with-lease`、`git reset --hard` / `git clean -fd` / 刪檔 / 覆寫 `.env` → **口頭確認**
+- Commit message 必填 `deploy:` 前綴：`main`（production）／`preview-only`（僅 preview）／`skip-deploy`（純 docs/config）
 
-### §5a 流程鎖定（工作流保護）
+## §12 驗證必讀結果
 
-單一任務動作**禁止**同時觸發：
-- §F1：`router.push` / `setCurrentView` 改變視圖（多選時需保留原視圖）
-- §F2：搶 Zen 焦點（`order = -1`）
-- §F3：modal / bottom sheet 阻擋後續操作
+`npx tsc --noEmit` / `npm run build` 後**必須讀完整 stderr 與 exit code**（✅ clean / success，❌ N errors / failed）。禁止「跑完就當成功」。
 
-例外：使用者明確點擊全域 CTA（「清空失物招領」「進入 Zen」）。
-
-### §11 push 安全
-
-- `git push --force` / `--force-with-lease` → **口頭確認**
-- `git reset --hard` / `git clean -fd` / 刪除檔案 / 覆寫 `.env` → **口頭確認**
-- Commit message **必填** `deploy:` 前綴：
-  - `deploy: main` → 觸發 production deployment
-  - `deploy: preview-only` → 只觸發 preview
-  - `deploy: skip-deploy` → 純 docs / config
-
-### §12 驗證必讀結果
-
-`tsc --noEmit` / `npm run build` 後，**必須讀完整 stderr / exit code**：
-- ✅ `tsc: clean / build: success`
-- ❌ `tsc: N errors / build: failed`
-
-禁止「跑完就當成功」。
-
-### §23 同步層確認
+## §23 同步層確認
 
 涉及「資料同步」「雲端寫入」「realtime」時，**先確認哪個模組真正在處理**（FirebaseDataProvider / SyncWriter / personalTaskSync / Supabase Realtime），再動手。
 
----
+## 已知根因類別速查
 
-## 二、觸發式鉤子表（符合條件才執行，不要沒事套用）
-
-### Debug 失敗循環攔截
-
-| 觸發症狀 | 執行什麼 | 原因 |
+| 類別 | 症狀 | 修法 |
 |---|---|---|
-| 用戶說「還沒修好」| §16b + 重述，不立刻動手 | 避免悶頭燒 token |
-| 同一路徑失敗 2 次 | 評分表必含「重構大改」選項 | 避免同路徑再試 |
-| 連續 3 輪無實質新進展 | 停下，報告已試 / 卡在哪 / 建議 | 避免兔子洞 |
-| Debug 前 | 先讀 `優化清單.md`，從 SSOT 接續 | 避免從零推理 |
+| A | 第一次 tap 跳回原狀 | 5 秒寫入保護窗 |
+| B | flex child 高度塌縮 | 祖先鏈移除 `overflow: hidden` |
+| C | IME Enter 沒清空 | 改 `onKeyUp` / `onChange` |
+| E | 修了 sync 沒生效 | 先確認 sync 層是誰（§23） |
+| F | 新增後重整消失 | skipFirst callback |
+| N | 整排 UI 一起消失 | 拆外層 ternary，永遠渲染 toolbar |
+| O | ESC 後面板再也打不開 | 雙 hook 獨立 state 死鎖，需 reset |
+| Q | 中文 NLP 日期解析失效 | 中文字 pattern 禁 `\b`，直接寫 `今天`、`明天` |
+| R | 內層 scroll 卡死 | 用 `scrollTop === 0` 而非 `window.scrollY` |
+| V | reorder/drag 沒反應 | selector 要 sort by `order` 欄位 |
 
-### UI Bug 修正
+## Debug 失敗循環攔截
 
-| 觸發症狀 | 執行什麼 | 原因 |
-|---|---|---|
-| 用戶附截圖描述症狀 | 先對齊截圖觀察，根因表 ≤3 行 | 避免過度推理 |
-| 用戶說「看清楚截圖」| 截圖觀察優先，不從零推理祖層 | 避免浪費 tool call |
-| JSX 條件渲染改動 | grep 確認外層 ternary 切換點 | 避免修內層無效 |
-| 多處 JSX 變動 >3 處 | 先畫 DOM 巢狀地圖再動手 | 避免 `</div>` 擺錯 |
+用戶說「還沒修好」→ 先重述現況不動手；同一路徑失敗 2 次 → 換方向且方案必含「重構大改」；連續 3 輪無實質進展 → 停下報告已試／卡在哪／建議。
 
-### Runtime 驗證
+## Runtime 驗證上限（工具失敗 2 次即停）
 
-| 改動類型 | 上限 | 說明 |
-|---|---|---|
-| 純 Tailwind / CSS | **0 tool call** | 用戶截圖確認即可 |
-| Component-local state / handler | **2 tool call** | console.log + 用戶確認 |
-| 跨元件 / Zustand / API | **3 tool call** | CDP + 完整流程測試 |
-| 累計 2 次工具失敗 | **停下報告** | 失敗上限 |
+純 Tailwind/CSS → **0 tool call**（用戶截圖確認）｜Component-local → **2**｜跨元件/Zustand/API → **3**。CDP 與瀏覽器互動**預設禁用**，僅在有明確假設、靜態分析無法定位、且用戶明確要求時啟用。
 
-> CDP / 瀏覽器互動**預設禁用**。啟用條件：① 有明確假設 ② 靜態分析仍無法定位 ③ 用戶**明確要求**（模糊詞不算）。
+## UI Bug 修正
 
-### 變數名確認
+附截圖 → 先對齊觀察，根因表 ≤3 行；JSX 條件渲染改動 → grep 外層 ternary 切換點；多處 JSX 變動 >3 處 → 先畫 DOM 巢狀地圖。
 
-| 觸發條件 | 執行什麼 |
-|---|---|
-| 寫 DevTools script 給用戶跑 | 先 grep 確認所有變數名（storage key / DOM selector / state 名），禁止猜 |
+## 變數名確認
 
-### 已知根因類別速查
-
-| 類別 | 典型症狀 | 標準修法 |
-|---|---|---|
-| **A** | 第一次 tap 跳回原狀 | 5 秒寫入保護窗 |
-| **B** | flex child 高度塌縮 | 祖先鏈移除 `overflow: hidden` |
-| **C** | IME Enter 沒清空、新增失敗 | 改 `onKeyUp` 或 `onChange` |
-| **E** | 修了 sync 沒生效 | 先確認 sync 層是誰（§23） |
-| **F** | 新增後重整消失 | skipFirst callback |
-| **N** | 整排 UI 一起消失 | 拆外層 ternary，永遠渲染 toolbar |
-| **O** | ESC handler 後面板再也打不開 | 雙 hook 獨立 state 死鎖，需 reset |
-| **Q** | 中文 NLP 日期解析失效 | 中文字 pattern 禁 `\b`，直接寫 `今天`、`明天` |
-| **R** | 內層 scroll 卡死 / rubber band | 用 `scrollTop === 0` 而非 `window.scrollY` |
-| **V** | reorder / drag 按了沒反應 | selector 要 sort by `order` 欄位 |
-
----
-
-## 三、ADHD Mode 整合
-
-當用戶已啟動 `/i-have-adhd` 時：
-
-1. **重述步驟可跳過**（用戶已給明確任務時）
-2. **評分表降到 1 個首選**（不做完整 4 候選）
-3. **分析鍊只走一次**：靜態分析失敗 → 直接問 runtime 證據，不做第二輪猜測
-4. **每個回覆結束時**：給出下一步 ONE action，≤2 分鐘可完成
-
----
-
-## 四、Commit Message 格式
-
-```
-<類型>(<範圍>): 摘要 [deploy: <main|preview-only|skip-deploy>]
-
-🪞 Architect Mirror (this commit):
-- [PASS] 無失序需要揭露
-- [SMELL] 列出失序：<檔案:行號 + 簡述>
-```
-
-> Architect Mirror 改為**可選揭露**，不強迫每次 commit 都填。
-
----
-
-## 五、部署目標 Gate
-
-| 改動類型 | deploy 值 |
-|---|---|
-| UI fix / 功能新增 | `deploy: main` |
-| 實驗性 / preview branch | `deploy: preview-only` |
-| 純 docs / config | `deploy: skip-deploy` |
-| `git push --force` 主分支 | **口頭確認** |
-
----
-
-## 六、SSOT 維護
-
-- `優化清單.md` 是待辦問題的單一事實來源（SSOT）
-- 修完測試失敗，立即更新狀態為「❌ 失敗，待定位」+ 備注寫明「用戶在 [環境] 仍復現：[症狀]」
-- 失敗後換完全不同的切入方向，不重複查同一個根因
-
----
-
-## 七、已廢除的冗長描述
-
-以下條文的**精神已濃縮進鉤子表**，具體條文廢除：
-
-- ~~§10 評分表（完整 4 候選格式）~~ → Debug 失敗循環鉤子
-- ~~§14.1–14.4 修法步驟~~ → Debug / UI Bug 鉤子
-- ~~§17.1 Architect Mirror 每 commit 必填~~ → 改為可選揭露
-- ~~§18 / §18b / §18c / §18d / §18d.1~~ → 觸發式鉤子
-- ~~§26 完整 15+ 類別 + 例子~~ → 速查表（10 個核心類別）
-- ~~§27 / §27.1 工作流公約~~ → Debug 失敗循環鉤子
-- ~~§28 Runtime 工具預設禁用~~ → Runtime 驗證鉤子
-- ~~§30 / §31~~ → 相關鉤子內聯
-
----
-
-## 八、系統憲法變更紀錄
-
-| 日期 | 變更 | 自評分 |
-|---|---|-----|
-| 2026-09-14 | 濃縮版：核心死罪 + 觸發式鉤子表 + ADHD 整合 + 廢除冗長描述 | — |
+寫 DevTools script 給用戶跑前，先 grep 確認所有變數名（storage key / DOM selector / state 名），禁止猜。

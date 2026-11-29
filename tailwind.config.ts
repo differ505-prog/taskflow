@@ -16,6 +16,9 @@ const config: Config = {
           hover: "var(--brand-hover)",
           foreground: "var(--brand-foreground)",
         },
+        "brand-foreground": "var(--brand-foreground)",
+        "accent-warm": "var(--accent-warm-start)",
+        "accent-warm-foreground": "var(--accent-warm-foreground)",
         surface: {
           DEFAULT: "var(--surface)",
           muted: "var(--surface-muted)",
@@ -28,7 +31,19 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "var(--font-tc)", "system-ui", "sans-serif"],
+        // 拉丁 → 繁中 → 系統：Geist Sans 先命中拉丁，繁中自動 fallback 到 Noto Sans TC
+        sans: ["var(--font-geist-sans)", "var(--font-tc)", "system-ui", "sans-serif"],
+        // 等寬：計時器 / kbd / 數據表格使用，避免寬度跳動
+        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
+      },
+      fontSize: {
+        // 6 階語意字級 — 全站字級階梯的單一事實來源
+        display: ["2.25rem", { lineHeight: "1.2", letterSpacing: "-0.02em" }],
+        title: ["1.5rem", { lineHeight: "1.25", letterSpacing: "-0.015em" }],
+        section: ["1.125rem", { lineHeight: "1.35", letterSpacing: "-0.01em" }],
+        body: ["0.9375rem", { lineHeight: "1.55", letterSpacing: "0.005em" }],
+        caption: ["0.8125rem", { lineHeight: "1.45", letterSpacing: "0.005em" }],
+        micro: ["0.6875rem", { lineHeight: "1.4", letterSpacing: "0.01em" }],
       },
       boxShadow: {
         "soft-sm": "0 1px 3px 0 var(--shadow-color)",

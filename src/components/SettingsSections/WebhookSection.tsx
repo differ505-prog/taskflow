@@ -121,7 +121,7 @@ export function WebhookSection() {
           )}
 
           {/* §8 security note */}
-          <div className="text-[10.5px] leading-relaxed pt-1" style={{ color: "var(--text-tertiary)" }}>
+          <div className="text-[11px] leading-relaxed pt-1" style={{ color: "var(--text-tertiary)" }}>
             <strong>資安提醒：</strong> Webhook URL 儲存於本機 localStorage,且 payload 透過瀏覽器直接 POST 到您設定的 endpoint。建議使用 HTTPS endpoint,並定期更換以免外洩。
           </div>
         </div>

@@ -91,7 +91,7 @@ export function NotificationsSection() {
                 onClick={() => void handleForceResetPush()}
                 disabled={pushBusy}
                 title="iOS PWA SW 卡死時的治本按鈕：unregister SW + 清 DB"
-                className="text-[10px] underline disabled:opacity-50"
+                className="text-[11px] underline disabled:opacity-50"
                 style={{ color: "var(--text-tertiary)" }}
               >
                 推播卡住了？強制重置
@@ -102,7 +102,7 @@ export function NotificationsSection() {
               <span className="flex items-center gap-1 text-[12px]" style={{ color: "var(--status-danger)" }}>
                 <AlertCircle className="w-4 h-4" /> 已拒絕
               </span>
-              <span className="text-[10px] text-right" style={{ color: "var(--text-tertiary)" }}>
+              <span className="text-[11px] text-right" style={{ color: "var(--text-tertiary)" }}>
                 {getPushDeniedCaption(typeof navigator !== "undefined" ? navigator.userAgent : "")}
               </span>
             </div>
@@ -134,7 +134,7 @@ export function NotificationsSection() {
                 開啟通知
               </button>
               {pushSafariHint && (
-                <span className="max-w-[220px] text-[10px] leading-snug text-right" style={{ color: "var(--text-tertiary)" }}>
+                <span className="max-w-[220px] text-[11px] leading-snug text-right" style={{ color: "var(--text-tertiary)" }}>
                   {pushSafariHint}
                 </span>
               )}

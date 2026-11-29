@@ -921,7 +921,7 @@ export function TaskDetailPanel({ taskId, onClose }: TaskDetailPanelProps) {
                     </span>
                     {isSourcePlanPaused && (
                       <span
-                        className="text-[10px] px-1.5 py-0.5 rounded-full whitespace-nowrap"
+                        className="text-[11px] px-1.5 py-0.5 rounded-full whitespace-nowrap"
                         style={{
                           background: "var(--surface-hover)",
                           color: "var(--text-tertiary)",

@@ -94,3 +94,14 @@
 - [x] **Step 6**：安裝 `recharts`，升級 `StatsClient.tsx` 新增近 7 天完成節奏柱狀圖（`minWidth={0}` 與深淺 Token Tooltip）、`StatsSkeleton` 骨架屏、本地時區統一（`getLocalToday`/`toLocalDateString`）與空狀態 `<Link href="/">` 主 CTA
 - [x] **Step 7**：全站 Build Gate 全綠驗證（`tsc --noEmit` exit 0、`vitest` 28 檔 / 300 測試全綠、`next build` 36/36 頁通過、`npm run check:sw` exit 0、`rgb(var(...)` 壞鏈 0 命中）
 - [x] **Step 8**：修復「今天」清單檢核框無法完成任務之雙重根因（`TasksProvider.tsx` `completeRecurringAndClone`/`escapeTask` 改讀 `tasksRef.current` + `getLocalToday()`、`AppShell.tsx` 新增 `resolveSharedId` 統一 5 個 `route*` handler、`TaskListItem.tsx` 檢核框補 `type="button"` / `relative z-20` / `onPointerDown` 停止冒泡）
+
+
+## 配色 × 字體 × 排版升級 ＋ 自助模板工坊 ＋ 憲法瘦身（6.7 → 9.4｜Round 2 驗收通過，2026-11-29）
+- [x] **Step 1**：安裝 `@radix-ui/colors` 與 `geist`，重設 `globals.css` Radix Sand × Indigo 雙主題 WCAG AA Token（Light `6.17:1` / Dark `6.29:1`，`--text-tertiary` 雙主題 `5.19:1`/`6.11:1`），修復 `.btn-primary-zen`/`fab-zen`、`AppShellHeader`、`invite/[token]`、`QuickCaptureTrigger` 等硬寫 `#fff`，同步 `layout.tsx` `themeColor`
+- [x] **Step 2**：`layout.tsx` 導入 `GeistSans` + `GeistMono` + `Noto_Sans_TC`；`tailwind.config.ts` 設定 `fontFamily` 與 6 階語意字級；`globals.css` 修正繁中內文字距 `0.005em`（標題 `-0.015em`）；`<kbd>` 與計時器/KPI 套用 `font-mono tabular-nums`
+- [x] **Step 3**：清零全站 `text-[8px]`、`text-[9px]`、`text-[10px]`（全 `src/` 皆 0 處）
+- [x] **Step 4**：`.card` 與 `Card.tsx` 建立統一 1px 髮絲線（`var(--border)`）與 `interactive` hover 陰影層次
+- [x] **Step 5**：收斂核心 5 視圖硬編碼色階至 CSS Token
+- [x] **Step 6**：靜態紅線掃描 0 命中 + Build Gate 全綠（`tsc --noEmit` exit 0、`vitest` 29 檔 / 324 測試全綠、`next build` 36/36 頁通過、`npm run check:sw` exit 0）
+- [x] **Step 7**：將 `系統憲法.md` 與 `優化清單.md` 移入 `docs/archive/`，並將 `.cursor/rules/global.mdc` 瘦身為 59 行純工程安全護欄，設計規範統一以 `docs/DESIGN_SYSTEM.md` 為唯一權威
+- [x] **Step 8**：落地「自助模板工坊」：`types.ts` 新增 `CustomTemplate` 掛入 `RhythmSettings` 免改 DB 雲端同步、`rhythmSettings.ts` 補 `normalizeCustomTemplates`、`templates.ts` 打通 `sourcePlan` 與 `buildTemplateFromList`、`templates.test.ts` 24 tests 全綠、`useSaveListAsTemplate` 共用 hook 串接 `Sidebar`/`BottomNavigation`/`ListActionMenu` 一鍵存為模板、重構 `TemplateMarketplace.tsx`（Radix Dialog 預覽＋新建表單＋刪除確認＋空狀態）並掛載至 `RhythmSection.tsx`

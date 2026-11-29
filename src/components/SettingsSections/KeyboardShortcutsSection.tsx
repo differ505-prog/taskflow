@@ -56,7 +56,7 @@ export function KeyboardShortcutsSection() {
             </div>
           </div>
         ))}
-        <p className="text-[10.5px] px-1" style={{ color: "var(--text-tertiary)" }}>
+        <p className="text-[11px] px-1" style={{ color: "var(--text-tertiary)" }}>
           Mac 為 ⌘ 鍵，Windows / Linux 為 Ctrl 鍵
         </p>
       </div>

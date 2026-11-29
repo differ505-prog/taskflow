@@ -99,7 +99,7 @@ export default function TaskCommentsInline({ taskId }: Props) {
   };
 
   return (
-    <div className="space-y-3 pt-3" style={{ borderTop: "1px solid var(--border-subtle, #e2e8f0)" }}>
+    <div className="space-y-3 pt-3" style={{ borderTop: "1px solid var(--border)" }}>
       <div className="flex items-center gap-2 pt-1">
         <MessageSquare className="w-3.5 h-3.5" style={{ color: "var(--text-tertiary)" }} />
           <span className="text-[12px] font-medium" style={{ color: "var(--text-secondary)" }}>
@@ -120,7 +120,7 @@ export default function TaskCommentsInline({ taskId }: Props) {
             const isMine = c.authorUid === user?.uid;
             return (
               <li key={c.id} className="group flex items-start gap-2">
-                <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-semibold" style={{ background: "var(--surface-muted)", color: "var(--text-secondary)" }}>
+                <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-semibold" style={{ background: "var(--surface-muted)", color: "var(--text-secondary)" }}>
                   {c.authorEmail.slice(0, 1).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -128,7 +128,7 @@ export default function TaskCommentsInline({ taskId }: Props) {
                     <span className="truncate text-[12px] font-medium">
                       {isMine ? "你" : maskEmail(c.authorEmail)}
                     </span>
-                    <span className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>
+                    <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
                       {relativeTime(c.createdAt)}
                     </span>
                     {isMine && (
@@ -182,7 +182,7 @@ export default function TaskCommentsInline({ taskId }: Props) {
             placeholder="新增回報…（貼網址會自動變連結）"
         />
         <div className="flex items-center justify-between">
-          <span className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>
+          <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
             {content.length} / 500
           </span>
           <button

@@ -123,7 +123,7 @@ export function SlotTaskRow({
 
       {isSelectedForMove ? (
         <span
-          className="flex-shrink-0 text-[10px] font-medium whitespace-nowrap"
+          className="flex-shrink-0 text-[11px] font-medium whitespace-nowrap"
           style={{ color: "var(--brand)" }}
         >
           點時段放入

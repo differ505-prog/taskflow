@@ -258,7 +258,7 @@ export function Onboarding({ forceShow = false, onClose }: OnboardingProps) {
                   onClick={handleApply}
                   disabled={!selected || busy}
                   className="px-5 py-2.5 rounded-xl text-[13px] font-semibold transition-all active:scale-95 disabled:opacity-50 flex items-center gap-1.5"
-                  style={{ background: "var(--brand)", color: "white" }}
+                  style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
                 >
                   {busy ? (
                     <>建立中...</>

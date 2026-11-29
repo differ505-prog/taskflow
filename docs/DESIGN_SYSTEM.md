@@ -136,9 +136,15 @@ Tailwind 與 CSS Token 嚴格一致，禁止任意混用非標準圓角：
 
 ## 6. 商業上市品質與品牌合規規範 (Commercial Launch Standards)
 
-1. **雙主題與 Tailwind 對齊**：`tailwind.config.ts` 必須配置 `darkMode: ["class", '[data-theme="dark"]']`，RGB 變數一律使用空白分隔（如 `94 116 214`）並以 `rgb(var(--token-rgb) / alpha)` 呼叫，禁止混用逗號與斜線。
-2. **繁中跨平台字體棧**：同時載入 `Inter` (`--font-sans`) 與 `Noto_Sans_TC` (`--font-tc`)，確保 macOS / Windows / Android 繁中視覺一致。
-3. **第三方登入按鈕合規**：Google 登入按鈕採高對比淺底（`#FFFFFF` / 深色模式 `#F5F5F7`）搭配深色字（`#1C1C1E`）與細邊框，禁止將彩色 Google G 直接壓於藍色背景上。
-4. **行動端導覽紀律**：底部導覽列上限 **5 項**（字級 `>= 11px`、熱區 `>= 44×44px`）；底部抽屜優先使用 `vaul` 提供跟手阻尼拖曳與捲動鎖定。
-5. **品牌口吻**：所有微文案對齊根目錄 `VOICE_AND_TONE.md`（溫柔、精準、儀式感；始終用「你」、禁用責備詞與工程腔）。
+1. **雙主題與 WCAG AA 色彩紀律（Radix Sand × Indigo 基準）**：
+   - `tailwind.config.ts` 必須配置 `darkMode: ["class", '[data-theme="dark"]']`，RGB 變數一律空白分隔並以 `rgb(var(--token-rgb) / alpha)` 呼叫。
+   - **WCAG AA 鐵律（`>= 4.5:1`）**：`--brand` / `--accent-warm-start` 與 `--brand-foreground`、以及 `--text-primary` / `--text-secondary` / `--text-tertiary` 在 `--surface` 與 `--surface-muted` 上，**深淺雙主題皆必須達到 `>= 4.5:1`**。禁止同色系多組藍值漂移（統一由 `--brand` 派生）。
+2. **商業字體棧與繁中光學排版（Geist × Geist Mono × Noto Sans TC）**：
+   - `font-sans`：`GeistSans` + `Noto_Sans_TC`；`font-mono`：`GeistMono`（專用於計時器、KPI 數字、`tabular-nums` 與 `<kbd>`）。
+   - **繁中字距修正**：廢除全域 `-0.02em`；繁中內文使用 `letter-spacing: 0.005em; line-height: 1.55;`，僅 `h1 / h2`（`>= 24px`）微收 `-0.015em`。
+   - **6 階字級與下限**：嚴禁 `8px / 9px`；`10px` 除純數字紅點外全面升級為 `>= 11px`（Badge/導覽 `11px`、Meta `12px`、次要 `13px`、主列表/按鈕 `14px`、內文 `15px`、大標題 `24–34px`）。
+3. **1px 髮絲線邊界（Hairline Border）**：卡片與面板統一採用 `1px solid var(--border)`（Hover 轉 `var(--border-hover)`）搭配極柔和陰影，建立清楚但不刺眼的視覺層次。
+4. **第三方登入按鈕合規**：Google 登入按鈕採高對比淺底（`#FFFFFF` / 深色模式 `#F5F5F7`）搭配深色字（`#1C1C1E`）與細邊框，禁止將彩色 Google G 直接壓於藍色背景上。
+5. **行動端導覽與品牌口吻**：底部導覽上限 **5 項**（`>= 11px`、`>= 44×44px`）；底部抽屜使用 `vaul`；微文案對齊 `VOICE_AND_TONE.md`。
+
 

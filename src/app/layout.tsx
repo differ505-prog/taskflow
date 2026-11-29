@@ -1,6 +1,8 @@
 
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Sans_TC } from "next/font/google";
+import { Noto_Sans_TC } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { ConfirmProvider } from "@/hooks/useConfirm";
@@ -8,11 +10,10 @@ import { BfcacheHandler } from "@/components/BfcacheHandler";
 import { AppProviders } from "@/components/AppProviders";
 import { Analytics } from "@vercel/analytics/react";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
+// 拉丁字體 — Geist（Vercel 設計，幾何無襯線，商業產品級字面）
+const geistSans = GeistSans;
+// 等寬字體 — Geist Mono（計時器 / kbd 快捷鍵數字不跳動）
+const geistMono = GeistMono;
 
 // 繁體中文字型 — 跨平台一致的繁中渲染（避免各系統 fallback 字重不一致）
 // preload: false — 中文字型體積大，改由 swap 延遲載入，不阻塞首屏
@@ -80,8 +81,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#4F6AF5" },
-    { media: "(prefers-color-scheme: dark)", color: "#1C1C1E" },
+    { media: "(prefers-color-scheme: light)", color: "#4B5FD1" },
+    { media: "(prefers-color-scheme: dark)", color: "#131315" },
   ],
 };
 
@@ -91,7 +92,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-TW" className={`${inter.variable} ${notoSansTC.variable}`} suppressHydrationWarning>
+    <html lang="zh-TW" className={`${geistSans.variable} ${geistMono.variable} ${notoSansTC.variable}`} suppressHydrationWarning>
       <head>
         {/* 主題同步：reload 時在 React hydrate 前先讀 localStorage 套用 data-theme，避免白閃 */}
         <script
@@ -108,7 +109,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="VibeList" />
         <meta name="application-name" content="VibeList" />
-        <meta name="msapplication-TileColor" content="#4F6AF5" />
+        <meta name="msapplication-TileColor" content="#4B5FD1" />
 
       </head>
       <body className="min-h-screen antialiased bg-[var(--surface-muted)]">

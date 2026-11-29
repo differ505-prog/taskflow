@@ -249,7 +249,7 @@ export function AIShredPreviewSheet({
                         {step}
                         {isFirst && (
                           <span
-                            className="ml-1.5 text-[10px] uppercase tracking-wide font-medium"
+                            className="ml-1.5 text-[11px] uppercase tracking-wide font-medium"
                             style={{ color: "var(--brand)" }}
                           >
                             第一步

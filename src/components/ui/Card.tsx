@@ -35,16 +35,14 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-[var(--radius-lg)]",
+        "rounded-[var(--radius-lg)] shadow-[var(--shadow-xs)] border border-[var(--border)]",
         PADDING[padding],
         interactive &&
-          "transition-[box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]",
+          "transition-[box-shadow,border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)] hover:border-[var(--border-hover)]",
         className
       )}
       style={{
         background: elevated ? "var(--surface-elevated)" : "var(--surface)",
-        border: "1px solid var(--border)",
-        boxShadow: "var(--shadow-xs)",
         ...props.style,
       }}
       {...props}

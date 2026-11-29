@@ -11,9 +11,129 @@ import { parseHHmm } from "@/lib/rhythm";
 import {
   DEFAULT_RHYTHM_SETTINGS,
   type CustomRhythmAnchor,
+  type CustomTemplate,
+  type CustomTemplateTask,
   type PausedPlanEntry,
+  type Priority,
   type RhythmSettings,
 } from "@/lib/types";
+
+/** 自訂模板上限（單一帳號最多 20 套） */
+export const MAX_CUSTOM_TEMPLATES = 20;
+/** 單一模板最多 30 筆任務 */
+export const MAX_CUSTOM_TEMPLATE_TASKS = 30;
+/** 模板名稱長度上限 */
+export const MAX_CUSTOM_TEMPLATE_NAME = 40;
+/** 單一任務標題長度上限 */
+export const MAX_CUSTOM_TEMPLATE_TASK_TITLE = 100;
+/** 模板描述長度上限 */
+export const MAX_CUSTOM_TEMPLATE_DESCRIPTION = 200;
+/** 單一模板最多 10 個子任務（每個任務） */
+export const MAX_CUSTOM_TEMPLATE_SUBTASKS = 10;
+
+const VALID_PRIORITIES: readonly Priority[] = ["do-now", "schedule", "delegate", "none"];
+
+/** 單一任務草稿正規化：標題必填、priority 合法、offsetDays 為有限整數 */
+function normalizeTemplateTask(raw: unknown): CustomTemplateTask | null {
+  if (!raw || typeof raw !== "object") return null;
+  const obj = raw as Partial<CustomTemplateTask>;
+  const title =
+    typeof obj.title === "string" ? obj.title.trim().slice(0, MAX_CUSTOM_TEMPLATE_TASK_TITLE) : "";
+  if (!title) return null;
+
+  const priority: Priority = VALID_PRIORITIES.includes(obj.priority as Priority)
+    ? (obj.priority as Priority)
+    : "none";
+
+  const offsetDays =
+    typeof obj.offsetDays === "number" && Number.isFinite(obj.offsetDays)
+      ? Math.max(0, Math.min(365, Math.round(obj.offsetDays)))
+      : undefined;
+
+  const description =
+    typeof obj.description === "string"
+      ? obj.description.trim().slice(0, MAX_CUSTOM_TEMPLATE_DESCRIPTION) || undefined
+      : undefined;
+
+  const subTasks = Array.isArray(obj.subTasks)
+    ? obj.subTasks
+        .filter((s): s is { title: string } => !!s && typeof s.title === "string")
+        .map((s) => ({ title: s.title.trim().slice(0, MAX_CUSTOM_TEMPLATE_TASK_TITLE) }))
+        .filter((s) => s.title.length > 0)
+        .slice(0, MAX_CUSTOM_TEMPLATE_SUBTASKS)
+    : undefined;
+
+  return {
+    title,
+    priority,
+    ...(description ? { description } : {}),
+    ...(offsetDays !== undefined ? { offsetDays } : {}),
+    ...(subTasks && subTasks.length > 0 ? { subTasks } : {}),
+  };
+}
+
+/**
+ * 正規化使用者自訂模板（自助模板工坊）
+ *
+ * 防呆上限：
+ * - 最多 20 套模板
+ * - 每套最多 30 筆任務
+ * - 每筆任務最多 10 個子任務
+ * - 名稱 ≤ 40 字、任務標題 ≤ 100 字、描述 ≤ 200 字
+ * - id 為空或重複者丟棄
+ */
+export function normalizeCustomTemplates(raw: unknown): CustomTemplate[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+
+  const out: CustomTemplate[] = [];
+  const seen = new Set<string>();
+
+  for (const item of raw) {
+    if (out.length >= MAX_CUSTOM_TEMPLATES) break;
+    if (!item || typeof item !== "object") continue;
+
+    const obj = item as Partial<CustomTemplate>;
+    const id = typeof obj.id === "string" ? obj.id.trim().slice(0, 64) : "";
+    if (!id || seen.has(id)) continue;
+
+    const name =
+      typeof obj.name === "string" ? obj.name.trim().slice(0, MAX_CUSTOM_TEMPLATE_NAME) : "";
+    if (!name) continue;
+
+    const tasks = Array.isArray(obj.tasks)
+      ? obj.tasks
+          .map(normalizeTemplateTask)
+          .filter((t): t is CustomTemplateTask => t !== null)
+          .slice(0, MAX_CUSTOM_TEMPLATE_TASKS)
+      : [];
+    if (tasks.length === 0) continue;
+
+    // §L0：模板內 tags 最多 1 個
+    const tags = Array.isArray(obj.tags)
+      ? obj.tags
+          .filter((t): t is string => typeof t === "string" && t.trim().length > 0)
+          .map((t) => t.trim().slice(0, 20))
+          .slice(0, 1)
+      : [];
+
+    const icon = typeof obj.icon === "string" ? obj.icon.slice(0, 4) : undefined;
+    const color = typeof obj.color === "string" && /^#[0-9a-fA-F]{6}$/.test(obj.color) ? obj.color : undefined;
+    const createdAt = typeof obj.createdAt === "string" ? obj.createdAt : undefined;
+
+    seen.add(id);
+    out.push({
+      id,
+      name,
+      tasks,
+      ...(tags.length > 0 ? { tags } : {}),
+      ...(icon ? { icon } : {}),
+      ...(color ? { color } : {}),
+      ...(createdAt ? { createdAt } : {}),
+    });
+  }
+
+  return out.length > 0 ? out : undefined;
+}
 
 /** 正規化第 4 顆自訂紅線：label 裁切 20 字、time 需為合法 HH:mm、enabled 需為 boolean */
 export function normalizeCustomAnchor(raw: unknown): CustomRhythmAnchor | undefined {
@@ -60,6 +180,7 @@ export function normalizeSettings(raw: unknown): RhythmSettings {
   const obj = raw as Partial<RhythmSettings>;
   const customAnchor = normalizeCustomAnchor(obj.customAnchor);
   const pausedPlans = normalizePausedPlans(obj.pausedPlans);
+  const customTemplates = normalizeCustomTemplates(obj.customTemplates);
   return {
     wakeTime:
       typeof obj.wakeTime === "string" && parseHHmm(obj.wakeTime) !== null
@@ -87,5 +208,6 @@ export function normalizeSettings(raw: unknown): RhythmSettings {
     themeDays: Array.isArray(obj.themeDays) ? obj.themeDays : [],
     ...(customAnchor ? { customAnchor } : {}),
     ...(pausedPlans ? { pausedPlans } : {}),
+    ...(customTemplates ? { customTemplates } : {}),
   };
 }

@@ -44,7 +44,7 @@ export function InboxIllustration({ className }: { className?: string }) {
   return (
     <SvgWrap className={className}>
       {/* 背景：圓形虛化光 */}
-      <circle cx="60" cy="58" r="48" fill="var(--bg-primary)" opacity="0.5" />
+      <circle cx="60" cy="58" r="48" fill="var(--surface-muted)" opacity="0.5" />
       {/* 主體：收件籃 */}
       <rect x="30" y="38" width="60" height="44" rx="8" stroke="var(--text-tertiary)" strokeWidth="1.5" strokeDasharray="4 3" opacity="0.4" />
       <path d="M36 38 L42 28 H78 L84 38" stroke="var(--text-tertiary)" strokeWidth="1.5" strokeLinecap="round" opacity="0.4" />
@@ -72,7 +72,7 @@ export function TodayIllustration({ className }: { className?: string }) {
   return (
     <SvgWrap className={className}>
       {/* 背景：日出漸層 */}
-      <circle cx="60" cy="72" r="36" fill="var(--bg-primary)" opacity="0.4" />
+      <circle cx="60" cy="72" r="36" fill="var(--surface-muted)" opacity="0.4" />
       {/* 地平線 */}
       <path d="M16 78 Q60 72 104 78" stroke="var(--text-tertiary)" strokeWidth="1.5" strokeDasharray="5 4" opacity="0.3" />
       {/* 太陽 */}
@@ -103,7 +103,7 @@ export function AllIllustration({ className }: { className?: string }) {
   return (
     <SvgWrap className={className}>
       {/* 背景：向遠方的透視 */}
-      <path d="M60 20 L90 90 H30 Z" fill="var(--bg-primary)" opacity="0.3" />
+      <path d="M60 20 L90 90 H30 Z" fill="var(--surface-muted)" opacity="0.3" />
       {/* 遠方小路 */}
       <path d="M52 80 Q60 60 60 20" stroke="var(--text-tertiary)" strokeWidth="1.5" strokeDasharray="4 3" opacity="0.3" />
       <path d="M68 80 Q60 60 60 20" stroke="var(--text-tertiary)" strokeWidth="1.5" strokeDasharray="4 3" opacity="0.3" />
@@ -126,7 +126,7 @@ export function HabitsIllustration({ className }: { className?: string }) {
   return (
     <SvgWrap className={className}>
       {/* 花盆 */}
-      <path d="M40 90 L46 72 H74 L80 90 Z" fill="var(--bg-primary)" stroke="var(--text-tertiary)" strokeWidth="1.5" opacity="0.5" />
+      <path d="M40 90 L46 72 H74 L80 90 Z" fill="var(--surface-muted)" stroke="var(--text-tertiary)" strokeWidth="1.5" opacity="0.5" />
       <path d="M36 72 H84" stroke="var(--text-tertiary)" strokeWidth="1.5" strokeLinecap="round" opacity="0.4" />
       {/* 莖 */}
       <path d="M60 72 Q58 58 60 48" stroke="var(--brand)" strokeWidth="1.5" strokeLinecap="round" />
@@ -153,13 +153,13 @@ export function TagsIllustration({ className }: { className?: string }) {
     <SvgWrap className={className}>
       {/* 標籤群 */}
       {/* 標籤 1 */}
-      <rect x="20" y="34" width="56" height="22" rx="6" fill="var(--bg-primary)" stroke="var(--text-tertiary)" strokeWidth="1.5" opacity="0.5" />
+      <rect x="20" y="34" width="56" height="22" rx="6" fill="var(--surface-muted)" stroke="var(--text-tertiary)" strokeWidth="1.5" opacity="0.5" />
       <circle cx="32" cy="45" r="4" fill="var(--brand)" opacity="0.5" />
       {/* 標籤 2 */}
-      <rect x="28" y="60" width="56" height="22" rx="6" fill="var(--bg-primary)" stroke="var(--brand)" strokeWidth="1.5" strokeDasharray="4 2" opacity="0.4" />
+      <rect x="28" y="60" width="56" height="22" rx="6" fill="var(--surface-muted)" stroke="var(--brand)" strokeWidth="1.5" strokeDasharray="4 2" opacity="0.4" />
       <circle cx="40" cy="71" r="4" fill="var(--brand)" opacity="0.35" />
       {/* 標籤 3 */}
-      <rect x="44" y="86" width="48" height="18" rx="6" fill="var(--bg-primary)" stroke="var(--text-tertiary)" strokeWidth="1.5" opacity="0.3" />
+      <rect x="44" y="86" width="48" height="18" rx="6" fill="var(--surface-muted)" stroke="var(--text-tertiary)" strokeWidth="1.5" opacity="0.3" />
       <circle cx="54" cy="95" r="3" fill="var(--text-tertiary)" opacity="0.4" />
       {/* 連接線：整理的意象 */}
       <path d="M56 45 Q72 55 72 71" stroke="var(--brand)" strokeWidth="1" strokeDasharray="3 2" opacity="0.3" />
@@ -211,9 +211,9 @@ export function GeneralIllustration({ className }: { className?: string }) {
   return (
     <SvgWrap className={className}>
       {/* 紙張 */}
-      <rect x="26" y="18" width="68" height="84" rx="6" fill="var(--bg-primary)" stroke="var(--text-tertiary)" strokeWidth="1.5" strokeDasharray="5 4" opacity="0.4" />
+      <rect x="26" y="18" width="68" height="84" rx="6" fill="var(--surface-muted)" stroke="var(--text-tertiary)" strokeWidth="1.5" strokeDasharray="5 4" opacity="0.4" />
       {/* 折角 */}
-      <path d="M76 18 L94 18 L94 36 L76 36 Z" fill="var(--bg-primary)" stroke="var(--text-tertiary)" strokeWidth="1" opacity="0.3" />
+      <path d="M76 18 L94 18 L94 36 L76 36 Z" fill="var(--surface-muted)" stroke="var(--text-tertiary)" strokeWidth="1" opacity="0.3" />
       <path d="M76 18 L76 36 L94 36" stroke="var(--text-tertiary)" strokeWidth="1" fill="none" opacity="0.3" />
       {/* 空白線條 */}
       {[38, 50, 62, 74, 86].map((y, i) => (
@@ -238,10 +238,10 @@ export function ZenIllustration({ className }: { className?: string }) {
   return (
     <SvgWrap className={className}>
       {/* 大量留白背景圓 */}
-      <circle cx="60" cy="60" r="52" fill="var(--bg-primary)" opacity="0.3" />
+      <circle cx="60" cy="60" r="52" fill="var(--surface-muted)" opacity="0.3" />
       {/* 月亮 */}
       <circle cx="60" cy="52" r="22" fill="var(--brand)" opacity="0.1" />
-      <circle cx="68" cy="46" r="18" fill="var(--bg-primary)" /> {/* 遮擋製造月牙 */}
+      <circle cx="68" cy="46" r="18" fill="var(--surface-muted)" /> {/* 遮擋製造月牙 */}
       {/* 月暈 */}
       <circle cx="60" cy="52" r="30" fill="none" stroke="var(--brand)" strokeWidth="1" strokeDasharray="4 4" opacity="0.2" />
       {/* 星光點 */}

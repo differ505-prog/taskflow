@@ -133,7 +133,7 @@ export function CalendarSection() {
             </button>
           </div>
 
-          <p className="text-[10.5px]" style={{ color: "var(--text-tertiary)" }}>
+          <p className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
             需要登入帳號，連結含個人識別，請勿外流
           </p>
         </div>
@@ -180,7 +180,7 @@ export function CalendarSection() {
             ]).map((step, i) => (
               <div key={i} className="flex items-start gap-3">
                 <div
-                  className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center mt-0.5 text-[10px] font-bold"
+                  className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center mt-0.5 text-[11px] font-bold"
                   style={{ background: "var(--brand-tint)", color: "var(--brand)" }}
                 >
                   {i + 1}

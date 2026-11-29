@@ -235,13 +235,13 @@ export function QuickCaptureModal({ open, onOpenChange }: QuickCaptureModalProps
                       aria-label="NLP 預覽：系統將如此解析"
                     >
                       {previewDueDate && (
-                        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ring-1" style={{ background: "var(--chip-accent-bg)", color: "var(--chip-accent-text)", boxShadow: "0 0 0 1px var(--chip-accent-ring)" }}>
+                        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1" style={{ background: "var(--chip-accent-bg)", color: "var(--chip-accent-text)", boxShadow: "0 0 0 1px var(--chip-accent-ring)" }}>
                           📅 {formatDueDate(previewDueDate)}
                         </span>
                       )}
                       {previewPriority && (
                         <span
-                          className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ring-1"
+                          className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ring-1"
                           style={
                             previewPriority === "do-now"
                               ? { background: "var(--priority-high-bg)", color: "var(--priority-high-text)", boxShadow: "0 0 0 1px var(--priority-high-ring)" }
@@ -260,7 +260,7 @@ export function QuickCaptureModal({ open, onOpenChange }: QuickCaptureModalProps
                 {/* Desktop 快捷鍵提示 */}
                 {value.trim() && !previewDueDate && (
                   <span
-                    className="flex-shrink-0 text-[10px] tabular-nums"
+                    className="flex-shrink-0 text-[11px] tabular-nums"
                     style={{ color: "var(--text-tertiary)" }}
                     aria-hidden
                   >
@@ -278,7 +278,7 @@ export function QuickCaptureModal({ open, onOpenChange }: QuickCaptureModalProps
                   已投遞
                 </span>
                 <kbd
-                  className="hidden items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-medium sm:inline-flex"
+                  className="hidden items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] font-medium sm:inline-flex"
                   style={{
                     background: "var(--surface-muted)",
                     color: "var(--text-tertiary)",
@@ -381,7 +381,7 @@ export function QuickCaptureModal({ open, onOpenChange }: QuickCaptureModalProps
                            previewPriority === "schedule" ? "🟡 排程" : "⬜ 一般"}
                         </span>
                       )}
-                      <span className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>
+                      <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
                         預覽
                       </span>
                     </motion.div>

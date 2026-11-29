@@ -117,7 +117,7 @@ export function AuthPage({ onGuestMode }: AuthPageProps) {
             style={{ background: "var(--brand)" }}
           >
             <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <path d="M8 16L14 22L24 10" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M8 16L14 22L24 10" stroke="var(--brand-foreground)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
           <h1 className="text-3xl font-semibold tracking-tight" style={{ color: "var(--text-primary)" }}>
@@ -267,7 +267,7 @@ export function AuthPage({ onGuestMode }: AuthPageProps) {
               <button
                 type="submit"
                 disabled={submitting || !email || !password}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-[14px] font-medium text-white transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-[14px] font-medium text-[var(--brand-foreground)] transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                 style={{ background: "var(--brand)" }}
               >
                 {submitting ? (
@@ -330,7 +330,7 @@ export function AuthPage({ onGuestMode }: AuthPageProps) {
               <button
                 type="submit"
                 disabled={submitting || !email}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-[14px] font-medium text-white transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-[14px] font-medium text-[var(--brand-foreground)] transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                 style={{ background: "var(--brand)" }}
               >
                 {submitting ? (

@@ -230,7 +230,7 @@ export default function AdminFeedbackPage() {
                   }}
                 >
                   {opt.label}
-                  <span className="ml-1.5 text-[10.5px] opacity-70">{count}</span>
+                  <span className="ml-1.5 text-[11px] opacity-70">{count}</span>
                 </button>
               );
             })}
@@ -373,7 +373,7 @@ function FeedbackItem({
         >
           <div className="flex items-center gap-2 mb-1.5">
             <span
-              className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold flex-shrink-0"
+              className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold flex-shrink-0"
               style={{ background: "var(--brand-tint)", color: statusLabel.tone }}
             >
               {statusLabel.label}
@@ -454,7 +454,7 @@ function FeedbackItem({
               <details className="text-[11.5px]" style={{ color: "var(--text-secondary)" }}>
                 <summary className="cursor-pointer hover:underline select-none">完整 context JSON</summary>
                 <pre
-                  className="mt-2 p-3 rounded-lg text-[10.5px] overflow-x-auto"
+                  className="mt-2 p-3 rounded-lg text-[11px] overflow-x-auto"
                   style={{
                     background: "var(--surface-muted)",
                     color: "var(--text-primary)",
@@ -471,7 +471,7 @@ function FeedbackItem({
                   <p className="text-[11px] font-semibold mb-1" style={{ color: "var(--text-secondary)" }}>
                     最後操作 ({ctx.lastActions.length})
                   </p>
-                  <ul className="space-y-0.5 text-[10.5px] font-mono" style={{ color: "var(--text-tertiary)" }}>
+                  <ul className="space-y-0.5 text-[11px] font-mono" style={{ color: "var(--text-tertiary)" }}>
                     {ctx.lastActions.slice(-5).map((a, i) => (
                       <li key={i} className="truncate">
                         {a.ts ?? ""} · {a.type ?? "?"} · {JSON.stringify(a.payload ?? {}).slice(0, 100)}
@@ -487,7 +487,7 @@ function FeedbackItem({
                   <p className="text-[11px] font-semibold mb-1" style={{ color: "var(--status-warning)" }}>
                     最近 console errors ({ctx.lastConsoleErrors.length})
                   </p>
-                  <ul className="space-y-0.5 text-[10.5px] font-mono" style={{ color: "var(--status-danger)" }}>
+                  <ul className="space-y-0.5 text-[11px] font-mono" style={{ color: "var(--status-danger)" }}>
                     {ctx.lastConsoleErrors.slice(-5).map((e, i) => (
                       <li key={i} className="break-words">
                         [{e.level ?? "log"}] {e.message ?? ""} {e.ts ? `@ ${e.ts}` : ""}
@@ -498,7 +498,7 @@ function FeedbackItem({
               )}
 
               {/* Meta */}
-              <div className="mt-3 text-[10.5px] space-y-0.5" style={{ color: "var(--text-tertiary)" }}>
+              <div className="mt-3 text-[11px] space-y-0.5" style={{ color: "var(--text-tertiary)" }}>
                 <p>id: <span className="font-mono">{row.id}</span></p>
                 <p>updated_at: <span className="font-mono">{row.updated_at}</span></p>
                 {ctx.appVersion && <p>app_version: <span className="font-mono">{ctx.appVersion}</span></p>}

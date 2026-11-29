@@ -621,7 +621,7 @@ export function TaskForm({ isOpen, onClose, onSubmit, initialData, currentListId
                   <div className="flex items-center justify-between mb-2">
                     <label className="text-[13px] font-medium" style={{ color: "var(--text-secondary)" }}>優先級</label>
                     <span
-                      className="text-[10px] font-medium px-1.5 py-0.5 rounded-md"
+                      className="text-[11px] font-medium px-1.5 py-0.5 rounded-md"
                       style={{ background: "var(--surface-muted)", color: "var(--text-tertiary)" }}
                       title="艾森豪矩陣：區分重要與緊急，減少決策疲勞"
                     >

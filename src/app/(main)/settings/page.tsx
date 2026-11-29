@@ -414,7 +414,7 @@ export default function SettingsPage() {
                       ].map((step, i) => (
                         <div key={i} className="flex items-start gap-3">
                           <div
-                            className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center mt-0.5 text-[10px] font-bold"
+                            className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center mt-0.5 text-[11px] font-bold"
                             style={{ background: "var(--brand-tint)", color: "var(--brand)" }}
                           >
                             {i + 1}
@@ -503,7 +503,7 @@ export default function SettingsPage() {
                       <button
                         onClick={handleEnablePush}
                         disabled={pushBusy || pushState === "unsupported" || pushState === "denied"}
-                        className="px-4 py-2 rounded-xl text-[12px] font-medium text-white transition-all active:scale-98 disabled:opacity-50"
+                        className="px-4 py-2 rounded-xl text-[12px] font-medium text-[var(--brand-foreground)] transition-all active:scale-98 disabled:opacity-50"
                         style={{ background: "var(--brand)" }}
                       >
                         {pushBusy ? "處理中…" : "啟用推播"}

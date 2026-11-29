@@ -446,7 +446,7 @@ export default function SharedRpcRolloutAdminPage() {
           </ul>
           {results.some((r) => !r.ok) && expandedRpc && (
             <pre
-              className="mt-3 p-3 rounded-lg text-[10.5px] overflow-x-auto"
+              className="mt-3 p-3 rounded-lg text-[11px] overflow-x-auto"
               style={{
                 background: "var(--surface-muted)",
                 color: "var(--status-danger)",

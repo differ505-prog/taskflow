@@ -64,7 +64,7 @@ export function UserMenu() {
           />
         ) : (
           <div
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold text-white"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold text-[var(--brand-foreground)]"
             style={{ background: "var(--brand)" }}
           >
             {initials}
@@ -104,7 +104,7 @@ export function UserMenu() {
                   <img src={user.photoURL} alt="" className="w-10 h-10 rounded-full object-cover" />
                 ) : (
                   <div
-                    className="w-10 h-10 rounded-full flex items-center justify-center text-[15px] font-bold text-white flex-shrink-0"
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-[15px] font-bold text-[var(--brand-foreground)] flex-shrink-0"
                     style={{ background: "var(--brand)" }}
                   >
                     {initials}

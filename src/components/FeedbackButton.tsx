@@ -309,10 +309,10 @@ function FeedbackModal({ open, onClose, userEmail, userRole }: FeedbackModalProp
                 style={{ background: "var(--surface-muted)", color: "var(--text-secondary)" }}
               >
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="font-semibold text-[10px] uppercase tracking-wider" style={{ color: "var(--text-primary)" }}>
+                  <span className="font-semibold text-[11px] uppercase tracking-wider" style={{ color: "var(--text-primary)" }}>
                     自動 metadata
                   </span>
-                  <span className="text-[10px] opacity-60">
+                  <span className="text-[11px] opacity-60">
                     {context?.collectedAt?.slice(11, 19) ?? ""}
                   </span>
                 </div>
@@ -367,7 +367,7 @@ function FeedbackModal({ open, onClose, userEmail, userRole }: FeedbackModalProp
                   }}
                   maxLength={2000}
                 />
-                <div className="text-[10px] mt-1 text-right" style={{ color: "var(--text-secondary)" }}>
+                <div className="text-[11px] mt-1 text-right" style={{ color: "var(--text-secondary)" }}>
                   {message.length} / 2000
                 </div>
               </div>

@@ -139,7 +139,7 @@ function HabitCalendar({ habits, activeHabits, checkinHabit, uncheckHabit, selec
         {WEEKDAY_LABELS.map((label, i) => (
           <div
             key={i}
-            className="text-center text-[10px] font-medium py-1"
+            className="text-center text-[11px] font-medium py-1"
             style={{ color: i === 0 || i === 6 ? "var(--text-quaternary)" : "var(--text-tertiary)" }}
           >
             {label}
@@ -201,7 +201,7 @@ function HabitCalendar({ habits, activeHabits, checkinHabit, uncheckHabit, selec
                     />
                   ))}
                   {dayCheckins.length > 3 && (
-                    <span className="text-[8px]" style={{ color: "var(--text-tertiary)" }}>+{dayCheckins.length - 3}</span>
+                    <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>+{dayCheckins.length - 3}</span>
                   )}
                 </div>
               )}
@@ -227,11 +227,11 @@ function HabitCalendar({ habits, activeHabits, checkinHabit, uncheckHabit, selec
       <div className="flex items-center gap-4 mt-3 pt-3 border-t" style={{ borderColor: "var(--border)" }}>
         <div className="flex items-center gap-1">
           <div className="w-2 h-2 rounded-full" style={{ background: "var(--text-quaternary)" }} />
-          <span className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>未打卡</span>
+          <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>未打卡</span>
         </div>
         <div className="flex items-center gap-1">
           <div className="w-2 h-2 rounded-full" style={{ background: "var(--brand)" }} />
-          <span className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>已打卡</span>
+          <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>已打卡</span>
         </div>
       </div>
     </div>
@@ -598,7 +598,7 @@ function HabitRow({
 
               {/* 番茄單位時長 — 讓「+ 會加多少分鐘」隨時可見、可預期 */}
               <span
-                className="ml-0.5 text-[10px] tabular-nums whitespace-nowrap"
+                className="ml-0.5 text-[11px] tabular-nums whitespace-nowrap"
                 style={{ color: "var(--text-tertiary)", opacity: 0.6 }}
                 title={`每顆番茄代表 ${unitMinutes} 分鐘（點上方 🍅 晶片可調整單位）`}
               >
@@ -609,7 +609,7 @@ function HabitRow({
 
           {/* ── 雙維度時長徽章：今日專注 · 歷史累計 · 補登入口 ─────────────── */}
           <div
-            className="flex items-center gap-2 mt-1.5 text-[10px] tabular-nums whitespace-nowrap flex-wrap"
+            className="flex items-center gap-2 mt-1.5 text-[11px] tabular-nums whitespace-nowrap flex-wrap"
             style={{ color: "var(--text-tertiary)" }}
           >
             <span
@@ -651,7 +651,7 @@ function HabitRow({
                 <button
                   type="button"
                   onClick={() => setShowTimeLogger((v) => !v)}
-                  className="px-1.5 py-0.5 rounded text-[10px] font-medium transition-all hover:bg-[var(--brand-tint)] hover:text-[var(--brand)]"
+                  className="px-1.5 py-0.5 rounded text-[11px] font-medium transition-all hover:bg-[var(--brand-tint)] hover:text-[var(--brand)]"
                   style={{
                     color: showTimeLogger ? "var(--brand)" : "var(--text-tertiary)",
                     background: showTimeLogger ? "var(--brand-tint)" : "transparent",
@@ -671,7 +671,7 @@ function HabitRow({
                 <button
                   type="button"
                   onClick={() => setShowNoteEditor((v) => !v)}
-                  className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[32px] px-1.5 py-0.5 rounded text-[10px] font-medium transition-all hover:bg-[var(--brand-tint)] hover:text-[var(--brand)]"
+                  className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[32px] px-1.5 py-0.5 rounded text-[11px] font-medium transition-all hover:bg-[var(--brand-tint)] hover:text-[var(--brand)]"
                   style={{
                     color: showNoteEditor || savedNote ? "var(--brand)" : "var(--text-tertiary)",
                     background: showNoteEditor ? "var(--brand-tint)" : "transparent",
@@ -698,7 +698,7 @@ function HabitRow({
                 <span style={{ opacity: 0.4 }}>·</span>
                 {balance >= 0 ? (
                   <span
-                    className="px-1.5 py-0.5 rounded text-[10px] font-medium tabular-nums whitespace-nowrap"
+                    className="px-1.5 py-0.5 rounded text-[11px] font-medium tabular-nums whitespace-nowrap"
                     style={{
                       color: habit.color,
                       background: "var(--brand-tint)",
@@ -713,7 +713,7 @@ function HabitRow({
                     type="button"
                     onClick={() => setShowTimeLogger(true)}
                     disabled={isArchived}
-                    className="px-1.5 py-0.5 rounded text-[10px] font-medium tabular-nums whitespace-nowrap transition-all hover:bg-[var(--brand-tint)] hover:text-[var(--brand)] disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                    className="px-1.5 py-0.5 rounded text-[11px] font-medium tabular-nums whitespace-nowrap transition-all hover:bg-[var(--brand-tint)] hover:text-[var(--brand)] disabled:cursor-not-allowed disabled:hover:bg-transparent"
                     style={{
                       color: "var(--text-tertiary)",
                       background: "transparent",
@@ -861,7 +861,7 @@ function HabitRow({
                         </span>
                         {lastRecordedInfo.minutesLogged && lastRecordedInfo.minutesLogged > 0 ? (
                           <span
-                            className="px-1.5 py-0.2 rounded text-[10px] font-medium"
+                            className="px-1.5 py-0.2 rounded text-[11px] font-medium"
                             style={{
                               background: "var(--brand-tint)",
                               color: "var(--brand)",
@@ -870,18 +870,18 @@ function HabitRow({
                             +{lastRecordedInfo.minutesLogged}分
                           </span>
                         ) : null}
-                        <span className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>
+                        <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
                           ({lastRecordedInfo.relativeText})
                         </span>
                       </>
                     ) : (
-                      <span className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>
+                      <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
                         今日尚未有記錄
                       </span>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2 text-[10px] ml-auto">
+                  <div className="flex items-center gap-2 text-[11px] ml-auto">
                     <span style={{ color: "var(--text-tertiary)" }}>
                       今日累計: <strong className="font-semibold" style={{ color: "var(--text-primary)" }}>{todayMinutes}分</strong>
                     </span>
@@ -895,7 +895,7 @@ function HabitRow({
                           onClick={() => {
                             setCustomMinutesInput(String(lastRecordedInfo.elapsedMinutes));
                           }}
-                          className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded text-[10px] font-medium transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                          className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded text-[11px] font-medium transition-all hover:scale-105 active:scale-95 cursor-pointer"
                           style={{
                             background: "var(--brand-tint)",
                             color: "var(--brand)",
@@ -954,7 +954,7 @@ function HabitRow({
                         }
                       }}
                     />
-                    <span className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>分</span>
+                    <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>分</span>
                     <button
                       type="button"
                       disabled={!customMinutesInput || parseInt(customMinutesInput, 10) <= 0}
@@ -1012,18 +1012,18 @@ function HabitRow({
                   })}
                 </div>
                 <div className="flex items-center gap-3 mt-2">
-                  <span className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>30天</span>
+                  <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>30天</span>
                   <div className="flex items-center gap-1">
                     <div className="w-3 h-3 rounded-sm" style={{ background: "var(--surface-hover)" }} />
-                    <span className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>未達成</span>
+                    <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>未達成</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <div className="w-3 h-3 rounded-sm" style={{ background: habit.color }} />
-                    <span className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>已達成</span>
+                    <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>已達成</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <div className="w-3 h-3 rounded-sm" style={{ background: habit.color + "88" }} />
-                    <span className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>🍅 ×1</span>
+                    <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>🍅 ×1</span>
                   </div>
                 </div>
               </motion.div>
@@ -1462,7 +1462,7 @@ export function HabitsPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedDate(today)}
-                    className="px-2 py-0.5 rounded-full text-[10px] font-medium transition-colors hover:opacity-80"
+                    className="px-2 py-0.5 rounded-full text-[11px] font-medium transition-colors hover:opacity-80"
                     style={{ background: "var(--brand-tint)", color: "var(--brand)" }}
                     title="切換回今日"
                   >
@@ -1686,7 +1686,7 @@ export function HabitsPage() {
                     className="w-24 px-2 py-1 pr-6 rounded-lg text-[12px] border bg-[var(--surface)] text-center outline-none focus:border-[var(--brand)] font-mono"
                     style={{ color: "var(--text-primary)", borderColor: "var(--border)" }}
                   />
-                  <span className="absolute right-2 text-[10px]" style={{ color: "var(--text-tertiary)" }}>分</span>
+                  <span className="absolute right-2 text-[11px]" style={{ color: "var(--text-tertiary)" }}>分</span>
                 </div>
                 <button
                   type="button"
@@ -1697,7 +1697,7 @@ export function HabitsPage() {
                 >
                   +15分
                 </button>
-                <span className="text-[10px] ml-1" style={{ color: "var(--text-tertiary)" }}>
+                <span className="text-[11px] ml-1" style={{ color: "var(--text-tertiary)" }}>
                   上限 720 分 (12h)
                 </span>
               </div>

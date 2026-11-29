@@ -193,7 +193,7 @@ export function AndroidInstallPrompt() {
             <button
               onClick={handleInstall}
               className="w-full py-2 rounded-xl text-[13px] font-semibold transition-all active:scale-95"
-              style={{ background: "var(--brand)", color: "white" }}
+              style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
             >
               立即安裝
             </button>
@@ -261,7 +261,7 @@ export function AhaMoment() {
             <button
               onClick={() => setVisible(false)}
               className="w-full py-2.5 rounded-xl text-[13px] font-semibold transition-all active:scale-95 flex items-center justify-center gap-1.5"
-              style={{ background: "var(--brand)", color: "white" }}
+              style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
             >
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               了解了

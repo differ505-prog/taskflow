@@ -104,14 +104,14 @@ export function EisenhowerQuadrantGrid({ priority, onChange }: EisenhowerQuadran
         >
           {/* Q 標籤左側、emoji 右側,為底部 subtitle 留乾淨空間 */}
           <div className="flex items-center justify-between mb-0.5">
-            <span className="text-[9px] font-bold opacity-70">{q.qLabel}</span>
+            <span className="text-[11px] font-bold opacity-70">{q.qLabel}</span>
             <span className="text-base" aria-hidden="true">{q.emoji}</span>
           </div>
           <div className="text-[11px] font-semibold leading-tight">
             {q.label}
           </div>
           <div
-            className="text-[9px]"
+            className="text-[11px]"
             style={{ opacity: isActive(q.value) ? 0.85 : 0.7 }}
           >
             {q.subtitle}

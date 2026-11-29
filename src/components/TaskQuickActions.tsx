@@ -176,7 +176,7 @@ export function TaskQuickActions({
               <TagIcon className={compact ? "w-3.5 h-3.5" : "w-4 h-4"} />
               {task.tags.length > 0 && (
                 <span
-                  className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-1 flex items-center justify-center rounded-full text-[9px] font-bold"
+                  className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-1 flex items-center justify-center rounded-full text-[11px] font-bold"
                   style={{
                     background: "var(--brand)",
                     color: "var(--brand-foreground)",
@@ -199,7 +199,7 @@ export function TaskQuickActions({
               <TagIcon className={compact ? "w-3.5 h-3.5" : "w-4 h-4"} />
               {task.tags.length > 0 && (
                 <span
-                  className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-1 flex items-center justify-center rounded-full text-[9px] font-bold"
+                  className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-1 flex items-center justify-center rounded-full text-[11px] font-bold"
                   style={{
                     background: "var(--brand)",
                     color: "var(--brand-foreground)",
@@ -239,7 +239,7 @@ export function TaskQuickActions({
             >
               <Paperclip className={compact ? "w-3.5 h-3.5" : "w-4 h-4"} />
               <span
-                className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-1 flex items-center justify-center rounded-full text-[9px] font-bold"
+                className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-1 flex items-center justify-center rounded-full text-[11px] font-bold"
                 style={{
                   background: "var(--surface-muted)",
                   color: "var(--text-secondary)",
@@ -380,7 +380,7 @@ function TagPopoverContent({
 
           {suggestions.length > 0 && (
             <div className="space-y-0.5 pt-1">
-              <div className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>
+              <div className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
                 已存在的標籤：
               </div>
               {suggestions.map((tag) => {

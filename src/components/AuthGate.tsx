@@ -54,7 +54,7 @@ export function AuthGate({ children, onGuestEnter }: AuthGateProps) {
           className="w-12 h-12 rounded-2xl flex items-center justify-center mb-4"
           style={{ background: "var(--brand)" }}
         >
-          <Loader2 className="w-6 h-6 text-white animate-spin" />
+          <Loader2 className="w-6 h-6 text-[var(--brand-foreground)] animate-spin" />
         </div>
         <p className="text-sm" style={{ color: "var(--text-tertiary)" }}>
           載入中...

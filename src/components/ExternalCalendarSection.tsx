@@ -135,7 +135,7 @@ export function ExternalCalendarSection({
                   >
                     {url}
                   </p>
-                  <p className="text-[10.5px] mt-0.5" style={{ color: "var(--text-tertiary)" }}>
+                  <p className="text-[11px] mt-0.5" style={{ color: "var(--text-tertiary)" }}>
                     {eventTotal} 個事件 · 最後更新 {ago}
                   </p>
                 </div>

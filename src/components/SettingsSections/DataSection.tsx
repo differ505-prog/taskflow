@@ -183,7 +183,7 @@ export function DataSection({ tasks, habits, lists, addTask, addHabit, addList }
           <button
             onClick={() => void handleExportJSON()}
             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-[13px] font-medium transition-all active:scale-95"
-            style={{ background: "var(--brand)", color: "white" }}
+            style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
             aria-label="匯出 JSON 備份"
           >
             <Download className="w-4 h-4" aria-hidden="true" /> JSON 備份

@@ -174,7 +174,7 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={submitting || !newPassword || !confirmPassword}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-[14px] font-medium text-white transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-[14px] font-medium text-[var(--brand-foreground)] transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
               style={{ background: "var(--brand)" }}
             >
               {submitting ? (

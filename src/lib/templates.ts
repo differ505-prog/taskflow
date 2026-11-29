@@ -14,7 +14,7 @@
  *   的舊快照回寫蓋掉
  */
 
-import type { Task, Priority, SubTask } from "./types";
+import type { Task, Priority, SubTask, CustomTemplate, TaskList } from "./types";
 import templatesData from "@/data/templates.json";
 
 export interface TemplateTaskDraft {
@@ -109,11 +109,122 @@ export function applyTemplate(template: Template, ctx: ApplyContext): ApplyResul
       tags: template.tags.slice(0, 1),
       listId,
       subTasks,
+      // 掛上來源方案標記 → 接通 SourcePlanBadge / 整套休眠退場生命週期
+      sourcePlan: { id: template.id, name: template.name },
     });
     taskIds.push(id);
   }
 
   return { listId, taskIds };
+}
+
+/**
+ * 套用使用者自訂模板（自助模板工坊）
+ *
+ * 與 applyTemplate 唯一的差異：模板來源是使用者自己建立的自訂模板，
+ * 但同樣掛上 sourcePlan，讓「整套退場」能辨識這些任務屬於哪一套模板。
+ */
+export function applyCustomTemplate(
+  template: CustomTemplate,
+  ctx: ApplyContext
+): ApplyResult {
+  const now = ctx.now ?? new Date();
+
+  const listId = ctx.addList({
+    name: template.name,
+    icon: template.icon || "📋",
+    color: template.color || "#4457C4",
+  });
+
+  const taskIds: string[] = [];
+  for (const t of template.tasks) {
+    const subTasks: SubTask[] | undefined = t.subTasks?.map((s, idx) => ({
+      id: crypto.randomUUID(),
+      title: s.title,
+      status: "todo" as const,
+      createdAt: now.toISOString(),
+      order: idx,
+    }));
+
+    const id = ctx.addTask({
+      title: t.title,
+      description: t.description,
+      priority: t.priority,
+      status: "todo",
+      dueDate: typeof t.offsetDays === "number" ? addDaysISO(now, t.offsetDays) : undefined,
+      tags: (template.tags ?? []).slice(0, 1),
+      listId,
+      subTasks,
+      sourcePlan: { id: template.id, name: template.name },
+    });
+    taskIds.push(id);
+  }
+
+  return { listId, taskIds };
+}
+
+/**
+ * 將現有清單反推成一份自訂模板（清單一鍵存為模板）
+ *
+ * 純函式：只做資料轉換，不觸碰任何 UI 或雲端。
+ * - 只收「未封存」的任務（isArchived !== true）
+ * - 子任務（parentId 指向清單內任務）併入對應任務的 subTasks
+ * - 逾期的截止日換算成 offsetDays（相對今天），避免存成死日期
+ */
+export function buildTemplateFromList(
+  list: TaskList,
+  tasks: Task[],
+  options?: { now?: Date; id?: string }
+): CustomTemplate {
+  const now = options?.now ?? new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  const active = tasks.filter((t) => !t.isArchived && t.listId === list.id);
+  const subTaskByParent = new Map<string, Task[]>();
+
+  for (const t of active) {
+    if (!t.parentId) continue;
+    const arr = subTaskByParent.get(t.parentId);
+    if (arr) arr.push(t);
+    else subTaskByParent.set(t.parentId, [t]);
+  }
+
+  const draftTasks = active
+    .filter((t) => !t.parentId)
+    .map((t) => {
+      const subTasks = (subTaskByParent.get(t.id) ?? []).map((s) => ({ title: s.title }));
+      const offsetDays = toOffsetDays(t.dueDate, today);
+      return {
+        title: t.title,
+        ...(t.description ? { description: t.description } : {}),
+        priority: t.priority,
+        ...(offsetDays !== undefined ? { offsetDays } : {}),
+        ...(subTasks.length > 0 ? { subTasks } : {}),
+      };
+    });
+
+  return {
+    id: options?.id ?? `custom-${crypto.randomUUID()}`,
+    name: list.name,
+    icon: list.icon,
+    color: list.color,
+    tasks: draftTasks,
+    createdAt: now.toISOString(),
+  };
+}
+
+/**
+ * 把 YYYY-MM-DD 的截止日換算成「從今天起算第幾天」
+ * - 過去或當天 → undefined（不設定截止日，避免套用時立刻逾期）
+ * - 未來 → 正數天數
+ */
+function toOffsetDays(dueDate: string | undefined, today: Date): number | undefined {
+  if (!dueDate || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) return undefined;
+  const [y, m, d] = dueDate.split("-").map(Number);
+  if (!y || !m || !d) return undefined;
+  const target = new Date(y, m - 1, d);
+  const diff = Math.round((target.getTime() - today.getTime()) / 86_400_000);
+  return diff > 0 ? diff : undefined;
 }
 
 /**

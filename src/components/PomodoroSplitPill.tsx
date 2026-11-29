@@ -136,7 +136,7 @@ export function PomodoroSplitPill({
           )}
         </button>
 
-        <span className="text-[11px] font-medium tabular-nums px-0.5 whitespace-nowrap">
+        <span className="text-[11px] font-medium font-mono tabular-nums px-0.5 whitespace-nowrap">
           {clock}
         </span>
 
@@ -221,7 +221,7 @@ export function PomodoroSplitPill({
             aria-label={`${label}番茄時長，目前 ${minutes} 分鐘`}
             aria-expanded={popoverOpen}
             title={isBusyOther ? "已有其他專注進行中" : "選擇番茄時長"}
-            className="inline-flex items-center gap-0.5 px-1.5 h-full rounded-r-full whitespace-nowrap text-[11px] font-medium tabular-nums transition-opacity hover:opacity-75 disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+            className="inline-flex items-center gap-0.5 px-1.5 h-full rounded-r-full whitespace-nowrap text-[11px] font-medium font-mono tabular-nums transition-opacity hover:opacity-75 disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
           >
             {minutes}m
             <ChevronDown className="w-2.5 h-2.5 flex-shrink-0" aria-hidden="true" />
@@ -243,7 +243,7 @@ export function PomodoroSplitPill({
                   }}
                   aria-pressed={active}
                   title={`${preset} 分鐘`}
-                  className={`rounded-lg px-1 py-1.5 text-[12px] font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] ${
+                  className={`rounded-lg px-1 py-1.5 text-[12px] font-medium font-mono tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] ${
                     active ? "ring-1 ring-[var(--brand)]" : ""
                   }`}
                   style={
@@ -279,7 +279,7 @@ export function PomodoroSplitPill({
                 }
               }}
               aria-label={`${label}自訂番茄分鐘數`}
-              className="flex-1 min-w-0 rounded-lg px-2 py-1 text-[12px] tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+              className="flex-1 min-w-0 rounded-lg px-2 py-1 text-[12px] font-mono tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
               style={{
                 background: "var(--surface)",
                 border: "1px solid var(--border)",

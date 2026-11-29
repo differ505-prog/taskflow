@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { ListIcon, LIST_ICON_NAMES } from "./ListIcon";
 import { ListActionMenu } from "@/components/ListActionMenu";
+import { useSaveListAsTemplate } from "@/hooks/useSaveListAsTemplate";
 
 interface NavItem {
   view: AppView;
@@ -62,6 +63,7 @@ export function Sidebar({ onOpenSettings, onOpenListForm, editingList, onEditLis
   const [listsExpanded, setListsExpanded] = useState(true);
   const [showListMenu, setShowListMenu] = useState<string | null>(null);
   const [showSharedListMenu, setShowSharedListMenu] = useState<string | null>(null);
+  const handleSaveAsTemplate = useSaveListAsTemplate(() => setShowListMenu(null));
 
   // 「未來 7 天」已從 Nav 移除（計數已合併至「今天」badge）
   const mainNavItems: NavItem[] = [
@@ -158,7 +160,7 @@ export function Sidebar({ onOpenSettings, onOpenListForm, editingList, onEditLis
                 <span className="flex-1 text-left">{item.label}</span>
                 {item.badge && (
                   <span
-                    className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md flex-shrink-0 mr-1 border border-neutral-300 dark:border-neutral-600"
+                    className="text-[11px] font-semibold px-1.5 py-0.5 rounded-md flex-shrink-0 mr-1 border border-[var(--border)]"
                     style={{ background: "transparent", color: "var(--text-tertiary)" }}
                     title={item.view === "inbox" ? "Getting Things Done：清空大腦工作記憶，降低認知負載" : undefined}
                   >
@@ -251,6 +253,8 @@ export function Sidebar({ onOpenSettings, onOpenListForm, editingList, onEditLis
                         setShowListMenu(null);
                         onDeleteList(list.id);
                       } : undefined}
+                      onSaveAsTemplate={handleSaveAsTemplate}
+                      onCloseMenu={() => setShowListMenu(null)}
                       allTasks={tasks}
                     />
                   ))}
@@ -309,7 +313,7 @@ export function Sidebar({ onOpenSettings, onOpenListForm, editingList, onEditLis
                     className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition-all duration-150"
                     style={
                       isActiveShared
-                        ? { background: "neutral-100 dark:bg-neutral-800", color: "var(--text-primary)" }
+                        ? { background: "var(--surface-hover)", color: "var(--text-primary)" }
                         : { color: "var(--text-secondary)" }
                     }
                   >
@@ -354,7 +358,7 @@ export function Sidebar({ onOpenSettings, onOpenListForm, editingList, onEditLis
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition-all duration-150"
               style={
                 isActive(item.view)
-                  ? { background: "neutral-100 dark:bg-neutral-800", color: "var(--text-primary)" }
+                  ? { background: "var(--surface-hover)", color: "var(--text-primary)" }
                   : { color: "var(--text-secondary)" }
               }
             >
@@ -395,7 +399,7 @@ export function Sidebar({ onOpenSettings, onOpenListForm, editingList, onEditLis
 // 只把 list 整列的拖曳 handlers 交給手柄按鈕，按鈕本體仍正常 click/cxtmenu 不衝突
 function SortableListItem({
   list, isActive, showMenu, onSelect, onContextMenu, taskCount,
-  onEdit, onShare, onDelete, allTasks,
+  onEdit, onShare, onDelete, onSaveAsTemplate, onCloseMenu, allTasks,
 }: {
   list: TaskList;
   isActive: boolean;
@@ -406,6 +410,8 @@ function SortableListItem({
   onEdit?: () => void;
   onShare?: (list: TaskList, tasks: import("@/lib/types").Task[]) => void;
   onDelete?: (list: TaskList) => void;
+  onSaveAsTemplate?: (list: TaskList, tasks: import("@/lib/types").Task[]) => void;
+  onCloseMenu: () => void;
   allTasks: import("@/lib/types").Task[];
 }) {
   const {
@@ -433,7 +439,7 @@ function SortableListItem({
         className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[14px] font-medium transition-all duration-150"
         style={
           isActive
-            ? { background: "neutral-100 dark:bg-neutral-800", color: "var(--text-primary)" }
+            ? { background: "var(--surface-hover)", color: "var(--text-primary)" }
             : { color: "var(--text-secondary)" }
         }
       >
@@ -461,7 +467,7 @@ function SortableListItem({
           <span className="flex-1 truncate">{list.name}</span>
           {list.sharedId && (
             <span
-              className="flex items-center gap-1 flex-shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-medium"
+              className="flex items-center gap-1 flex-shrink-0 px-1.5 py-0.5 rounded-md text-[11px] font-medium"
               style={{ background: "transparent", color: "var(--brand)", border: "1px solid var(--brand)" }}
               title="共享清單"
               aria-label="共享清單"
@@ -479,12 +485,13 @@ function SortableListItem({
         <div className="absolute right-2 top-full z-50 mt-1">
           <ListActionMenu
             open
-            onClose={() => {/* 由父層透過 onEdit/onShare/onDelete 各自處理關閉 */}}
+            onClose={onCloseMenu}
             list={list}
             tasksForShare={allTasks.filter((t) => t.listId === list.id)}
             onEdit={onEdit}
             onShare={onShare}
             onDelete={onDelete}
+            onSaveAsTemplate={onSaveAsTemplate}
             taskCount={allTasks.filter((t) => t.listId === list.id && !t.isArchived).length}
           />
         </div>
@@ -505,14 +512,14 @@ interface ListFormProps {
 export function ListForm({ isOpen, onClose, onSubmit, initialData, onDelete }: ListFormProps) {
   const [name, setName] = useState(initialData?.name || "");
   const [icon, setIcon] = useState(initialData?.icon || "📋");
-  const [color, setColor] = useState(initialData?.color || "#636366");
+  const [color, setColor] = useState(initialData?.color || "#6C6B66");
   const isEditing = !!initialData;
 
   // Sync state with initialData when it changes (e.g., switching between new/edit)
   useEffect(() => {
     setName(initialData?.name || "");
     setIcon(initialData?.icon || "📋");
-    setColor(initialData?.color || "#636366");
+    setColor(initialData?.color || "#6C6B66");
   }, [initialData]);
 
   if (!isOpen) return null;
@@ -575,7 +582,7 @@ export function ListForm({ isOpen, onClose, onSubmit, initialData, onDelete }: L
         <div>
           <label className="block mb-2 text-[13px] font-medium" style={{ color: "var(--text-secondary)" }}>顏色</label>
           <div className="flex gap-2">
-            {["#636366", "#3B82F6", "#4F6AF5", "#EC4899", "#EF4444", "#F97316", "#EAB308", "#22C55E", "#14B8A6", "#06B6D4"].map((c) => (
+            {["#6C6B66", "#4B5FD1", "#3A4FC0", "#C53030", "#8A5200", "#1E7E34", "#0F766E", "#6D28D9", "#0E7490", "#A21CAF"].map((c) => (
               <button
                 key={c}
                 onClick={() => setColor(c)}
