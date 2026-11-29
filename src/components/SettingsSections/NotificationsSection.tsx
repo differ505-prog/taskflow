@@ -37,8 +37,8 @@ export function NotificationsSection() {
     <section>
       <h3 className="text-[12px] font-semibold tracking-tight mb-3" style={{ color: "var(--text-tertiary)" }}>提醒通知</h3>
       <div className="card p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0 flex-1">
             <p className="text-[14px] font-medium" style={{ color: "var(--text-primary)" }}>系統推播</p>
             <p className="text-[12px] mt-0.5" style={{ color: "var(--text-tertiary)" }}>任務到期時收到提醒</p>
           </div>
@@ -134,7 +134,7 @@ export function NotificationsSection() {
                 開啟通知
               </button>
               {pushSafariHint && (
-                <span className="text-[10px] text-right" style={{ color: "var(--text-tertiary)" }}>
+                <span className="max-w-[220px] text-[10px] leading-snug text-right" style={{ color: "var(--text-tertiary)" }}>
                   {pushSafariHint}
                 </span>
               )}

@@ -31,6 +31,21 @@ const SelectedTaskIdContext = createContext<{
 export function useSelectedTaskIdContext() {
   return useContext(SelectedTaskIdContext);
 }
+
+// 獨立 context 存放通知權限狀態與請求函式，讓 useApp() 拿到真實權限而非佔位 stub
+const NotificationPermissionContext = createContext<{
+  notificationPermission: NotificationPermission | "default";
+  setNotificationPermission: React.Dispatch<React.SetStateAction<NotificationPermission | "default">>;
+  requestNotificationPermission: () => Promise<boolean>;
+}>({
+  notificationPermission: "default",
+  setNotificationPermission: () => {},
+  requestNotificationPermission: async () => false,
+});
+
+export function useNotificationPermissionContext() {
+  return useContext(NotificationPermissionContext);
+}
 import {
   Task,
   TaskList,
@@ -569,6 +584,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return perm === "granted";
   }, []);
 
+  const notificationContextValue = useMemo(
+    () => ({
+      notificationPermission,
+      setNotificationPermission,
+      requestNotificationPermission,
+    }),
+    [notificationPermission, requestNotificationPermission]
+  );
+
   // ── 組合 Providers ──────────────────────────────────────
   return (
     <AppRouterProvider>
@@ -613,9 +637,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               setTasks={setTasks}
               userUid={user?.uid}
             >
-              <SelectedTaskIdContext.Provider value={{ selectedTaskId, setSelectedTaskId }}>
-                {isLoaded ? children : <AppShellSkeleton />}
-              </SelectedTaskIdContext.Provider>
+              <NotificationPermissionContext.Provider value={notificationContextValue}>
+                <SelectedTaskIdContext.Provider value={{ selectedTaskId, setSelectedTaskId }}>
+                  {isLoaded ? children : <AppShellSkeleton />}
+                </SelectedTaskIdContext.Provider>
+              </NotificationPermissionContext.Provider>
             </SharedListsProvider>
           </HabitsProvider>
         </TasksProvider>
@@ -637,6 +663,7 @@ export function useApp(): AppContextValue {
   const sharedCtx = useSharedListsContext();
   const { user } = useAuth();
   const { selectedTaskId, setSelectedTaskId } = useSelectedTaskIdContext();
+  const notificationCtx = useNotificationPermissionContext();
 
   // 今日累計專注分鐘數（任務端 + 習慣端）
   // 任務端：所有未封存任務的 focusLogByDate[today] 總和
@@ -774,9 +801,9 @@ export function useApp(): AppContextValue {
 
       // Quick Add
       quickAdd,
-      requestNotificationPermission: async () => false,
-      notificationPermission: "default" as NotificationPermission | "default",
-      setNotificationPermission: () => {},
+      requestNotificationPermission: notificationCtx.requestNotificationPermission,
+      notificationPermission: notificationCtx.notificationPermission,
+      setNotificationPermission: notificationCtx.setNotificationPermission,
 
       // Shared Lists（占位，待整合）
       sharedLists: sharedCtx.sharedLists,
@@ -803,5 +830,5 @@ export function useApp(): AppContextValue {
       selectTask: setSelectedTaskId,
     };
     return appValue;
-  }, [router, tasksCtx, listsCtx, habitsCtx, sharedCtx, user, setCurrentView, quickAdd, selectedTaskId, setSelectedTaskId]);
+  }, [router, tasksCtx, listsCtx, habitsCtx, sharedCtx, user, setCurrentView, quickAdd, selectedTaskId, setSelectedTaskId, notificationCtx]);
 }
