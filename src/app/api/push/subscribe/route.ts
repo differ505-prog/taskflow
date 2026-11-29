@@ -69,34 +69,61 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ── 3. upsert（同一個 endpoint 重訂就更新） ──
+    // ── 3. 先查既有 endpoint：存在時走 update（絕不覆寫 id，避免打壞 notification_log 外鍵） ──
     const admin = getSupabaseAdmin();
+    const nowIso = new Date().toISOString();
+    const payload = {
+      owner_uid: user.id,
+      endpoint: body.endpoint,
+      p256dh: body.keys.p256dh,
+      auth: body.keys.auth,
+      user_agent: body.userAgent || request.headers.get("user-agent") || null,
+      device_label: body.deviceLabel || null,
+      is_active: true,
+      last_seen_at: nowIso,
+      updated_at: nowIso,
+    };
 
-    const { data, error } = await admin
+    const { data: existing, error: lookupError } = await admin
       .from("push_subscriptions")
-      .upsert(
-        {
-          id: randomUUID(),
-          owner_uid: user.id,
-          endpoint: body.endpoint,
-          p256dh: body.keys.p256dh,
-          auth: body.keys.auth,
-          user_agent: body.userAgent || request.headers.get("user-agent") || null,
-          device_label: body.deviceLabel || null,
-          is_active: true,
-          last_seen_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        },
-        {
-          onConflict: "endpoint",
-          ignoreDuplicates: false,
-        }
-      )
-      .select()
-      .single();
+      .select("id")
+      .eq("endpoint", body.endpoint)
+      .maybeSingle();
+
+    if (lookupError) {
+      console.error("[push/subscribe] lookup error:", lookupError);
+      return NextResponse.json({ error: lookupError.message }, { status: 500 });
+    }
+
+    let data;
+    let error;
+    if (existing?.id) {
+      ({ data, error } = await admin
+        .from("push_subscriptions")
+        .update(payload)
+        .eq("id", existing.id)
+        .select()
+        .single());
+    } else {
+      ({ data, error } = await admin
+        .from("push_subscriptions")
+        .insert({ id: randomUUID(), ...payload })
+        .select()
+        .single());
+
+      // 併發請求同時撞上 endpoint unique constraint (23505) 時改走 update
+      if (error?.code === "23505") {
+        ({ data, error } = await admin
+          .from("push_subscriptions")
+          .update(payload)
+          .eq("endpoint", body.endpoint)
+          .select()
+          .single());
+      }
+    }
 
     if (error) {
-      console.error("[push/subscribe] upsert error:", error);
+      console.error("[push/subscribe] write error:", error);
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 

@@ -33,6 +33,20 @@ export function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return outputArray;
 }
 
+/** 比對既有訂閱的 applicationServerKey 是否與目前 VAPID 公鑰一致（輪換公鑰後自動換發） */
+function isSameApplicationServerKey(
+  existingKey: ArrayBuffer | null | undefined,
+  expectedKey: Uint8Array,
+): boolean {
+  if (!existingKey) return true; // 無法讀取時維持向後相容
+  const existingBytes = new Uint8Array(existingKey);
+  if (existingBytes.length !== expectedKey.length) return false;
+  for (let i = 0; i < expectedKey.length; i += 1) {
+    if (existingBytes[i] !== expectedKey[i]) return false;
+  }
+  return true;
+}
+
 /**
  * 訂閱瀏覽器推播，回傳 PushSubscription 或 null（未授權 / 不支援）
  *
@@ -57,13 +71,20 @@ export async function subscribeToPush(): Promise<PushSubscription | null> {
   console.log("[push] Step B: SW ready, scope =", registration.scope);
   console.log("[push] Step C: checking existing subscription...");
   let subscription = await registration.pushManager.getSubscription();
+  const expectedAppKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+
+  if (subscription && !isSameApplicationServerKey(subscription.options?.applicationServerKey, expectedAppKey)) {
+    console.info("[push] Step C2: VAPID key rotated, unsubscribing stale subscription...");
+    await subscription.unsubscribe().catch(() => false);
+    subscription = null;
+  }
 
   if (!subscription) {
     console.log("[push] Step D: no existing subscription, calling pushManager.subscribe()...");
     try {
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) as BufferSource,
+        applicationServerKey: expectedAppKey as BufferSource,
       });
       console.log("[push] Step E: subscribe() SUCCESS, endpoint =", subscription.endpoint.substring(0, 60) + "...");
     } catch (e) {
