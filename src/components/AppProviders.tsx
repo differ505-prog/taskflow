@@ -7,6 +7,7 @@ import { AuthGate } from "@/components/AuthGate";
 import { FirebaseDataProvider, SyncWriter } from "@/components/FirebaseDataProvider";
 import { ZenFlowProvider } from "@/lib/ZenFlowProvider";
 import { ToastProvider } from "@/components/ToastProvider";
+import { QueryProvider } from "@/components/QueryProvider";
 import { DueDateReminderWatcher } from "@/components/DueDateReminderWatcher";
 import { useRhythmAnchors } from "@/hooks/useRhythmAnchors";
 import { useAuth } from "@/lib/AuthContext";
@@ -25,19 +26,21 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   const [guestModeEntered, setGuestModeEntered] = useState(false);
 
   return (
-    <AuthProvider>
-      <AuthGate onGuestEnter={() => setGuestModeEntered(true)}>
-      <AppProvider>
-        <ZenFlowProvider omnisonicBaseUrl={OMNISONIC_URL}>
-            <ToastProvider />
-            {/* B1: 到期提醒 watcher — 掃描 tasks,在 3 個時點觸發 toast */}
-            <DueDateReminderWatcher />
-            <RhythmAnchorWatcher />
-            {children}
-        </ZenFlowProvider>
-      </AppProvider>
-      </AuthGate>
-    </AuthProvider>
+    <QueryProvider>
+      <AuthProvider>
+        <AuthGate onGuestEnter={() => setGuestModeEntered(true)}>
+          <AppProvider>
+            <ZenFlowProvider omnisonicBaseUrl={OMNISONIC_URL}>
+              <ToastProvider />
+              {/* B1: 到期提醒 watcher — 掃描 tasks,在 3 個時點觸發 toast */}
+              <DueDateReminderWatcher />
+              <RhythmAnchorWatcher />
+              {children}
+            </ZenFlowProvider>
+          </AppProvider>
+        </AuthGate>
+      </AuthProvider>
+    </QueryProvider>
   );
 }
 

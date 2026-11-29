@@ -1,11 +1,23 @@
 /** @type {import('next').NextConfig} */
 import { withSentryConfig } from "@sentry/nextjs";
+import withSerwistInit from "@serwist/next";
 
 // Bundle Analyzer — 階段 6 量測用,只設 ANALYZE=true 時啟用
 // 用法:ANALYZE=true npm run build → 產出 .next/analyze/*.html
 const withBundleAnalyzer = process.env.ANALYZE === "true"
   ? (await import("@next/bundle-analyzer")).default({ enabled: true })
   : (nextConfig) => nextConfig;
+
+// Serwist — 現代 PWA Service Worker
+// ⚠️ 護欄（見 src/app/sw.ts）：
+// - clientsClaim: false、runtimeCaching: []、navigationPreload: false
+//   → 絕不攔截 Next.js App Router 的 RSC / HTML 導航請求（Safari 卡死防線）
+// - 開發模式停用（`next dev --turbopack` 相容性）
+const withSerwist = withSerwistInit({
+  swSrc: "src/app/sw.ts",
+  swDest: "public/sw.js",
+  disable: process.env.NODE_ENV === "development",
+});
 
 const nextConfig = {
   reactStrictMode: true,
@@ -74,10 +86,10 @@ const nextConfig = {
   },
 };
 
-export default withBundleAnalyzer(withSentryConfig(nextConfig, {
+export default withSerwist(withBundleAnalyzer(withSentryConfig(nextConfig, {
   // Sentry 提供的 source map upload 設定(只在 CI 環境用)
   // 沒設 SENTRY_AUTH_TOKEN 時 silent skip
   silent: !process.env.SENTRY_AUTH_TOKEN,
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
-}));
+})));

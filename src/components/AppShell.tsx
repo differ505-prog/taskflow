@@ -38,6 +38,11 @@ import {
   arrayMove,
 } from "@dnd-kit/sortable";
 import { SortableTaskItem } from "./SortableTaskItem";
+import { InboxTaskSections } from "./InboxTaskSections";
+import { AppShellHeader } from "./AppShellHeader";
+import { SharedListTaskList } from "./SharedListTaskList";
+import { PersonalTaskList } from "./PersonalTaskList";
+import { TaskCollapsibleSections } from "./TaskCollapsibleSections";
 import LostAndFound from "@/components/LostAndFound";
 import { InboxSmartPicker } from "@/components/InboxSmartPicker";
 import {
@@ -686,216 +691,37 @@ const canDrag = !currentSharedListId && !isMobile;
   return (
     <div className="flex flex-col flex-1">
       {/* Top Header */}
-      <header className="flex-shrink-0 glass sticky top-0 z-30 border-b border-neutral-200/60 dark:border-neutral-800/80">
-        <div className="px-4 md:px-6 py-4">
-          <div className="flex items-center justify-between">
-            {/* Title */}
-            <div className="flex items-center gap-3">
-              {/* Mobile hamburger */}
-              {onOpenMobileSidebar && (
-                <button
-                  onClick={onOpenMobileSidebar}
-                  className="flex md:hidden p-2.5 rounded-xl press-effect touch-target flex-shrink-0"
-                  style={{ color: "var(--text-primary)", background: "var(--surface-muted)" }}
-                  aria-label="開啟側邊欄"
-                >
-                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                    <path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-                  </svg>
-                </button>
-              )}
-              {currentSharedListId && sharedLists[currentSharedListId] && (
-                <span className="flex-shrink-0"><ListIcon icon={sharedLists[currentSharedListId].list.icon} className="w-7 h-7" /></span>
-              )}
-              {currentListId && !currentSharedListId && lists.find((l) => l.id === currentListId) && (
-                <span className="flex-shrink-0"><ListIcon icon={lists.find((l) => l.id === currentListId)!.icon} className="w-7 h-7" /></span>
-              )}
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-[17px] md:text-[18px] font-semibold tracking-tight" style={{ color: "var(--text-primary)" }}>
-                  {currentListName}
-                </h1>
-                {currentListId && onOpenShareModal && (
-                  <button
-                    onClick={() => {
-                      const list = lists.find(l => l.id === currentListId)!;
-                      onOpenShareModal(list, listTasks);
-                    }}
-                    className="p-1.5 rounded-lg transition-colors duration-200 hover:bg-[var(--hover-bg)]"
-                    style={{ color: "var(--text-tertiary)" }}
-                    title="分享此清單"
-                    aria-label="分享此清單"
-                  >
-                    <Share2 className="w-4 h-4" />
-                  </button>
-                )}
-                {currentView !== "inbox" && stats.today > 0 && (
-                  <p className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>
-                    {stats.today} 項今天到期
-                    {stats.overdue > 0 && <span style={{ color: "var(--status-danger)" }}> · {stats.overdue} 項逾期</span>}
-                  </p>
-                )}
-                {/* 任務頁頭小計：今日專注 + 歷史累計（皆為 0 時不佔空間） */}
-                {(focusSummary.todayMinutes > 0 || focusSummary.totalMinutes > 0) && (
-                  <p
-                    className="text-[12px] inline-flex items-center gap-1 tabular-nums whitespace-nowrap"
-                    style={{ color: "var(--text-secondary)" }}
-                    aria-label={
-                      focusSummary.todayMinutes > 0
-                        ? `今日專注 ${formatFocusDuration(focusSummary.todayMinutes)}${
-                            focusSummary.totalMinutes > focusSummary.todayMinutes
-                              ? `，累計 ${formatFocusDuration(focusSummary.totalMinutes)}`
-                              : ""
-                          }`
-                        : `累計專注 ${formatFocusDuration(focusSummary.totalMinutes)}`
-                    }
-                  >
-                    <Timer className="w-3 h-3 flex-shrink-0" style={{ color: "var(--brand)" }} aria-hidden="true" />
-                    {focusSummary.todayMinutes > 0 ? (
-                      <>
-                        <span style={{ color: "var(--brand)" }}>
-                          今日專注 {formatFocusDuration(focusSummary.todayMinutes)}
-                        </span>
-                        {focusSummary.totalMinutes > focusSummary.todayMinutes && (
-                          <span>· 累計 {formatFocusDuration(focusSummary.totalMinutes)}</span>
-                        )}
-                      </>
-                    ) : (
-                      <span>累計專注 {formatFocusDuration(focusSummary.totalMinutes)}</span>
-                    )}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Header actions — desktop only (mobile uses FAB) */}
-            <div className="hidden md:flex items-center gap-2">
-              {userMenu}
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-150 hover:opacity-80"
-                style={{ background: "var(--surface-muted)", color: "var(--text-secondary)" }}
-                aria-label="進入禪模式：一次只做一件事"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>禪模式</span>
-              </Link>
-              <button
-                onClick={onOpenFlowTimer}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-150"
-                style={{ background: "var(--brand-tint)", color: "var(--brand)" }}
-                aria-label="開啟心流計時器"
-              >
-                <Timer className="w-4 h-4" />
-                <span title="心流計時器">心流計時器</span>
-              </button>
-              {!currentSharedListId && (
-              <Button
-                onClick={() => { setFormInitialStatus("todo"); setIsFormOpen(true); }}
-                aria-label="新增任務"
-                icon={<Plus className="w-4 h-4" />}
-                variant={currentView === "inbox" ? "ghost" : "primary"}
-                className={currentView === "inbox" ? "btn-primary-zen" : undefined}
-              >
-                新增任務
-              </Button>
-              )}
-            </div>
-          </div>
-
-          {/* Quick Add Bar — hidden in shared list view */}
-          {!currentSharedListId && (
-          <div className="mt-3 relative">
-            <div className="relative flex items-center">
-              <Zap className="absolute left-3.5 w-4 h-4 pointer-events-none" style={{ color: "var(--text-tertiary)" }} />
-              <input
-                ref={quickAddRef}
-                type="text"
-                enterKeyHint="send"
-                value={quickAddInput}
-                onChange={(e) => setQuickAddInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (isComposingKey(e)) return;
-                  if (e.key === "Enter") { e.preventDefault(); handleQuickAdd(); }
-                  if (e.key === "Escape") { setQuickAddInput(""); quickAddRef.current?.blur(); }
-                }}
-                onFocus={() => setQuickAddHint(true)}
-                onBlur={() => setTimeout(() => setQuickAddHint(false), 200)}
-                placeholder="快速新增：明天 3pm 開會 p1 #工作"
-                className="input pl-10 pr-10 text-[16px]"
-                style={{ touchAction: "manipulation" }}
-              />
-              {quickAddInput && (
-                <button
-                  type="button"
-                  onClick={handleQuickAdd}
-                  onTouchEnd={(e) => {
-                    e.preventDefault();
-                    handleQuickAdd();
-                  }}
-                  className="absolute right-2 p-2.5 rounded-lg hover:bg-[var(--hover-bg)] active:scale-95 transition-all duration-150 cursor-pointer"
-                  style={{ color: "var(--brand)", touchAction: "manipulation" }}
-                  aria-label="送出快速新增"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-            {quickAddHint && (
-              <motion.div
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="absolute left-0 top-full mt-1.5 z-20 px-3 py-2 rounded-xl text-[12px] leading-relaxed shadow-md"
-                style={{ background: "var(--surface-elevated)", color: "var(--text-secondary)", maxWidth: 360, boxShadow: "var(--shadow-md)" }}
-              >
-                <span style={{ color: "var(--text-primary)", fontWeight: 500 }}>提示：</span>
-                <span>「今天/明天/下週三」設定日期</span>
-                <span className="mx-1.5">·</span>
-                <span>「p1/p2/p3」設定優先級</span>
-                <span className="mx-1.5">·</span>
-                <span>「#標籤」加入標籤</span>
-                <br />
-                <span>「每週三」建立重複任務</span>
-              </motion.div>
-            )}
-          </div>
-          )}
-
-            {/* Shared list quick add（viewer 隱藏） */}
-            {currentSharedListId && !isReadOnlyShared && (
-              <div className="mt-3 relative">
-                <div className="relative flex items-center">
-                  <Zap className="absolute left-3.5 w-4 h-4 pointer-events-none" style={{ color: "var(--text-tertiary)" }} />
-                  <input
-                    ref={sharedQuickAddRef}
-                    type="text"
-                    value={sharedQuickAddInput}
-                    onChange={(e) => setSharedQuickAddInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (isComposingKey(e)) return;
-                      if (e.key === "Enter") { e.preventDefault(); handleSharedQuickAdd(); }
-                      if (e.key === "Escape") { setSharedQuickAddInput(""); sharedQuickAddRef.current?.blur(); }
-                    }}
-                    placeholder="新增任務至共用清單..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl text-[16px] transition-all duration-150 focus-visible:outline-none"
-                    style={{
-                      background: "var(--surface-muted)",
-                      border: "1px solid var(--border)",
-                      color: "var(--text-primary)",
-                    }}
-                  />
-                  <button
-                    onClick={handleSharedQuickAdd}
-                    className="absolute right-2 p-1.5 rounded-lg transition-all"
-                    style={{ background: "var(--brand)", color: "#fff" }}
-                    aria-label="送出快速新增"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            )}
-        </div>
-      </header>
+      <AppShellHeader
+        listInfo={{
+          currentListId,
+          currentSharedListId,
+          currentListName,
+          lists,
+          sharedLists,
+        }}
+        stats={{ today: stats.today, overdue: stats.overdue }}
+        focusSummary={{
+          todayMinutes: focusSummary.todayMinutes,
+          totalMinutes: focusSummary.totalMinutes,
+        }}
+        listTasks={listTasks}
+        isInboxView={currentView === "inbox"}
+        isReadOnlyShared={isReadOnlyShared}
+        onOpenMobileSidebar={onOpenMobileSidebar}
+        onOpenShareModal={onOpenShareModal}
+        onOpenFlowTimer={onOpenFlowTimer}
+        onOpenNewTask={() => { setFormInitialStatus("todo"); setIsFormOpen(true); }}
+        quickAddInput={quickAddInput}
+        onQuickAddInputChange={setQuickAddInput}
+        onQuickAddSubmit={handleQuickAdd}
+        quickAddHint={quickAddHint}
+        quickAddRef={quickAddRef}
+        sharedQuickAddInput={sharedQuickAddInput}
+        onSharedQuickAddInputChange={setSharedQuickAddInput}
+        onSharedQuickAddSubmit={handleSharedQuickAdd}
+        sharedQuickAddRef={sharedQuickAddRef}
+        userMenu={userMenu}
+      />
 
         {/* Main Content — explicit height chain via h-[calc(...)] */}
         <main className={`flex-shrink-0 flex flex-row md:flex-row h-[calc(100dvh-var(--header-height,64px)-var(--search-bar-height,52px)-var(--safe-area-bottom,60px))] md:h-[calc(100vh-var(--header-height,64px)-var(--search-bar-height,52px))] ${selectedTaskId ? "md:max-w-[calc(100vw-480px-1px)]" : ""}`}>
@@ -1006,112 +832,28 @@ const canDrag = !currentSharedListId && !isMobile;
                     </button>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-2">
-                    <AnimatePresence>
-                      {[...sharedFilteredTasks]
-                        .filter(t => explicitlyShowingDone || t.status !== "done")
-                        .sort((a, b) => {
-                        return 0;
-                      }).map((task) => (
-                        <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}>
-                          {isReadOnlyShared ? (
-                            <TaskListItem
-                              task={task}
-                              isSelected={task.id === selectedTaskId}
-                              onClick={() => handleSelectTask(task.id)}
-                              onToggleStatus={() => {}}
-                              onAddToToday={showAddToToday ? addToToday : undefined}
-                            />
-                          ) : (
-                            <TaskSwipeWrapper taskId={task.id} isDone={task.status === "done"} onComplete={() => updateSharedTask(currentSharedListId, task.id, { status: task.status === "done" ? "todo" : "done" })} onDelete={() => deleteSharedTask(currentSharedListId, task.id)} onArchive={() => updateSharedTask(currentSharedListId, task.id, { isArchived: true })} onAddToToday={showAddToToday ? addToToday : undefined}>
-                              <TaskListItem
-                                task={task}
-                                isSelected={task.id === selectedTaskId}
-                                onClick={() => handleSelectTask(task.id)}
-                                onToggleStatus={() => updateSharedTask(currentSharedListId, task.id, { status: task.status === "done" ? "todo" : "done" })}
-                                onDelete={() => deleteSharedTask(currentSharedListId, task.id)}
-                                onAddToToday={showAddToToday ? addToToday : undefined}
-                                onUpdatePriority={(id, p) => updateSharedTask(currentSharedListId, id, { priority: p })}
-                                onUpdateTags={(id, tags) => updateSharedTask(currentSharedListId, id, { tags })}
-                                allTags={Object.keys(getTagCounts())}
-                              />
-                            </TaskSwipeWrapper>
-                          )}
-                        </motion.div>
-                      ))}
-                    </AnimatePresence>
-
-                    {/* Shared List 已完成任務折疊區 */}
-                    {!explicitlyShowingDone && sharedFilteredTasks.filter(t => t.status === "done").length > 0 && (
-                      <details
-                        className="mt-3 group/completed flex-shrink-0"
-                        open={completedExpanded}
-                        onToggle={(e) => {
-                          const isOpen = (e.currentTarget as HTMLDetailsElement).open;
-                          if (isOpen !== completedExpanded) {
-                            setCompletedExpanded(isOpen);
-                            try { localStorage.setItem("completed-collapsed", String(!isOpen)); } catch {}
-                          }
-                        }}
-                      >
-                        <summary
-                          className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer select-none transition-colors duration-150 hover:bg-black/[0.03] active:scale-[0.99] list-none [&::-webkit-details-marker]:hidden"
-                          style={{ color: "var(--text-tertiary)" }}
-                        >
-                          <div className="flex items-center gap-2">
-                            <ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-open/completed:rotate-90" style={{ color: "var(--text-tertiary)" }} />
-                            <span className="text-[12px] font-medium">
-                              已完成 {sharedFilteredTasks.filter(t => t.status === "done").length} 項
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              toggleCompletedExpanded();
-                            }}
-                            className="text-[11px] px-2 py-1 rounded-md transition-colors duration-150 hover:bg-[var(--hover-bg)]"
-                            style={{ color: "var(--text-tertiary)" }}
-                            aria-label={completedExpanded ? "全部收起" : "全部展開"}
-                          >
-                            {completedExpanded ? "全部收起" : "全部展開"}
-                          </button>
-                        </summary>
-                        <div className="flex flex-col gap-1 mt-1.5 pl-1">
-                          <AnimatePresence mode="popLayout">
-                            {sharedFilteredTasks.filter(t => t.status === "done").map((task) => (
-                              <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}>
-                                {isReadOnlyShared ? (
-                                  <TaskListItem
-                                    task={task}
-                                    isSelected={task.id === selectedTaskId}
-                                    onClick={() => handleSelectTask(task.id)}
-                                    onToggleStatus={() => {}}
-                                    onAddToToday={showAddToToday ? addToToday : undefined}
-                                  />
-                                ) : (
-                                  <TaskSwipeWrapper taskId={task.id} isDone={task.status === "done"} onComplete={() => updateSharedTask(currentSharedListId, task.id, { status: task.status === "done" ? "todo" : "done" })} onDelete={() => deleteSharedTask(currentSharedListId, task.id)} onArchive={() => updateSharedTask(currentSharedListId, task.id, { isArchived: true })} onAddToToday={showAddToToday ? addToToday : undefined}>
-                                    <TaskListItem
-                                      task={task}
-                                      isSelected={task.id === selectedTaskId}
-                                      onClick={() => handleSelectTask(task.id)}
-                                      onToggleStatus={() => updateSharedTask(currentSharedListId, task.id, { status: task.status === "done" ? "todo" : "done" })}
-                                      onDelete={() => deleteSharedTask(currentSharedListId, task.id)}
-                                      onAddToToday={showAddToToday ? addToToday : undefined}
-                                      onUpdatePriority={(id, p) => updateSharedTask(currentSharedListId, id, { priority: p })}
-                                      onUpdateTags={(id, tags) => updateSharedTask(currentSharedListId, id, { tags })}
-                                      allTags={Object.keys(getTagCounts())}
-                                    />
-                                  </TaskSwipeWrapper>
-                                )}
-                              </motion.div>
-                            ))}
-                          </AnimatePresence>
-                        </div>
-                      </details>
-                    )}
-                  </div>
+                  <SharedListTaskList
+                    tasks={sharedFilteredTasks}
+                    explicitlyShowingDone={explicitlyShowingDone}
+                    isReadOnlyShared={isReadOnlyShared}
+                    selectedTaskId={selectedTaskId}
+                    onSelectTask={handleSelectTask}
+                    showAddToToday={showAddToToday}
+                    onAddToToday={addToToday}
+                    sharedListId={currentSharedListId}
+                    onToggleStatus={(id) => updateSharedTask(currentSharedListId, id, { status: sharedFilteredTasks.find(t => t.id === id)?.status === "done" ? "todo" : "done" })}
+                    onDelete={(id) => deleteSharedTask(currentSharedListId, id)}
+                    onArchive={(id) => updateSharedTask(currentSharedListId, id, { isArchived: true })}
+                    onUpdatePriority={(id, p) => updateSharedTask(currentSharedListId, id, { priority: p })}
+                    onUpdateTags={(id, tags) => updateSharedTask(currentSharedListId, id, { tags })}
+                    allTags={Object.keys(getTagCounts())}
+                    completedExpanded={completedExpanded}
+                    onCompletedExpandedChange={(open) => {
+                      setCompletedExpanded(open);
+                      try { localStorage.setItem("completed-collapsed", String(!open)); } catch {}
+                    }}
+                    onToggleCompletedExpanded={toggleCompletedExpanded}
+                  />
                 )}
               </>
             ) : (
@@ -1250,539 +992,146 @@ const canDrag = !currentSharedListId && !isMobile;
                       /* 個人收集箱雙區分組：尚未排期（上）＋ 已排好日期（下）
                          守恆性由 partitionInboxActiveTasks 保證（零遺漏、零重複）
                          其餘視圖（today / next7days / list / pinned / shared / explicitlyShowingDone）完全保留原單一清單渲染 */
-                      <>
-                        {/* ── 上段：尚未排期 ── */}
-                        {inboxUnscheduledTasks.length > 0 && (
-                          <section className="flex flex-col gap-1">
-                            <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1 pb-2">
-                              <div className="flex items-center gap-1.5 min-w-0">
-                                <Sparkles
-                                  className="w-3.5 h-3.5 flex-shrink-0"
-                                  style={{ color: "var(--text-tertiary)" }}
-                                  aria-hidden="true"
-                                />
-                                <span
-                                  className="text-[12px] font-medium"
-                                  style={{ color: "var(--text-secondary)" }}
-                                >
-                                  尚未排期
-                                </span>
-                                <span
-                                  className="text-[11px] px-1.5 py-0.5 rounded-full tabular-nums"
-                                  style={{
-                                    background: "var(--surface-muted)",
-                                    color: "var(--text-tertiary)",
-                                  }}
-                                >
-                                  {inboxUnscheduledTasks.length}
-                                </span>
-                              </div>
-                              {isPersonalInbox && (inboxUnscheduledTasks.length >= 3 || isInboxPickerOpen) && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    haptic("selection");
-                                    setIsInboxPickerOpen((prev) => !prev);
-                                  }}
-                                  aria-expanded={isInboxPickerOpen}
-                                  className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-medium transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] min-h-[36px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-                                  style={
-                                    isInboxPickerOpen
-                                      ? { background: "var(--brand)", color: "var(--brand-foreground)" }
-                                      : { background: "var(--brand-tint)", color: "var(--brand)" }
-                                  }
-                                  title="從未排期任務中挑選幾件，智慧排入未來空檔"
-                                >
-                                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                                  <span>
-                                    {isInboxPickerOpen
-                                      ? "收起排程"
-                                      : `撈幾件來排 (${inboxUnscheduledTasks.length})`}
-                                  </span>
-                                </button>
-                              )}
-                            </div>
-                            {canDrag ? (
-                              <DndContext
-                                sensors={sensors}
-                                collisionDetection={closestCenter}
-                                onDragStart={handleDragStart}
-                                onDragEnd={handleDragEnd}
-                              >
-                                <SortableContext
-                                  items={inboxUnscheduledTasks.map((t) => t.id)}
-                                  strategy={verticalListSortingStrategy}
-                                >
-                                  <AnimatePresence mode="popLayout">
-                                    {inboxUnscheduledTasks.map((task) => (
-                                      <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}>
-                                        <TaskSwipeWrapper
-                                          taskId={task.id}
-                                          isDone={task.status === "done"}
-                                          onComplete={() => routeCompleteTask(task.id)}
-                                          onDelete={(id) => routeDeleteTask(id)}
-                                          onAddToToday={showAddToToday ? addToToday : undefined}
-                                        >
-                                          <SortableTaskItem
-                                            task={task}
-                                            isSelected={task.id === selectedTaskId}
-                                            onClick={() => handleSelectTask(task.id)}
-                                            onToggleStatus={routeCompleteTask}
-                                            onToggleSubTask={routeToggleSubTask}
-                                            onUpdatePriority={(id, p) => routeUpdateTask(id, { priority: p })}
-                                            onUpdateTags={(id, tags) => routeUpdateTask(id, { tags })}
-                                            onTogglePin={(id) => routeUpdateTask(id, { isPinned: !tasks.find(t => t.id === id)?.isPinned })}
-                                            onDelete={(id) => routeDeleteTask(id)} onDecline={routeDeclineTask}
-                                            onAddToToday={showAddToToday ? addToToday : undefined}
-                                            onHoverEnter={currentSharedListId ? undefined : setHoveredTaskId}
-                                            onHoverLeave={currentSharedListId ? undefined : (id) => setHoveredTaskId((prev) => (prev === id ? null : prev))}
-                                            allTags={Object.keys(getTagCounts())}
-                                            batchMode={batchMode}
-                                            batchSelected={!!batchSelectedIds?.has(task.id)}
-                                            onLongPress={() => onEnterBatchMode?.(task.id)}
-                                            onBatchToggle={() => onToggleBatchSelect?.(task.id)}
-                                            smartScheduleLabel={inboxSmartLabel}
-                                            smartScheduleTitle={inboxSmartTitle}
-                                            onSmartSchedule={handleSmartScheduleOne}
-                                            pomodoroState={getTaskPomodoroState(task.id)}
-                                            pomodoroSecondsLeft={flowTimer.secondsLeft}
-                                            onStartPomodoro={handleStartTaskPomodoro}
-                                            onPausePomodoro={handlePauseTaskPomodoro}
-                                            onResumePomodoro={handleResumeTaskPomodoro}
-                                            onStopPomodoro={handleStopTaskPomodoro}
-                                          />
-                                        </TaskSwipeWrapper>
-                                      </motion.div>
-                                    ))}
-                                  </AnimatePresence>
-                                </SortableContext>
-                                <DragOverlay>
-                                  {activeDragTask && (
-                                    <div className="border rounded-xl opacity-90 shadow-sm" style={{ borderColor: "var(--border)" }}>
-                                      <TaskListItem
-                                        task={activeDragTask}
-                                        isSelected={false}
-                                        onClick={() => {}}
-                                        onToggleStatus={() => {}}
-                                        onUpdatePriority={() => {}}
-                                        onUpdateTags={() => {}}
-                                        onDelete={() => {}}
-                                        allTags={Object.keys(getTagCounts())}
-                                      />
-                                    </div>
-                                  )}
-                                </DragOverlay>
-                              </DndContext>
-                            ) : (
-                              <AnimatePresence mode="popLayout">
-                                {inboxUnscheduledTasks.map((task) => (
-                                  <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}>
-                                    <TaskSwipeWrapper
-                                      taskId={task.id}
-                                      isDone={task.status === "done"}
-                                      onComplete={() => routeCompleteTask(task.id)}
-                                      onDelete={(id) => routeDeleteTask(id)}
-                                      onAddToToday={showAddToToday ? addToToday : undefined}
-                                    >
-                                      <TaskListItem
-                                        task={task}
-                                        isSelected={task.id === selectedTaskId}
-                                        onClick={() => handleSelectTask(task.id)}
-                                        onToggleStatus={routeCompleteTask}
-                                        onToggleSubTask={routeToggleSubTask}
-                                        onUpdatePriority={(id, p) => routeUpdateTask(id, { priority: p })}
-                                        onUpdateTags={(id, tags) => routeUpdateTask(id, { tags })}
-                                        onTogglePin={(id) => routeUpdateTask(id, { isPinned: !tasks.find(t => t.id === id)?.isPinned })}
-                                        onDelete={(id) => routeDeleteTask(id)} onDecline={routeDeclineTask}
-                                        onAddToToday={showAddToToday ? addToToday : undefined}
-                                        onHoverEnter={currentSharedListId ? undefined : setHoveredTaskId}
-                                        onHoverLeave={currentSharedListId ? undefined : (id) => setHoveredTaskId((prev) => (prev === id ? null : prev))}
-                                        allTags={Object.keys(getTagCounts())}
-                                        batchMode={batchMode}
-                                        batchSelected={!!batchSelectedIds?.has(task.id)}
-                                        onLongPress={() => onEnterBatchMode?.(task.id)}
-                                        onBatchToggle={() => onToggleBatchSelect?.(task.id)}
-                                        smartScheduleLabel={inboxSmartLabel}
-                                        smartScheduleTitle={inboxSmartTitle}
-                                        onSmartSchedule={handleSmartScheduleOne}
-                                        pomodoroState={getTaskPomodoroState(task.id)}
-                                        pomodoroSecondsLeft={flowTimer.secondsLeft}
-                                        onStartPomodoro={handleStartTaskPomodoro}
-                                        onPausePomodoro={handlePauseTaskPomodoro}
-                                        onResumePomodoro={handleResumeTaskPomodoro}
-                                        onStopPomodoro={handleStopTaskPomodoro}
-                                      />
-                                    </TaskSwipeWrapper>
-                                  </motion.div>
-                                ))}
-                              </AnimatePresence>
-                            )}
-                          </section>
-                        )}
-
-                        {/* ── 下段：已排好日期（折疊區）── */}
-                        {inboxScheduledTasks.length > 0 && (
-                          <details
-                            className={
-                              inboxUnscheduledTasks.length > 0
-                                ? "mt-3 group/scheduled"
-                                : "group/scheduled"
-                            }
-                            open={inboxScheduledExpanded}
-                            onToggle={(e) => {
-                              const isOpen = (e.currentTarget as HTMLDetailsElement).open;
-                              if (isOpen !== inboxScheduledExpanded) {
-                                setInboxScheduledExpanded(isOpen);
-                                try { localStorage.setItem("inbox-scheduled-collapsed", String(!isOpen)); } catch {}
-                              }
-                            }}
-                          >
-                            <summary
-                              className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer select-none transition-colors duration-150 hover:bg-black/[0.03] active:scale-[0.99] list-none [&::-webkit-details-marker]:hidden"
-                              style={{ color: "var(--text-tertiary)" }}
-                            >
-                              <div className="flex items-center gap-1.5">
-                                <ChevronRight
-                                  className="w-3.5 h-3.5 transition-transform duration-200 group-open/scheduled:rotate-90"
-                                  style={{ color: "var(--text-tertiary)" }}
-                                />
-                                <CalendarCheck2
-                                  className="w-3.5 h-3.5"
-                                  style={{ color: "var(--text-tertiary)" }}
-                                  aria-hidden="true"
-                                />
-                                <span className="text-[12px] font-medium">
-                                  已排好日期 {inboxScheduledTasks.length} 項
-                                </span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  toggleInboxScheduledExpanded();
-                                }}
-                                className="text-[11px] px-2 py-1 rounded-md transition-colors duration-150 hover:bg-[var(--hover-bg)] min-h-[36px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-                                style={{ color: "var(--text-tertiary)" }}
-                                aria-label={inboxScheduledExpanded ? "全部收起" : "全部展開"}
-                              >
-                                {inboxScheduledExpanded ? "全部收起" : "全部展開"}
-                              </button>
-                            </summary>
-                            <div className="flex flex-col gap-1 mt-1.5 pl-1">
-                              <AnimatePresence mode="popLayout">
-                                {inboxScheduledTasks.map((task) => (
-                                  <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}>
-                                    <TaskSwipeWrapper
-                                      taskId={task.id}
-                                      isDone={task.status === "done"}
-                                      onComplete={() => routeCompleteTask(task.id)}
-                                      onDelete={(id) => routeDeleteTask(id)}
-                                      onAddToToday={showAddToToday ? addToToday : undefined}
-                                    >
-                                      <TaskListItem
-                                        task={task}
-                                        isSelected={task.id === selectedTaskId}
-                                        onClick={() => handleSelectTask(task.id)}
-                                        onToggleStatus={routeCompleteTask}
-                                        onToggleSubTask={routeToggleSubTask}
-                                        onUpdatePriority={(id, p) => routeUpdateTask(id, { priority: p })}
-                                        onUpdateTags={(id, tags) => routeUpdateTask(id, { tags })}
-                                        onTogglePin={(id) => routeUpdateTask(id, { isPinned: !tasks.find(t => t.id === id)?.isPinned })}
-                                        onDelete={(id) => routeDeleteTask(id)} onDecline={routeDeclineTask}
-                                        onAddToToday={showAddToToday ? addToToday : undefined}
-                                        onHoverEnter={currentSharedListId ? undefined : setHoveredTaskId}
-                                        onHoverLeave={currentSharedListId ? undefined : (id) => setHoveredTaskId((prev) => (prev === id ? null : prev))}
-                                        allTags={Object.keys(getTagCounts())}
-                                        batchMode={batchMode}
-                                        batchSelected={!!batchSelectedIds?.has(task.id)}
-                                        onLongPress={() => onEnterBatchMode?.(task.id)}
-                                        onBatchToggle={() => onToggleBatchSelect?.(task.id)}
-                                        pomodoroState={getTaskPomodoroState(task.id)}
-                                        pomodoroSecondsLeft={flowTimer.secondsLeft}
-                                        onStartPomodoro={handleStartTaskPomodoro}
-                                        onPausePomodoro={handlePauseTaskPomodoro}
-                                        onResumePomodoro={handleResumeTaskPomodoro}
-                                        onStopPomodoro={handleStopTaskPomodoro}
-                                      />
-                                    </TaskSwipeWrapper>
-                                  </motion.div>
-                                ))}
-                              </AnimatePresence>
-                            </div>
-                          </details>
-                        )}
-                      </>
-                    ) : canDrag ? (
-                      <DndContext
+                      <InboxTaskSections
+                        unscheduledTasks={inboxUnscheduledTasks}
+                        scheduledTasks={inboxScheduledTasks}
+                        allTasks={tasks}
+                        allTags={Object.keys(getTagCounts())}
+                        selectedTaskId={selectedTaskId}
+                        onSelectTask={handleSelectTask}
+                        onToggleStatus={routeCompleteTask}
+                        onToggleSubTask={routeToggleSubTask}
+                        onUpdatePriority={(id, p) => routeUpdateTask(id, { priority: p })}
+                        onUpdateTags={(id, tags) => routeUpdateTask(id, { tags })}
+                        onTogglePin={(id) => routeUpdateTask(id, { isPinned: !tasks.find(t => t.id === id)?.isPinned })}
+                        onDelete={routeDeleteTask}
+                        onDecline={routeDeclineTask}
+                        onAddToToday={addToToday}
+                        isSharedContext={!!currentSharedListId}
+                        onHoverEnter={setHoveredTaskId}
+                        onHoverLeave={(id) => setHoveredTaskId((prev) => (prev === id ? null : prev))}
+                        smartScheduleLabel={inboxSmartLabel}
+                        smartScheduleTitle={inboxSmartTitle}
+                        onSmartSchedule={handleSmartScheduleOne}
+                        canDrag={canDrag}
                         sensors={sensors}
-                        collisionDetection={closestCenter}
                         onDragStart={handleDragStart}
                         onDragEnd={handleDragEnd}
-                      >
-                        <SortableContext
-                          items={todayActiveTasks.map((t) => t.id)}
-                          strategy={verticalListSortingStrategy}
-                        >
-                          <AnimatePresence mode="popLayout">
-                            {todayActiveTasks.map((task) => (
-                              <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}>
-                                <TaskSwipeWrapper
-                                  taskId={task.id}
-                                  isDone={task.status === "done"}
-                                  onComplete={() => routeCompleteTask(task.id)}
-                                  onDelete={(id) => routeDeleteTask(id)}
-                                  onAddToToday={showAddToToday ? addToToday : undefined}
-                                >
-                                  <SortableTaskItem
-                                    task={task}
-                                    isSelected={task.id === selectedTaskId}
-                                    onClick={() => handleSelectTask(task.id)}
-                                    onToggleStatus={routeCompleteTask}
-                                    onToggleSubTask={routeToggleSubTask}
-                                    onUpdatePriority={(id, p) => routeUpdateTask(id, { priority: p })}
-                                    onUpdateTags={(id, tags) => routeUpdateTask(id, { tags })}
-                                    onTogglePin={(id) => routeUpdateTask(id, { isPinned: !tasks.find(t => t.id === id)?.isPinned })}
-                                    onDelete={(id) => routeDeleteTask(id)} onDecline={routeDeclineTask}
-                                    onAddToToday={showAddToToday ? addToToday : undefined}
-                                    onHoverEnter={currentSharedListId ? undefined : setHoveredTaskId}
-                                    onHoverLeave={currentSharedListId ? undefined : (id) => setHoveredTaskId((prev) => (prev === id ? null : prev))}
-                                    allTags={Object.keys(getTagCounts())}
-                                    batchMode={batchMode}
-                                    batchSelected={!!batchSelectedIds?.has(task.id)}
-                                    onLongPress={() => onEnterBatchMode?.(task.id)}
-                                    onBatchToggle={() => onToggleBatchSelect?.(task.id)}
-                                    smartScheduleLabel={isPersonalInbox ? inboxSmartLabel : undefined}
-                                    smartScheduleTitle={isPersonalInbox ? inboxSmartTitle : undefined}
-                                    onSmartSchedule={isPersonalInbox ? handleSmartScheduleOne : undefined}
-                                    pomodoroState={getTaskPomodoroState(task.id)}
-                                    pomodoroSecondsLeft={flowTimer.secondsLeft}
-                                    onStartPomodoro={handleStartTaskPomodoro}
-                                    onPausePomodoro={handlePauseTaskPomodoro}
-                                    onResumePomodoro={handleResumeTaskPomodoro}
-                                    onStopPomodoro={handleStopTaskPomodoro}
-                                  />
-                                </TaskSwipeWrapper>
-                              </motion.div>
-                            ))}
-                          </AnimatePresence>
-                        </SortableContext>
-                        <DragOverlay>
-                          {activeDragTask && (
-                            <div className="border border-neutral-200/60 dark:border-neutral-700/60 rounded-xl opacity-90 shadow-sm">
-                              <TaskListItem
-                                task={activeDragTask}
-                                isSelected={false}
-                                onClick={() => {}}
-                                onToggleStatus={() => {}}
-                                onUpdatePriority={() => {}}
-                                onUpdateTags={() => {}}
-                                onDelete={() => {}}
-                                allTags={Object.keys(getTagCounts())}
-                              />
-                            </div>
-                          )}
-                        </DragOverlay>
-                      </DndContext>
+                        activeDragTask={activeDragTask}
+                        isInboxPickerOpen={isInboxPickerOpen}
+                        onToggleInboxPicker={() => setIsInboxPickerOpen((prev) => !prev)}
+                        scheduledExpanded={inboxScheduledExpanded}
+                        onScheduledExpandedChange={(open) => {
+                          setInboxScheduledExpanded(open);
+                          try { localStorage.setItem("inbox-scheduled-collapsed", String(!open)); } catch {}
+                        }}
+                        onToggleScheduledExpanded={toggleInboxScheduledExpanded}
+                        showAddToToday={showAddToToday}
+                        pomodoro={{
+                          pomodoroState: getTaskPomodoroState,
+                          pomodoroSecondsLeft: flowTimer.secondsLeft,
+                          onStartPomodoro: handleStartTaskPomodoro,
+                          onPausePomodoro: handlePauseTaskPomodoro,
+                          onResumePomodoro: handleResumeTaskPomodoro,
+                          onStopPomodoro: handleStopTaskPomodoro,
+                        }}
+                        batch={{
+                          batchMode,
+                          batchSelectedIds,
+                          onEnterBatchMode,
+                          onToggleBatchSelect,
+                        }}
+                      />
                     ) : (
-                      <AnimatePresence mode="popLayout">
-                        {todayActiveTasks.map((task) => (
-                          <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}>
-                            <TaskSwipeWrapper
-                              taskId={task.id}
-                              isDone={task.status === "done"}
-                              onComplete={() => routeCompleteTask(task.id)}
-                              onDelete={(id) => routeDeleteTask(id)}
-                              onAddToToday={showAddToToday ? addToToday : undefined}
-                            >
-                              <TaskListItem
-                                task={task}
-                                isSelected={task.id === selectedTaskId}
-                                onClick={() => handleSelectTask(task.id)}
-                                onToggleStatus={routeCompleteTask}
-                                onToggleSubTask={routeToggleSubTask}
-                                onUpdatePriority={(id, p) => routeUpdateTask(id, { priority: p })}
-                                onUpdateTags={(id, tags) => routeUpdateTask(id, { tags })}
-                                onTogglePin={(id) => routeUpdateTask(id, { isPinned: !tasks.find(t => t.id === id)?.isPinned })}
-                                onDelete={(id) => routeDeleteTask(id)} onDecline={routeDeclineTask}
-                                onAddToToday={showAddToToday ? addToToday : undefined}
-                                onHoverEnter={currentSharedListId ? undefined : setHoveredTaskId}
-                                onHoverLeave={currentSharedListId ? undefined : (id) => setHoveredTaskId((prev) => (prev === id ? null : prev))}
-                                allTags={Object.keys(getTagCounts())}
-                                batchMode={batchMode}
-                                batchSelected={!!batchSelectedIds?.has(task.id)}
-                                onLongPress={() => onEnterBatchMode?.(task.id)}
-                                onBatchToggle={() => onToggleBatchSelect?.(task.id)}
-                                smartScheduleLabel={isPersonalInbox ? inboxSmartLabel : undefined}
-                                smartScheduleTitle={isPersonalInbox ? inboxSmartTitle : undefined}
-                                onSmartSchedule={isPersonalInbox ? handleSmartScheduleOne : undefined}
-                                pomodoroState={getTaskPomodoroState(task.id)}
-                                pomodoroSecondsLeft={flowTimer.secondsLeft}
-                                onStartPomodoro={handleStartTaskPomodoro}
-                                onPausePomodoro={handlePauseTaskPomodoro}
-                                onResumePomodoro={handleResumeTaskPomodoro}
-                                onStopPomodoro={handleStopTaskPomodoro}
-                              />
-                            </TaskSwipeWrapper>
-                          </motion.div>
-                        ))}
-                      </AnimatePresence>
+                      <PersonalTaskList
+                        tasks={todayActiveTasks}
+                        allTags={Object.keys(getTagCounts())}
+                        selectedTaskId={selectedTaskId}
+                        onSelectTask={handleSelectTask}
+                        onToggleStatus={routeCompleteTask}
+                        onToggleSubTask={routeToggleSubTask}
+                        onUpdatePriority={(id, p) => routeUpdateTask(id, { priority: p })}
+                        onUpdateTags={(id, tags) => routeUpdateTask(id, { tags })}
+                        onTogglePin={(id) => routeUpdateTask(id, { isPinned: !tasks.find(t => t.id === id)?.isPinned })}
+                        onDelete={routeDeleteTask}
+                        onDecline={routeDeclineTask}
+                        onAddToToday={addToToday}
+                        isSharedContext={!!currentSharedListId}
+                        onHoverEnter={setHoveredTaskId}
+                        onHoverLeave={(id) => setHoveredTaskId((prev) => (prev === id ? null : prev))}
+                        smartScheduleLabel={isPersonalInbox ? inboxSmartLabel : undefined}
+                        smartScheduleTitle={isPersonalInbox ? inboxSmartTitle : undefined}
+                        onSmartSchedule={isPersonalInbox ? handleSmartScheduleOne : undefined}
+                        canDrag={canDrag}
+                        sensors={sensors}
+                        onDragStart={handleDragStart}
+                        onDragEnd={handleDragEnd}
+                        activeDragTask={activeDragTask}
+                        showAddToToday={showAddToToday}
+                        pomodoro={{
+                          pomodoroState: getTaskPomodoroState,
+                          pomodoroSecondsLeft: flowTimer.secondsLeft,
+                          onStartPomodoro: handleStartTaskPomodoro,
+                          onPausePomodoro: handlePauseTaskPomodoro,
+                          onResumePomodoro: handleResumeTaskPomodoro,
+                          onStopPomodoro: handleStopTaskPomodoro,
+                        }}
+                        batch={{
+                          batchMode,
+                          batchSelectedIds,
+                          onEnterBatchMode,
+                          onToggleBatchSelect,
+                        }}
+                      />
                     )}
 
-                    {/* T2「已過期任務」折疊區 — 頂部獨立呈現,預設展開(誠實面對債務),可折疊
-                          琥珀色 icon（不與卡片紅色「已過期 X 小時」chip 雙重堆疊）
-                          過期任務仍可勾選完成 / 刪除 / 拖曳排序 / 進詳情面板
-                          與「已完成」折疊區共用 <details> pattern,折疊偏好 localStorage 持久化 */}
-                    {!explicitlyShowingDone && overdueTasks.length > 0 && (
-                      <details
-                        className="mt-3 group/overdue"
-                        open={overdueExpanded}
-                        onToggle={(e) => {
-                          const isOpen = (e.currentTarget as HTMLDetailsElement).open;
-                          if (isOpen !== overdueExpanded) {
-                            setOverdueExpanded(isOpen);
-                            try { localStorage.setItem("overdue-collapsed", String(!isOpen)); } catch {}
-                          }
-                        }}
-                      >
-                        <summary
-                          className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer select-none transition-colors duration-150 hover:bg-black/[0.03] active:scale-[0.99] list-none [&::-webkit-details-marker]:hidden"
-                          style={{ color: "var(--status-warning)" }}
-                        >
-                          <div className="flex items-center gap-2">
-                            <ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-open/overdue:rotate-90" style={{ color: "var(--status-warning)" }} />
-                            <span className="text-[12px] font-medium">
-                              已過期 {overdueTasks.length} 項
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              toggleOverdueExpanded();
-                            }}
-                            className="text-[11px] px-2 py-1 rounded-md transition-colors duration-150 hover:bg-[var(--hover-bg)]"
-                            style={{ color: "var(--status-warning)" }}
-                            aria-label={overdueExpanded ? "全部收起" : "全部展開"}
-                          >
-                            {overdueExpanded ? "全部收起" : "全部展開"}
-                          </button>
-                        </summary>
-                        <div className="flex flex-col gap-1 mt-1.5 pl-1">
-                          <AnimatePresence mode="popLayout">
-                            {overdueTasks.map((task) => (
-                              <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}>
-                                <TaskSwipeWrapper
-                                  taskId={task.id}
-                                  isDone={task.status === "done"}
-                                  onComplete={() => routeCompleteTask(task.id)}
-                                  onDelete={(id) => routeDeleteTask(id)}
-                                >
-                                  <TaskListItem
-                                    task={task}
-                                    isSelected={task.id === selectedTaskId}
-                                    onClick={() => handleSelectTask(task.id)}
-                                    onToggleStatus={routeCompleteTask}
-                                    onToggleSubTask={routeToggleSubTask}
-                                    onUpdatePriority={(id, p) => routeUpdateTask(id, { priority: p })}
-                                    onUpdateTags={(id, tags) => routeUpdateTask(id, { tags })}
-                                    onTogglePin={(id) => routeUpdateTask(id, { isPinned: !tasks.find(t => t.id === id)?.isPinned })}
-                                    onDelete={(id) => routeDeleteTask(id)} onDecline={routeDeclineTask}
-                                    onAddToToday={currentSharedListId ? undefined : addToToday}
-                                    addToTodayLabel="轉今日任務"
-                                    onHoverEnter={currentSharedListId ? undefined : setHoveredTaskId}
-                                    onHoverLeave={currentSharedListId ? undefined : (id) => setHoveredTaskId((prev) => (prev === id ? null : prev))}
-                                    allTags={Object.keys(getTagCounts())}
-                                    batchMode={batchMode}
-                                    batchSelected={!!batchSelectedIds?.has(task.id)}
-                                    onLongPress={() => onEnterBatchMode?.(task.id)}
-                                    onBatchToggle={() => onToggleBatchSelect?.(task.id)}
-                                    pomodoroState={getTaskPomodoroState(task.id)}
-                                    pomodoroSecondsLeft={flowTimer.secondsLeft}
-                                    onStartPomodoro={handleStartTaskPomodoro}
-                                    onPausePomodoro={handlePauseTaskPomodoro}
-                                    onResumePomodoro={handleResumeTaskPomodoro}
-                                    onStopPomodoro={handleStopTaskPomodoro}
-                                  />
-                                </TaskSwipeWrapper>
-                              </motion.div>
-                            ))}
-                          </AnimatePresence>
-                        </div>
-                      </details>
-                    )}
-
-                    {/* L6.5「已完成任務」折疊區 — 預設 collapse;點 summary 展開 */}
-                    {!explicitlyShowingDone && completedTasks.length > 0 && (
-                      <details
-                        className="mt-3 group/completed"
-                        open={completedExpanded}
-                        onToggle={(e) => {
-                          const isOpen = (e.currentTarget as HTMLDetailsElement).open;
-                          if (isOpen !== completedExpanded) {
-                            setCompletedExpanded(isOpen);
-                            try { localStorage.setItem("completed-collapsed", String(!isOpen)); } catch {}
-                          }
-                        }}
-                      >
-                        <summary
-                          className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl cursor-pointer select-none transition-colors duration-150 hover:bg-black/[0.03] active:scale-[0.99] list-none [&::-webkit-details-marker]:hidden"
-                          style={{ color: "var(--text-tertiary)" }}
-                        >
-                          <div className="flex items-center gap-2">
-                            <ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-open/completed:rotate-90" style={{ color: "var(--text-tertiary)" }} />
-                            <span className="text-[12px] font-medium">
-                              已完成 {completedTasks.length} 項
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              toggleCompletedExpanded();
-                            }}
-                            className="text-[11px] px-2 py-1 rounded-md transition-colors duration-150 hover:bg-[var(--hover-bg)]"
-                            style={{ color: "var(--text-tertiary)" }}
-                            aria-label={completedExpanded ? "全部收起" : "全部展開"}
-                          >
-                            {completedExpanded ? "全部收起" : "全部展開"}
-                          </button>
-                        </summary>
-                        <div className="flex flex-col gap-1 mt-1.5 pl-1">
-                          <AnimatePresence mode="popLayout">
-                            {completedTasks.map((task) => (
-                              <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}>
-                                <TaskSwipeWrapper
-                                  taskId={task.id}
-                                  isDone={task.status === "done"}
-                                  onComplete={() => routeCompleteTask(task.id)}
-                                  onDelete={(id) => routeDeleteTask(id)}
-                                >
-                                  <TaskListItem
-                                    task={task}
-                                    isSelected={task.id === selectedTaskId}
-                                    onClick={() => handleSelectTask(task.id)}
-                                    onToggleStatus={routeCompleteTask}
-                                    onToggleSubTask={routeToggleSubTask}
-                                    onUpdatePriority={(id, p) => routeUpdateTask(id, { priority: p })}
-                                    onUpdateTags={(id, tags) => routeUpdateTask(id, { tags })}
-                                    onTogglePin={(id) => routeUpdateTask(id, { isPinned: !tasks.find(t => t.id === id)?.isPinned })}
-                                    onDelete={(id) => routeDeleteTask(id)} onDecline={routeDeclineTask}
-                                    allTags={Object.keys(getTagCounts())}
-                                    batchMode={batchMode}
-                                    batchSelected={!!batchSelectedIds?.has(task.id)}
-                                    onLongPress={() => onEnterBatchMode?.(task.id)}
-                                    onBatchToggle={() => onToggleBatchSelect?.(task.id)}
-                                  />
-                                </TaskSwipeWrapper>
-                              </motion.div>
-                            ))}
-                          </AnimatePresence>
-                        </div>
-                      </details>
-                    )}
+                    {/* T2「已過期任務」＋ L6.5「已完成任務」折疊區 */}
+                    <TaskCollapsibleSections
+                      overdueTasks={overdueTasks}
+                      completedTasks={completedTasks}
+                      explicitlyShowingDone={explicitlyShowingDone}
+                      selectedTaskId={selectedTaskId}
+                      onSelectTask={handleSelectTask}
+                      onToggleStatus={routeCompleteTask}
+                      onToggleSubTask={routeToggleSubTask}
+                      onUpdatePriority={(id, p) => routeUpdateTask(id, { priority: p })}
+                      onUpdateTags={(id, tags) => routeUpdateTask(id, { tags })}
+                      onTogglePin={(id) => routeUpdateTask(id, { isPinned: !tasks.find(t => t.id === id)?.isPinned })}
+                      onDelete={routeDeleteTask}
+                      onDecline={routeDeclineTask}
+                      onAddToToday={addToToday}
+                      addToTodayLabel="轉今日任務"
+                      isSharedContext={!!currentSharedListId}
+                      onHoverEnter={setHoveredTaskId}
+                      onHoverLeave={(id) => setHoveredTaskId((prev) => (prev === id ? null : prev))}
+                      allTags={Object.keys(getTagCounts())}
+                      completedExpanded={completedExpanded}
+                      onCompletedExpandedChange={(open) => {
+                        setCompletedExpanded(open);
+                        try { localStorage.setItem("completed-collapsed", String(!open)); } catch {}
+                      }}
+                      onToggleCompletedExpanded={toggleCompletedExpanded}
+                      overdueExpanded={overdueExpanded}
+                      onOverdueExpandedChange={(open) => {
+                        setOverdueExpanded(open);
+                        try { localStorage.setItem("overdue-collapsed", String(!open)); } catch {}
+                      }}
+                      onToggleOverdueExpanded={toggleOverdueExpanded}
+                      batch={{
+                        batchMode,
+                        batchSelectedIds,
+                        onEnterBatchMode,
+                        onToggleBatchSelect,
+                      }}
+                      pomodoro={{
+                        pomodoroState: getTaskPomodoroState,
+                        pomodoroSecondsLeft: flowTimer.secondsLeft,
+                        onStartPomodoro: handleStartTaskPomodoro,
+                        onPausePomodoro: handlePauseTaskPomodoro,
+                        onResumePomodoro: handleResumeTaskPomodoro,
+                        onStopPomodoro: handleStopTaskPomodoro,
+                      }}
+                    />
                   </div>
                 )}
               </>

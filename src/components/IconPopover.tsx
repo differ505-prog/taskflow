@@ -1,7 +1,7 @@
 "use client";
 
-import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { ReactNode, useCallback, useState } from "react";
+import * as Popover from "@radix-ui/react-popover";
 
 interface IconPopoverProps {
   trigger: ReactNode;
@@ -18,9 +18,12 @@ interface IconPopoverProps {
 }
 
 /**
- * 輕量級 Popover（點擊觸發、自動偵測靠左/靠右對齊避免溢出）
+ * IconPopover — 以 Radix Popover primitives 重構的輕量浮層
  *
- * 不依賴任何 popover 函式庫，使用 framer-motion + AnimatePresence。
+ * - ESC 關閉 / 點外部關閉 / focus 管理 / 定位避開裁切 全交由 Radix 原生處理
+ * - `collisionPadding={8}` 防止 375px 手機版浮層被視窗邊緣裁切
+ * - `disabled === true` 時 Trigger 完全不會開啟 Popover
+ * - 內部點擊 stopPropagation，避免誤觸父層任務列的點擊事件
  */
 export function IconPopover({
   trigger,
@@ -33,7 +36,6 @@ export function IconPopover({
   disabled = false,
 }: IconPopoverProps) {
   const [internalOpen, setInternalOpen] = useState(false);
-  const wrapperRef = useRef<HTMLDivElement>(null);
 
   // 受控模式：外部傳入 open 時以外部為準；否則用內部 state
   const isControlled = controlledOpen !== undefined;
@@ -42,69 +44,52 @@ export function IconPopover({
   /** 統一的開關寫入器：受控模式通知外部，未受控模式更新內部 state */
   const setOpen = useCallback(
     (next: boolean) => {
+      // 防呆：disabled 時任何「開啟」請求都要被吃掉。
+      // 必要原因：Popover.Trigger asChild 掛在 <span> 上，HTML <span> 不支援
+      // 原生 disabled 屬性 → Radix 的 disabled prop 不會阻止點擊觸發 onOpenChange(true)。
+      if (disabled && next) return;
       if (!isControlled) {
         setInternalOpen(next);
       }
       onOpenChange?.(next);
     },
-    [isControlled, onOpenChange]
+    [disabled, isControlled, onOpenChange]
   );
 
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: MouseEvent | TouchEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", handler);
-    document.addEventListener("touchstart", handler);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", handler);
-      document.removeEventListener("touchstart", handler);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, setOpen]);
-
   return (
-    <div ref={wrapperRef} className={`relative inline-flex ${className}`}>
-      <div
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger
+        asChild
+        disabled={disabled}
         onClick={(e) => {
-          e.stopPropagation();
-          if (disabled) return;
-          setOpen(!open);
+          // disabled 時阻斷冒泡且不開啟
+          if (disabled) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
         }}
-        className="inline-flex"
       >
-        {trigger}
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: side === "top" ? 4 : -4, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: side === "top" ? 4 : -4, scale: 0.97 }}
-            transition={{ duration: 0.15, ease: [0.4, 0, 0.2, 1] }}
-            className={`absolute z-30 min-w-[180px] ${
-              side === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5"
-            } ${
-              align === "end" ? "right-0" : "left-0"
-            } rounded-2xl overflow-hidden`}
-            style={{
-              background: "var(--surface-elevated)",
-              boxShadow: "var(--shadow-lg)",
-              border: "1px solid var(--border)",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {children}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+        <span className={`relative inline-flex ${className}`}>{trigger}</span>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          side={side}
+          align={align}
+          sideOffset={6}
+          collisionPadding={8}
+          avoidCollisions
+          onClick={(e) => e.stopPropagation()}
+          className="z-[150] min-w-[180px] overflow-hidden rounded-2xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
+          style={{
+            background: "var(--surface-elevated)",
+            boxShadow: "var(--shadow-lg)",
+            border: "1px solid var(--border)",
+            animationDuration: "150ms",
+          }}
+        >
+          {children}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

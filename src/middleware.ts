@@ -76,6 +76,10 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    // ⚠️ matcher 排除清單必須涵蓋所有「非頁面」靜態資源，否則未登入時 middleware
+    // 會把這些請求導去 /login（回傳 text/html），瀏覽器以 <script src> 載入時
+    // 就會噴 "Refused to execute script ... MIME type ('text/html') is not executable"。
+    // 已知必修：_vercel/insights/script.js（Vercel Analytics 動態注入的 script）
+    "/((?!_next/static|_next/image|_vercel/|favicon.ico|sw\\.js|manifest\\.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp3|wav|woff2?)$).*)",
   ],
 };

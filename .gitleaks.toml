@@ -1,0 +1,26 @@
+# Gitleaks 設定 — 繼承預設規則 + 排除無害的高噪音檔案
+# 用法：gitleaks detect --config .gitleaks.toml
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "允許清單：依賴鎖檔、產物目錄、範例設定"
+paths = [
+  '''package-lock\.json$''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.next/''',
+  '''(^|/)dist/''',
+  '''(^|/)build/''',
+  '''(^|/)coverage/''',
+  '''(^|/)playwright-report/''',
+  '''(^|/)test-results/''',
+  '''(^|/)\.env\.example$''',
+  '''(^|/)\.env\.sample$''',
+]
+
+# 常見的非機敏識別字串（避免鎖檔 / 測試 fixture 誤報）
+regexes = [
+  '''(?i)(example|placeholder|sample|dummy|test)[_-]?(api[_-]?key|secret|token)''',
+  '''AKIA[0-9A-Z]{16}EXAMPLE''',
+]

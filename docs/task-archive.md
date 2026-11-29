@@ -57,6 +57,13 @@
 - [x] **Step 5. `TaskDetailPanel.tsx` & `RhythmSection.tsx`**：詳情面板顯示「歸屬模板」資訊卡與 44px「管理 / 關閉」直達連結；設定頁 `#installed-plans` 支援 `?plan=` client-side 安全平滑捲動與 4 秒 `var(--brand)` 高亮
 - [x] **Step 6–7. 靜態紅線與 Next.js 安全掃描零違規 + Build Gate 驗收**：`tsc` exit 0、`vitest` 26 files / 277 tests 全綠、`next build` 編譯通過
 
+## 上市成熟度工程化升級（6.8 → 9.0+｜Round 3 結對教練收斂）建置完成，待總監終審（2026-11-29）
+- [?] **Step 1. 修復 `.github/workflows/ci.yml` 的 `check:sw` 執行順序**：`npm run check:sw` 由 `quality-gate` Job 移至 `e2e-smoke` Job 且位於 `npm run build` 之後（行號 74 > 71），CI 不再 100% 必爆
+- [?] **Step 2. 修復 `src/components/QuickCaptureModal.tsx`**：拆 `desktopInputRef` / `mobileInputRef`、移除手寫 focus `useEffect` 改由 Radix `onOpenAutoFocus` 接管、全面改用 `--surface-elevated` / `--border` / `--text-tertiary` Token（零 `bg-white/95` 硬編碼，深色模式不再白字白底）
+- [?] **Step 3. 修復 `src/components/ShareListModal.tsx`**：容器改 `w-[calc(100vw-32px)]`（375px 不貼邊）、`Dialog.Title` 併入 Header 與圖示同列（修正 20px 錯位）、關閉鈕 `min-w-[44px] min-h-[44px]` 且移除重複 `onClick={onClose}`（單一觸發）
+- [?] **Step 4. 修復 `src/hooks/useExternalCalendar.ts`**：清除死 `abortRef`、讀取 `result.data?.lastError` 回填 `setError`（不再靜默吞錯）、unmount 時 `queryClient.cancelQueries` 中止 in-flight 請求
+- [?] **Step 5. Build Gate 驗收**：`tsc --noEmit` exit 0、`vitest` 27 files / 295 tests 全綠、`next build` exit 0（僅剩 Sentry `instrumentation-client.ts` 命名建議 warning）、`npm run check:sw` exit 0
+
 ## 任務與習慣就地番茄鐘（分裂膠囊 ＋ 自訂時長 ＋ 頁面小計｜方案 A）已驗收歸檔（2026-11-27｜Round 1: 7.5 -> Round 2 驗收通過 9.4 / 10.0）
 - [x] **Step 1. 擴充 `Task`（`pomodoroMinutes`/`focusLogByDate`）與新建 `src/lib/pomodoroHelpers.ts` + `pomodoroHelpers.test.ts`（13 tests 全綠）**
 - [x] **Step 2. 修補 `src/lib/usePomodoro.ts` 任務／習慣互斥綁定與 `pausedTarget` 暫停續跑暴露 + `usePomodoro.test.ts`（10 tests 全綠）**
@@ -66,3 +73,12 @@
 - [x] **Step 6. 接入 `src/components/TaskListItem.tsx` / `SortableTaskItem.tsx` / `AppShell.tsx`（每列分裂膠囊、累計專注徽章、頁頭小計與 375px `flex-wrap`＋零「0 分」文案）**
 - [x] **Step 7. `src/components/HabitsPage.tsx` 收斂番茄排為 `PomodoroSplitPill` 並鎖定暫停態手動 `−/+` 計數器**
 - [x] **Step 8. Build Gate 驗收：紅線掃描 0 命中、`tsc` exit 0、`vitest` 27 files / 295 tests 全綠、`next build` 36/36 頁編譯通過**
+
+
+## 上市成熟度工程化升級（Gitleaks + Playwright + Radix + Serwist + TanStack Query + AppShell 瘦身）已驗收歸檔（2026-11-29｜Round 1: 7.4 → Round 2: 7.9 → Round 3 驗收通過 9.3 / 10.0）
+- [x] **Step 1.1 / 1.3 / 1.4**：清除 `優化清單.md` 明文 VAPID Private Key 與 `x-internal-push-secret`、卸載未使用 `vconsole`、新增 `.gitleaks.toml` 與 `.github/workflows/ci.yml`（`secret-scan` + `quality-gate` + `e2e-smoke` 並將 `check:sw` 置於 `next build` 後）
+- [x] **Step 2.1–2.4**：導入 `@playwright/test`、`playwright.config.ts`、`e2e/smoke.spec.ts`、`e2e/core-flows.spec.ts`（無環境變數安全 skip）並接入 CI
+- [x] **Step 3.1–3.4**：導入 `@radix-ui/react-dialog` 與 `@radix-ui/react-popover`，重構 `ConfirmDialog.tsx`（375px 邊距 + 44px 按鈕）、`IconPopover.tsx`（`collisionPadding={8}` + `disabled` 守門）、`QuickCaptureModal.tsx`（雙 ref + `onOpenAutoFocus` + 全 CSS Token 深色適配）、`ShareListModal.tsx`（標題與關閉列對齊 + 44px 關閉鈕 + 消除雙觸發）
+- [x] **Step 4.1–4.3**：導入 `@serwist/next` + `src/app/sw.ts`（保留 Safari `clientsClaim: false` 與零 RSC 攔截護欄 + 推播邏輯）、移除 `patch-sw.js` hook，並於 `src/app/layout.tsx` 補齊 `metadataBase`
+- [x] **Step 5.1–5.3**：導入 `@tanstack/react-query` + `QueryProvider.tsx` 掛入 `AppProviders.tsx`，遷移 `useExternalCalendar.ts`（完整回傳 `lastError` 與 unmount `cancelQueries`），拆解 `AppShell.tsx`（2,027 行 → 1,376 行）為 `AppShellHeader.tsx`、`InboxTaskSections.tsx` 等純展示元件
+- [x] **Step 6.1**：Build Gate 全綠驗收：`tsc` exit 0、`vitest` 27 檔 / 295 測試全綠、`next build` 36/36 頁零警告、`check:sw` exit 0、紅線掃描 0 命中

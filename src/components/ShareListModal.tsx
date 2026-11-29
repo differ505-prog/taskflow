@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
 import { Button } from "@/components/ui/Button";
 import { toast } from "sonner";
 import { useApp } from "@/lib/AppContext";
@@ -353,34 +354,52 @@ export function ShareListModal({ isOpen, onClose, listToShare: staleListToShare,
     }
   }, [sharedListId, changeSharedMemberRole]);
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(0, 0, 0, 0.3)", backdropFilter: "blur(4px)" }}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+    <Dialog.Root
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
     >
-      <div
-        className="w-full max-w-md rounded-2xl p-6 space-y-5 max-h-[85vh] overflow-y-auto"
-        style={{ background: "var(--surface-elevated)", boxShadow: "var(--shadow-lg)" }}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Users className="w-5 h-5" style={{ color: "var(--brand)" }} />
-            <h2 className="text-[17px] font-semibold" style={{ color: "var(--text-primary)" }}>
-              {listToShare ? "成員管理" : "收藏的共用清單"}
-            </h2>
+      <Dialog.Portal>
+        <Dialog.Overlay
+          className="fixed inset-0 z-50 bg-black/30 backdrop-blur-[4px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
+          style={{ animationDuration: "150ms" }}
+        />
+        <Dialog.Content
+          className="fixed left-1/2 top-1/2 z-[51] w-[calc(100vw-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 max-h-[85vh] overflow-y-auto rounded-2xl p-6 space-y-5 focus:outline-none"
+          style={{
+            background: "var(--surface-elevated)",
+            boxShadow: "var(--shadow-lg)",
+          }}
+        >
+          <Dialog.Description className="sr-only">
+            {listToShare
+              ? "管理這份共用清單的成員、角色與邀請連結。"
+              : "檢視你已加入的共用清單，並可隨時離開。"}
+          </Dialog.Description>
+
+          {/* Header */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <Users className="w-5 h-5 flex-shrink-0" style={{ color: "var(--brand)" }} />
+              <Dialog.Title asChild>
+                <h2 className="text-[17px] font-semibold truncate" style={{ color: "var(--text-primary)" }}>
+                  {listToShare ? "成員管理" : "收藏的共用清單"}
+                </h2>
+              </Dialog.Title>
+            </div>
+            <Dialog.Close asChild>
+              <button
+                type="button"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex-shrink-0"
+                style={{ color: "var(--text-tertiary)" }}
+                aria-label="關閉"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </Dialog.Close>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-lg hover:bg-black/5 transition-colors"
-            style={{ color: "var(--text-tertiary)" }}
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
 
         {/* ── Incoming share ── */}
         {incomingShare && (
@@ -584,9 +603,12 @@ export function ShareListModal({ isOpen, onClose, listToShare: staleListToShare,
         )}
 
         <div className="pt-1">
-          <Button variant="ghost" onClick={onClose} className="w-full">關閉</Button>
+          <Dialog.Close asChild>
+            <Button variant="ghost" className="w-full">關閉</Button>
+          </Dialog.Close>
         </div>
-      </div>
-    </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

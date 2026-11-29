@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import * as Dialog from "@radix-ui/react-dialog";
 import { AlertTriangle, Info } from "lucide-react";
 
 export type ConfirmTone = "danger" | "warning" | "info";
@@ -21,6 +20,12 @@ interface ConfirmDialogProps extends ConfirmOptions {
   onCancel: () => void;
 }
 
+/**
+ * ConfirmDialog — 以 Radix Dialog primitives 重構
+ *
+ * - ESC 關閉 / 焦點鎖定 / focus restore / body scroll lock 全部交由 Radix 原生處理
+ * - 視覺樣式 100% 沿用既有 Design System Token
+ */
 export function ConfirmDialog({
   isOpen,
   title,
@@ -32,54 +37,6 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const confirmBtnRef = useRef<HTMLButtonElement>(null);
-  const previousActiveRef = useRef<HTMLElement | null>(null);
-
-  // 開啟時：capture active element、focus confirm 按鈕、鎖滾動、ESC 監聽
-  useEffect(() => {
-    if (!isOpen) return;
-
-    previousActiveRef.current = document.activeElement as HTMLElement | null;
-
-    requestAnimationFrame(() => {
-      confirmBtnRef.current?.focus();
-    });
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onCancel();
-        return;
-      }
-      if (e.key === "Tab" && dialogRef.current) {
-        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      previousActiveRef.current?.focus?.();
-    };
-  }, [isOpen, onCancel]);
-
   const toneMeta: Record<ConfirmTone, { icon: typeof AlertTriangle; ring: string; bg: string; text: string; btn: string }> = {
     danger: {
       icon: AlertTriangle,
@@ -106,95 +63,97 @@ export function ConfirmDialog({
   const meta = toneMeta[tone];
   const Icon = meta.icon;
 
-  const titleId = "confirm-dialog-title";
-  const descId = "confirm-dialog-desc";
-
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) onCancel();
+    <Dialog.Root
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onCancel();
+      }}
+    >
+      <Dialog.Portal>
+        <Dialog.Overlay
+          className="fixed inset-0 z-[200] bg-black/40 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
+          style={{ animationDuration: "150ms" }}
+        />
+        <Dialog.Content
+          className="fixed left-1/2 top-1/2 z-[201] w-[calc(100vw-32px)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl shadow-xl focus:outline-none"
+          style={{
+            background: "var(--surface)",
+            border: "1px solid var(--border)",
+          }}
+          onOpenAutoFocus={(e) => {
+            // 預設聚焦「確認」按鈕（與原手寫 focus 行為一致）
+            const content = e.currentTarget as HTMLElement | null;
+            const confirmBtn = content?.querySelector<HTMLButtonElement>(
+              '[data-confirm-dialog-confirm="true"]'
+            );
+            if (confirmBtn) {
+              e.preventDefault();
+              confirmBtn.focus();
+            }
           }}
         >
-          <motion.div
-            ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            aria-describedby={descId}
-            initial={{ scale: 0.95, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.95, opacity: 0 }}
-            transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
-            className="w-full max-w-md rounded-2xl shadow-xl overflow-hidden"
-            style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-          >
-            <div className="flex items-start gap-3 p-5 pb-3">
-              <div
-                className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${meta.bg}`}
-              >
-                <Icon className={`w-5 h-5 ${meta.text}`} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h2
-                  id={titleId}
-                  className="text-[15px] font-semibold leading-snug"
-                  style={{ color: "var(--text-primary)" }}
-                >
-                  {title}
-                </h2>
-                <p
-                  id={descId}
-                  className="mt-1.5 text-[13px] leading-relaxed"
-                  style={{ color: "var(--text-secondary)" }}
-                >
-                  {message}
-                </p>
-                {impactDetail && (
-                  <div
-                    className="mt-3 px-3 py-2 rounded-lg text-[12px] font-medium"
-                    style={{
-                      background: "var(--surface-muted)",
-                      color: "var(--text-primary)",
-                    }}
-                  >
-                    {impactDetail}
-                  </div>
-                )}
-              </div>
+          <div className="flex items-start gap-3 p-5 pb-3">
+            <div
+              className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${meta.bg}`}
+            >
+              <Icon className={`w-5 h-5 ${meta.text}`} aria-hidden />
             </div>
-            <div className="flex items-center justify-end gap-2 px-5 py-3 border-t" style={{ borderColor: "var(--border)" }}>
+            <div className="flex-1 min-w-0">
+              <Dialog.Title
+                className="text-[15px] font-semibold leading-snug"
+                style={{ color: "var(--text-primary)" }}
+              >
+                {title}
+              </Dialog.Title>
+              <Dialog.Description
+                className="mt-1.5 text-[13px] leading-relaxed"
+                style={{ color: "var(--text-secondary)" }}
+              >
+                {message}
+              </Dialog.Description>
+              {impactDetail && (
+                <div
+                  className="mt-3 px-3 py-2 rounded-lg text-[12px] font-medium"
+                  style={{
+                    background: "var(--surface-muted)",
+                    color: "var(--text-primary)",
+                  }}
+                >
+                  {impactDetail}
+                </div>
+              )}
+            </div>
+          </div>
+          <div
+            className="flex items-center justify-end gap-2 px-5 py-3 border-t"
+            style={{ borderColor: "var(--border)" }}
+          >
+            <Dialog.Close asChild>
               <button
                 type="button"
-                onClick={onCancel}
-                className="px-4 py-2 rounded-lg text-[13px] font-medium transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+                className="px-4 py-2.5 min-h-[44px] rounded-lg text-[13px] font-medium transition-colors hover:bg-black/5 dark:hover:bg-white/10"
                 style={{ color: "var(--text-secondary)" }}
               >
                 {cancelText}
               </button>
-              <button
-                ref={confirmBtnRef}
-                type="button"
-                onClick={onConfirm}
-                className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all ${meta.btn} focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none`}
-                style={
-                  {
-                    "--tw-ring-color": meta.ring,
-                  } as React.CSSProperties
-                }
-              >
-                {confirmText}
-              </button>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+            </Dialog.Close>
+            <button
+              data-confirm-dialog-confirm="true"
+              type="button"
+              onClick={onConfirm}
+              className={`px-4 py-2.5 min-h-[44px] rounded-lg text-[13px] font-medium transition-all ${meta.btn} focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none`}
+              style={
+                {
+                  "--tw-ring-color": meta.ring,
+                } as React.CSSProperties
+              }
+            >
+              {confirmText}
+            </button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

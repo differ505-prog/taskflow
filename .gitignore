@@ -5,6 +5,10 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
+/blob-report/
+/playwright/.cache/
 
 # next.js
 /.next/
@@ -33,3 +37,7 @@ yarn-error.log*
 next-env.d.ts
 .env*
 .data
+
+# serwist — Service Worker 由 build 產出，不進版控
+/public/sw.js
+/public/sw.js.map

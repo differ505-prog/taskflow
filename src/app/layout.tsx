@@ -15,6 +15,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://vibelist.work"),
   title: {
     default: "VibeList - 任務管理",
     template: "%s | VibeList",

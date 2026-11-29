@@ -41,7 +41,7 @@ description: 以產品體驗總監與上市驗收官身分評估商業產品成�
 ## 零空轉離機全自動模式（`/ux-review auto`，無輪次上限，絕不呼叫官方 agent CLI）
 **核心省配額鐵律**：
 - **嚴禁使用計時器工具（Timer/Sleep Tool）每隔 40 秒喚醒自己檢查進度**，也嚴禁使用耗時的 `entire contents` DOM 遍歷。
-- 必須將「觸發 Cursor + 90 秒無變動自動重試 + 阻塞式輪詢 `task.md` 與建置行程」全部寫進**單一終端機指令**中執行；在該指令回傳 `CURSOR_ROUND_COMPLETED` 之前，你必須保持完全休眠（零喚醒、零 Token 消耗）。
+- 必須將「觸發 Cursor + 240 秒無變動自動重試（適配 High 深度推理模型與多層子目錄）+ 阻塞式輪詢 `task.md` 與建置行程」全部寫進**單一終端機指令**中執行；在該指令回傳 `CURSOR_ROUND_COMPLETED` 之前，你必須保持完全休眠（零喚醒、零 Token 消耗）。
 - **無輪次上限**：只要未達「總分 >= 9.0 且所有維度 >= 1.7 且零上市紅線」，就持續自動循環，嚴禁提前停止或要求用戶手動輸入指令。
 
 1. 若當前 `./task.md` 仍有 `- [ ]` 或 `- [!]` 任務，或剛完成一輪未滿 9.0 分的退回，**直接執行以下單一阻塞式 Bash 指令**：
@@ -92,11 +92,11 @@ description: 以產品體驗總監與上市驗收官身分評估商業產品成�
     INIT_HASH="$(shasum task.md 2>/dev/null | awk '{print $1}')"
     RETRIED=0
 
-    for i in $(seq 1 48); do
+    for i in $(seq 1 80); do
       sleep 15
       CUR_HASH="$(shasum task.md 2>/dev/null | awk '{print $1}')"
-      RECENT_EDIT="$(find . -maxdepth 3 -not -path '*/.*' -not -path './node_modules*' -mmin -2 2>/dev/null | head -n 1)"
-      if [ "$i" -ge 6 ] && [ "$RETRIED" -eq 0 ] && [ "$CUR_HASH" = "$INIT_HASH" ] && [ -z "$RECENT_EDIT" ]; then
+      RECENT_EDIT="$(find . -maxdepth 6 -not -path '*/.*' -not -path '*/node_modules*' -not -path '*/dist*' -not -path '*/build*' -mmin -4 2>/dev/null | head -n 1)"
+      if [ "$i" -ge 16 ] && [ "$RETRIED" -eq 0 ] && [ "$CUR_HASH" = "$INIT_HASH" ] && [ -z "$RECENT_EDIT" ]; then
         RETRIED=1
         trigger_cursor
       fi
