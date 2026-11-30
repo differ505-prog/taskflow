@@ -21,10 +21,6 @@ const withSerwist = withSerwistInit({
 
 const nextConfig = {
   reactStrictMode: true,
-  // 🔑 告訴 Next.js 15 不要把 firebase-admin 打包進 bundle，
-  // 讓它在 runtime 走 Node.js require()。
-  // 沒設這個會導致 firebase-admin 模組載入時 throw，500 連 try-catch 都接不到。
-  serverExternalPackages: ["firebase-admin"],
 
   // 🔒 Security Headers (B 階段 1 / §10 首選 A)
   // - CSP 中等嚴格：保留 'unsafe-inline' / 'unsafe-eval' 是 Next.js 15 RSC + Tailwind JIT 必要

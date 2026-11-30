@@ -14,7 +14,6 @@ import {
   SubTask,
   AppView,
   TaskFilter,
-  SharedListSnapshot,
   DEFAULT_LIST_IDS,
   migratePriority,
   PRIORITY_RANK,
@@ -36,7 +35,7 @@ import { logger } from "../logger";
 
 const syncLog = logger.ns("TasksProvider");
 import { getNextRecurrenceDate } from "./utils";
-import { COMPLETED_TASK_RETENTION_MS, RECENT_DELETE_WINDOW_MS } from "@/lib/constants";
+import { RECENT_DELETE_WINDOW_MS } from "@/lib/constants";
 
 // ── WriteGuard type (mirrors useWriteGuard return shape) ─────────
 interface WriteGuard {

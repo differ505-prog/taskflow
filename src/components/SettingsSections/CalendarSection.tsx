@@ -8,8 +8,8 @@
 "use client";
 
 import { useCallback } from "react";
-import { CalendarDays, Copy, CheckCircle2 } from "lucide-react";
-import { useSettingsContext } from "./index";
+import { CalendarDays, Copy, } from "lucide-react";
+import { useSettingsContext } from "./SettingsContext";
 import { useExternalCalendar } from "@/hooks/useExternalCalendar";
 import { ExternalCalendarSection } from "@/components/ExternalCalendarSection";
 import { downloadICal } from "@/lib/ical";

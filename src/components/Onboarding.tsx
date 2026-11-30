@@ -8,9 +8,13 @@ import { useApp } from "@/lib/AppContext";
 import { useAuth } from "@/lib/AuthContext";
 import { toast } from "sonner";
 import { translateError } from "@/lib/errorMessages";
+import {
+  useOnboardingFlow,
+  ONBOARDING_COMPLETE_KEY,
+  ONBOARDING_STORAGE_KEYS,
+} from "@/hooks/useOnboardingFlow";
 
-const ONBOARDING_KEY_PREFIX = "taskflow_onboarding_v1_done";
-const ONBOARDING_COMPLETE_KEY = "taskflow_onboarding_complete_timestamp";
+const ONBOARDING_KEY_PREFIX = ONBOARDING_STORAGE_KEYS.onboarding;
 
 interface RoleCard {
   id: string;
@@ -71,6 +75,12 @@ export function Onboarding({ forceShow = false, onClose }: OnboardingProps) {
   const [isVisible, setIsVisible] = useState(true);
   const [isInitialized, setIsInitialized] = useState(false);
 
+  // §單一狀態機：onboarding 是優先級最高的引導，其他引導會自動讓位
+  const onboardingFlow = useOnboardingFlow({
+    uid: user?.uid,
+    hasTasks: tasks.length > 0,
+  });
+
   useEffect(() => {
     if (loading) return;
     if (!forceShow && typeof window !== "undefined") {
@@ -93,6 +103,7 @@ export function Onboarding({ forceShow = false, onClose }: OnboardingProps) {
   }, [isVisible, isAppReady, tasks.length, forceShow, onboardingKey]);
 
   const markDone = () => {
+    onboardingFlow.complete("onboarding");
     try {
       localStorage.setItem(onboardingKey, "1");
       // 記錄完成時間戳，供回訪觸發鉤子使用

@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/AuthContext";
 import { useApp } from "@/lib/AppContext";
-import { SharedListData } from "@/lib/storage";
 import { Sidebar, ListForm } from "@/components/Sidebar";
 import { AppShell } from "@/components/AppShell";
 import { TaskDetailPanel } from "@/components/TaskDetailPanel";
@@ -22,10 +21,8 @@ import { UserMenu } from "@/components/UserMenu";
 import { ShareListModal } from "@/components/ShareListModal";
 import { GlobalSearchBar } from "@/components/GlobalSearchBar";
 import { PullToRefresh } from "@/components/PullToRefresh";
-import { TaskList, SharedListSnapshot, Task } from "@/lib/types";
+import { TaskList, SharedListSnapshot, } from "@/lib/types";
 import { AnimatePresence, motion } from "framer-motion";
-import { useFeatureGate } from "@/lib/useFeatureGate";
-import { UpgradeModal } from "@/components/UpgradeModal";
 import { Onboarding } from "@/components/Onboarding";
 import { Day1Guide } from "@/components/Day1Guide";
 import { IOSInstallPrompt, AndroidInstallPrompt, AhaMoment } from "@/components/PwaPrompts";
@@ -34,7 +31,7 @@ import { StatusWindow } from "@/components/StatusWindow";
 import { CommandCenter } from "@/components/CommandCenter";
 import { LevelUpNotification } from "@/components/LevelUpNotification";
 import { useConfirm } from "@/hooks/useConfirm";
-import { Calendar, Clock, Eye, Flame } from "lucide-react";
+import { Calendar, Eye, Flame } from "lucide-react";
 
 // ─── Inner app (has access to useApp) ───────────────────────
 function AppLayoutInner() {

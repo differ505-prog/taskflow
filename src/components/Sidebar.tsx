@@ -26,11 +26,11 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
 import {
-  Inbox, Sun, CalendarDays, CalendarRange, Layers, Tag, Clock,
-  Plus, ChevronDown, ChevronRight, CheckCircle2,
+  Inbox, Sun, CalendarRange, Layers, Tag, 
+  Plus, ChevronDown, ChevronRight, 
   BarChart3, Timer, Heart, Settings, Archive,
   X, Users,
-  Pin, Gauge, Flame,
+  Pin, Gauge, 
 } from "lucide-react";
 import { ListIcon, LIST_ICON_NAMES } from "./ListIcon";
 import { ListActionMenu } from "@/components/ListActionMenu";

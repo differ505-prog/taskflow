@@ -1,5 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
-import { getLocalToday } from "@/lib/dateUtils";
+import { describe, it, expect, } from "vitest";
 import { Habit } from "@/lib/types";
 
 describe("跨日習慣時長隔離與日期滾動測試", () => {

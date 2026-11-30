@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useCallback } from "react";
+import { useRef, useState, } from "react";
 import { useAuth } from "@/lib/AuthContext";
 import { Attachment } from "@/lib/types";
 import { Upload, Lock, AlertCircle, CheckCircle2, X, Image, FileText, Loader2, Maximize2 } from "lucide-react";

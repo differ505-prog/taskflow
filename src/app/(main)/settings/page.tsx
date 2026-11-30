@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Settings as SettingsIcon, Trash2, Download, Moon, Bell, Shield, Info, CalendarDays, Copy, Check, ExternalLink, RefreshCw, Plus, type LucideIcon } from "lucide-react";
+import { Settings as SettingsIcon, Trash2, Download, Moon, Bell, Shield, Info, Copy, type LucideIcon } from "lucide-react";
 import { getTasks } from "@/lib/storage";
 import { downloadICal } from "@/lib/ical";
-import { useExternalCalendar, formatFetchedAgo } from "@/hooks/useExternalCalendar";
+import { useExternalCalendar, } from "@/hooks/useExternalCalendar";
 import DefaultLaunchViewSection from "@/components/DefaultLaunchViewSection";
 import { ExternalCalendarSection } from "@/components/ExternalCalendarSection";
 import PageHeader from "@/components/PageHeader";
@@ -16,7 +16,6 @@ import {
   getPushSubscriptionStatus,
 } from "@/lib/push/vapid";
 import { supabase } from "@/lib/supabase";
-import { toast } from "sonner";
 
 type PushState = "loading" | "unsupported" | "denied" | "default" | "subscribed" | "unsubscribed";
 

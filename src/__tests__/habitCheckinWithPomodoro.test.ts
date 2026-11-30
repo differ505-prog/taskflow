@@ -1,5 +1,4 @@
 import { describe, it, expect } from "vitest";
-import { checkinHabit as storageCheckinHabit } from "@/lib/storage";
 import { Habit } from "@/lib/types";
 
 describe("有番茄計時/計數的習慣打卡打勾修復測試", () => {

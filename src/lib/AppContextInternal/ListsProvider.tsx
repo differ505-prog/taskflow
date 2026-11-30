@@ -16,7 +16,7 @@ import {
   deleteList as deleteListFirebase,
 } from "../personalListSync";
 import { useWriteGuard } from "@/hooks/useWriteGuard";
-import { computeHabitStreak, appContextLog } from "./utils";
+import { appContextLog } from "./utils";
 
 const log = appContextLog("ListsProvider");
 

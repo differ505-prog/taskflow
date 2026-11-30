@@ -8,7 +8,7 @@
 "use client";
 
 import { CheckCircle2, AlertCircle, X } from "lucide-react";
-import { useSettingsContext } from "./index";
+import { useSettingsContext } from "./SettingsContext";
 import { useApp } from "@/lib/AppContext";
 import { getPushDeniedCaption, getPushPermissionHint } from "@/lib/push/pushHints";
 

@@ -1,13 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, } from "react";
 import { toast } from "sonner";
-import { Pause, Play } from "lucide-react";
 import {
   useFlowTimerContext,
   useZenFlowContext,
 } from "@/lib/ZenFlowContext";
-import { ProWaitlistModal } from "@/components/ProWaitlistModal";
+import { ProGhostButton } from "@/components/ProGhostButton";
 import { useGhostButton } from "@/hooks/useGhostButton";
 
 function formatTime(seconds: number): string {
@@ -135,14 +134,21 @@ export function FlowTimer() {
         </span>
 
         {/* §Fake Door:Pro 無限心流 — 解鎖 25 分鐘限制 */}
-        <button
-          type="button"
-          onClick={infiniteFlowGhost.handleClick}
-          className="ml-2 text-[11px] font-medium text-[var(--brand)]/80 transition-colors duration-150 hover:text-[var(--brand)] focus-visible:outline-none focus-visible:underline"
-          aria-label="解鎖 25 分鐘限制（Pro 版專屬）"
+        <ProGhostButton
+          mode="waitlist"
+          featureId="infinite_focus"
+          tone="muted"
+          variant="inline"
+          className="ml-2 text-[11px] font-medium transition-colors duration-150"
+          onRequestWaitlist={infiniteFlowGhost.handleClick}
+          waitlistOpen={infiniteFlowGhost.open}
+          onJoinWaitlist={infiniteFlowGhost.handleJoin}
+          onCloseWaitlist={infiniteFlowGhost.handleDismiss}
+          dismissed={infiniteFlowGhost.dismissed}
+          label="解鎖 25 分鐘限制（Pro 版專屬）"
         >
           ✨ 無限心流
-        </button>
+        </ProGhostButton>
 
         {/* 視覺分隔線 */}
         <div className="mx-2 h-3.5 w-px bg-zinc-200/80" />
@@ -175,13 +181,6 @@ export function FlowTimer() {
         </button>
       </div>
 
-      {/* §Free Tier:無限心流 → 解鎖 25 分鐘限制假門 */}
-      <ProWaitlistModal
-        open={infiniteFlowGhost.open}
-        onClose={infiniteFlowGhost.handleDismiss}
-        onJoin={infiniteFlowGhost.handleJoin}
-        featureId="infinite_focus"
-      />
     </div>
   );
 }

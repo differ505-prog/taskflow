@@ -5,6 +5,7 @@ import { useApp } from "@/lib/AppContext";
 import { useAuth } from "@/lib/AuthContext";
 import { DEFAULT_LIST_IDS } from "@/lib/types";
 import { getLocalToday } from "@/lib/dateUtils";
+import { useOnboardingFlow, ONBOARDING_STORAGE_KEYS } from "@/hooks/useOnboardingFlow";
 
 /**
  * 首次載入偵測：當使用者任務清單為空時,連續注入 3 筆 PWA 安裝教學任務。
@@ -27,7 +28,7 @@ import { getLocalToday } from "@/lib/dateUtils";
  *  - useRef 守衛 effect 重複觸發(StrictMode 雙 mount / 重渲染)
  *  - 3 筆必須全部 addTask 完成才寫 sentinel;任一筆中斷則下次重試仍能補齊
  */
-const SENTINEL_KEY_PREFIX = "vibelist_onboarding_task_seen";
+const SENTINEL_KEY_PREFIX = ONBOARDING_STORAGE_KEYS.onboarding_tasks;
 
 const ONBOARDING_TASK_TITLES = [
   "🍎 iOS 安裝:用 Safari 開啟本頁 ➔ 點下方 [分享] ➔ 選擇 [加入主畫面]",
@@ -40,11 +41,20 @@ export function OnboardingTask() {
   const { user } = useAuth();
   const injectedRef = useRef(false);
 
+  // §單一狀態機：只有當 onboarding 已完成、且本階段是當下唯一該顯示的引導時才注入
+  const onboardingFlow = useOnboardingFlow({
+    uid: user?.uid,
+    hasTasks: tasks.length > 0,
+  });
+  const isActiveStage = onboardingFlow.shouldShow("onboarding_tasks");
+
   useEffect(() => {
     const uid = user?.uid;
     if (!uid) return; // §修法 A:必須有 uid 才能寫入 per-user sentinel
     const sentinelKey = `${SENTINEL_KEY_PREFIX}_${uid}`;
 
+    // 守衛 0:單一狀態機 — 必須是當下唯一該顯示的引導階段
+    if (!isActiveStage) return;
     // 守衛 1:元件已注入過(StrictMode 雙 mount 或重新 mount)
     if (injectedRef.current) return;
     // 守衛 2:資料還沒載入完成（對於登入用戶，必須等待雲端初次同步 tasksInitialized 完成）
@@ -78,7 +88,8 @@ export function OnboardingTask() {
     } catch {
       // localStorage 寫入失敗(隱私模式/Quota)不阻塞,雲端已有任務就夠
     }
-  }, [isAppReady, tasksInitialized, tasks.length, addTaskLocalOnly, user?.uid, user]);
+    onboardingFlow.complete("onboarding_tasks");
+  }, [isAppReady, tasksInitialized, tasks.length, addTaskLocalOnly, user?.uid, user, isActiveStage, onboardingFlow]);
 
   return null;
 }

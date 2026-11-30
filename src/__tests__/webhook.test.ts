@@ -28,21 +28,21 @@ describe("getWebhookUrl", () => {
 
   it("無 storage 值時回傳 null", async () => {
     vi.resetModules();
-    const { getWebhookUrl } = await import("@/lib/useWebhook");
+    const { getWebhookUrl } = await import("@/hooks/useWebhook");
     expect(getWebhookUrl()).toBeNull();
   });
 
   it("有 storage 值時回傳該 URL", async () => {
     mockStore["taskflow_webhook_url"] = "https://hooks.zapier.com/test";
     vi.resetModules();
-    const { getWebhookUrl } = await import("@/lib/useWebhook");
+    const { getWebhookUrl } = await import("@/hooks/useWebhook");
     expect(getWebhookUrl()).toBe("https://hooks.zapier.com/test");
   });
 
   it("window 不存在時回傳 null（SSR safe）", async () => {
     vi.stubGlobal("window", undefined);
     vi.resetModules();
-    const { getWebhookUrl } = await import("@/lib/useWebhook");
+    const { getWebhookUrl } = await import("@/hooks/useWebhook");
     expect(getWebhookUrl()).toBeNull();
   });
 });
@@ -57,7 +57,7 @@ describe("setWebhookUrl", () => {
 
   it("寫入有效 URL", async () => {
     vi.resetModules();
-    const { setWebhookUrl } = await import("@/lib/useWebhook");
+    const { setWebhookUrl } = await import("@/hooks/useWebhook");
     setWebhookUrl("https://hooks.zapier.com/hooks/catch/123");
     expect(localStorageMock.setItem).toHaveBeenCalledWith(
       "taskflow_webhook_url",
@@ -67,21 +67,21 @@ describe("setWebhookUrl", () => {
 
   it("空白字串觸發 removeItem", async () => {
     vi.resetModules();
-    const { setWebhookUrl } = await import("@/lib/useWebhook");
+    const { setWebhookUrl } = await import("@/hooks/useWebhook");
     setWebhookUrl("");
     expect(localStorageMock.removeItem).toHaveBeenCalledWith("taskflow_webhook_url");
   });
 
   it("null 觸發 removeItem", async () => {
     vi.resetModules();
-    const { setWebhookUrl } = await import("@/lib/useWebhook");
+    const { setWebhookUrl } = await import("@/hooks/useWebhook");
     setWebhookUrl(null);
     expect(localStorageMock.removeItem).toHaveBeenCalledWith("taskflow_webhook_url");
   });
 
   it("自動 trim URL", async () => {
     vi.resetModules();
-    const { setWebhookUrl } = await import("@/lib/useWebhook");
+    const { setWebhookUrl } = await import("@/hooks/useWebhook");
     setWebhookUrl("  https://example.com/hook  ");
     expect(localStorageMock.setItem).toHaveBeenCalledWith(
       "taskflow_webhook_url",
@@ -92,7 +92,7 @@ describe("setWebhookUrl", () => {
   it("window 不存在時不拋錯（SSR safe）", async () => {
     vi.stubGlobal("window", undefined);
     vi.resetModules();
-    const { setWebhookUrl } = await import("@/lib/useWebhook");
+    const { setWebhookUrl } = await import("@/hooks/useWebhook");
     expect(() => setWebhookUrl("https://example.com")).not.toThrow();
   });
 });
@@ -120,7 +120,7 @@ describe("triggerWebhook", () => {
 
   it("未設定 URL 時不發 fetch", async () => {
     vi.resetModules();
-    const { triggerWebhook } = await import("@/lib/useWebhook");
+    const { triggerWebhook } = await import("@/hooks/useWebhook");
     triggerWebhook({
       timestamp: "2026-08-16T00:00:00.000Z",
       event: "batch",
@@ -133,7 +133,7 @@ describe("triggerWebhook", () => {
   it("已設定 URL 時發 fetch", async () => {
     mockStore["taskflow_webhook_url"] = "https://hooks.zapier.com/test";
     vi.resetModules();
-    const { triggerWebhook } = await import("@/lib/useWebhook");
+    const { triggerWebhook } = await import("@/hooks/useWebhook");
     triggerWebhook({
       timestamp: "2026-08-16T00:00:00.000Z",
       event: "task.created",
@@ -146,7 +146,7 @@ describe("triggerWebhook", () => {
   it("fetch payload 格式正確（mode:no-cors, JSON body）", async () => {
     mockStore["taskflow_webhook_url"] = "https://hooks.zapier.com/test";
     vi.resetModules();
-    const { triggerWebhook } = await import("@/lib/useWebhook");
+    const { triggerWebhook } = await import("@/hooks/useWebhook");
     triggerWebhook({
       timestamp: "2026-08-16T00:00:00.000Z",
       event: "batch",

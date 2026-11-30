@@ -5,7 +5,7 @@ import { Mic, MicOff, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { useApp } from "@/lib/AppContext";
-import { useVoiceRecognition } from "@/lib/useVoiceRecognition";
+import { useVoiceRecognition } from "@/hooks/useVoiceRecognition";
 
 /**
  * 快速語音建任務 FAB。

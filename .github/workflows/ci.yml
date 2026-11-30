@@ -45,6 +45,18 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
+      - name: Lint (Biome)
+        run: npm run lint:biome
+
+      - name: Dead code check (Knip)
+        run: npm run check:deadcode
+
+      - name: Architecture check (dependency-cruiser)
+        run: npm run check:arch
+
+      - name: Duplication check (jscpd)
+        run: npm run check:dup
+
       - name: Unit tests (Vitest)
         run: npm test
 

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
-import { getAuth } from "firebase/auth";
 
 // /diag 需要 runtime 訪問 Supabase / Firebase，不可在 build time prerender。
 // 否則會觸發 @/lib/supabase 的 module top-level getSupabaseClient()，
@@ -86,18 +85,6 @@ async function runDiagnostics(): Promise<CheckResult[]> {
     }
   }
 
-  // 5) Firebase Auth
-  try {
-    const u = getAuth().currentUser;
-    results.push({
-      name: "Firebase Auth currentUser",
-      ok: !!u,
-      detail: u ? `uid=${u.uid} email=${u.email}` : "未登入 — 整個協作流程需要 Firebase UID 才能正確運作",
-    });
-  } catch (e: any) {
-    results.push({ name: "Firebase Auth currentUser", ok: false, detail: String(e) });
-  }
-
   return results;
 }
 
@@ -121,7 +108,7 @@ export default function DiagPage() {
         <header>
           <h1 className="text-2xl font-semibold">🩺 Shared List 健康檢查</h1>
           <p className="text-sm text-slate-500 mt-1">
-            按下按鈕逐一檢查 Supabase 設定 + RLS + RPC + Firebase Auth
+            按下按鈕逐一檢查 Supabase 設定 + RLS + RPC
           </p>
         </header>
 
@@ -160,7 +147,6 @@ export default function DiagPage() {
             <li>「Supabase client 初始化」紅 → 檢查 .env.local 兩個 NEXT_PUBLIC_SUPABASE_*</li>
             <li>「shared_lists / shared_list_members / shared_tasks」任一紅 → <strong>SQL migration 還沒跑</strong>，打開 Supabase Dashboard → SQL Editor 依序跑 <code className="bg-slate-100 px-1 rounded">supabase/migrations/0001_shared_lists_v2.sql</code> 和 <code className="bg-slate-100 px-1 rounded">0002_accept_invite_rpc.sql</code></li>
             <li>「accept_invite RPC」紅 → 跑 <code className="bg-slate-100 px-1 rounded">0002_accept_invite_rpc.sql</code></li>
-            <li>「Firebase Auth currentUser」紅 → 還沒登入，先用 Google 登入再來測</li>
           </ul>
         </section>
       </div>

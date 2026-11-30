@@ -6,8 +6,8 @@
  */
 "use client";
 
-import { useSettingsContext } from "./index";
-import { getConfettiEnabled, setConfettiEnabled, previewConfetti } from "@/lib/confetti";
+import { useSettingsContext } from "./SettingsContext";
+import { setConfettiEnabled, previewConfetti } from "@/lib/confetti";
 
 export function InteractionSection() {
   const { confettiEnabled, setConfettiEnabledState } = useSettingsContext();

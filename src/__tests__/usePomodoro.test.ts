@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createElement, act, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { useFlowTimer, type FlowTimerSnapshot } from "@/lib/usePomodoro";
+import { useFlowTimer, type FlowTimerSnapshot } from "@/hooks/usePomodoro";
 
 /**
  * §番茄計數入帳回歸測試

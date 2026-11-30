@@ -1,0 +1,36 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/app/**/{page,layout,route,error,not-found,loading,template,default}.{ts,tsx}",
+    "scripts/**/*.{ts,tsx,mjs,js}",
+    "e2e/**/*.spec.ts",
+    "src/__tests__/**/*.{ts,tsx}",
+    "src/app/sw.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}"
+  ],
+  "ignore": [
+    "src/emails/**",
+    "src/illustrations/**"
+  ],
+  "ignoreDependencies": [
+    "@types/canvas-confetti",
+    "@types/howler",
+    "@types/web-push",
+    "eslint",
+    "eslint-config-next",
+    "tsx"
+  ],
+  "ignoreBinaries": [
+    "serwist"
+  ],
+  "rules": {
+    "exports": "off",
+    "types": "off",
+    "duplicates": "off"
+  },
+  "next": {
+    "rootDir": "src"
+  }
+}

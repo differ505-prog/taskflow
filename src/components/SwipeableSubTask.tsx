@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { Trash2, CheckCircle2, Circle } from "lucide-react";
 import { SubTask } from "@/lib/types";
 import { TextWithLinks } from "./TextWithLinks";

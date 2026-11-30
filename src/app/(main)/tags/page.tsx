@@ -2,14 +2,13 @@
 
 import { useEffect, useState, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/Button";
-import { Tags as TagsIcon, Trash2, Edit3, Plus, X, Check, Lock, RefreshCw } from "lucide-react";
+import { Tags as TagsIcon, Trash2, Edit3, Plus, X, Check, Lock, } from "lucide-react";
 import { Task } from "@/lib/types";
 import { TAG_COLORS } from "@/lib/types";
-import { getTasks, saveTasks, getTagColors, saveTagColors, setTagColor, removeTagColor } from "@/lib/storage";
+import { getTasks, saveTasks, getTagColors, saveTagColors, removeTagColor } from "@/lib/storage";
 import { useAuth } from "@/lib/AuthContext";
-import { useApp } from "@/lib/AppContext";
-import { useFeatureGate } from "@/lib/useFeatureGate";
-import { useTagRename } from "@/lib/useTagRename";
+import { useFeatureGate } from "@/hooks/useFeatureGate";
+import { useTagRename } from "@/hooks/useTagRename";
 import { translateError } from "@/lib/errorMessages";
 import { motion, AnimatePresence } from "framer-motion";
 import { UpgradeModal } from "@/components/UpgradeModal";

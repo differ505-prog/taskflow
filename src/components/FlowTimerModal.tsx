@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useApp } from "@/lib/AppContext";
 import { useZenFlowContext, useFlowTimerContext } from "@/lib/ZenFlowContext";
-import type { FlowTimerType } from "@/lib/usePomodoro";
+import type { FlowTimerType } from "@/hooks/usePomodoro";
 import { Task } from "@/lib/types";
 import { toast } from "sonner";
 import { motion } from "framer-motion";

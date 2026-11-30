@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
 export async function GET(req: any) {
+  // ── 正式環境完全封鎖診斷端點 ──
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json({ error: "Not Found" }, { status: 404 });
+  }
+
   // ── 管理員 token 驗證 ──
   const diagToken = req.headers.get('x-diag-token');
   if (diagToken !== process.env.DIAG_SECRET) {

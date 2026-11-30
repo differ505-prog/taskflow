@@ -8,7 +8,6 @@
 
 import { Crown, Heart, Package, Palette } from "lucide-react";
 import { ProGhostButton } from "@/components/ProGhostButton";
-import { GhostButton } from "@/components/GhostButton";
 import { useGhostButton } from "@/hooks/useGhostButton";
 
 export function ProFeaturesSection() {
@@ -80,15 +79,20 @@ export function ProFeaturesSection() {
               </p>
             </div>
           </div>
-          <GhostButton
-            onClick={proThemesGhost.handleClick}
-            variant="glowing"
-            icon={Palette}
+          <ProGhostButton
+            mode="waitlist"
             featureId="pro_themes"
+            tone="glowing"
+            variant="inline"
+            icon={Palette}
+            onRequestWaitlist={proThemesGhost.handleClick}
+            waitlistOpen={proThemesGhost.open}
+            onJoinWaitlist={proThemesGhost.handleJoin}
+            onCloseWaitlist={proThemesGhost.handleDismiss}
             dismissed={proThemesGhost.dismissed}
           >
             解鎖
-          </GhostButton>
+          </ProGhostButton>
         </div>
       </div>
     </section>

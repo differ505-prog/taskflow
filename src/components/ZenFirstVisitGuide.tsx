@@ -3,7 +3,9 @@
 import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, X, Zap, ChevronRight } from "lucide-react";
+import { useApp } from "@/lib/AppContext";
 import { useAuth } from "@/lib/AuthContext";
+import { useOnboardingFlow, ONBOARDING_STORAGE_KEYS } from "@/hooks/useOnboardingFlow";
 
 /**
  * ZenFirstVisitGuide — 首次進入禪模式的引導
@@ -19,18 +21,25 @@ import { useAuth } from "@/lib/AuthContext";
  *  - 用戶可主動關閉，關閉後 30 天不再出現
  *  - 非 modal，點擊外部可繼續工作
  */
-const ZEN_GUIDE_KEY = "taskflow_zen_first_visit_done";
+const ZEN_GUIDE_KEY = ONBOARDING_STORAGE_KEYS.zen_first_visit;
 
 export function ZenFirstVisitGuide() {
   const { user, loading } = useAuth();
+  const { tasks } = useApp();
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [initialized, setInitialized] = useState(false);
+
+  // §單一狀態機：zen_first_visit 是最低優先級的引導，前面三者完成才輪到它
+  const onboardingFlow = useOnboardingFlow({ uid: user?.uid, hasTasks: tasks.length > 0 });
+  const isActiveStage = onboardingFlow.shouldShow("zen_first_visit");
 
   useEffect(() => {
     if (loading) return;
     if (!user?.uid) return;
     if (dismissed) return;
+    // §單一狀態機守衛：必須是當下唯一該顯示的引導階段
+    if (!isActiveStage) return;
 
     const guideKey = `${ZEN_GUIDE_KEY}_${user.uid}`;
     const dismissKey = `${ZEN_GUIDE_KEY}_dismissed_${user.uid}`;
@@ -53,17 +62,19 @@ export function ZenFirstVisitGuide() {
     const timer = setTimeout(() => {
       setVisible(false);
       try { localStorage.setItem(guideKey, "1"); } catch {}
+      onboardingFlow.complete("zen_first_visit");
     }, 8000);
     return () => clearTimeout(timer);
-  }, [loading, user?.uid, dismissed]);
+  }, [loading, user?.uid, dismissed, isActiveStage, onboardingFlow]);
 
   const handleDismiss = useCallback(() => {
     if (!user?.uid) return;
     const dismissKey = `${ZEN_GUIDE_KEY}_dismissed_${user.uid}`;
     try { localStorage.setItem(dismissKey, String(Date.now())); } catch {}
+    onboardingFlow.complete("zen_first_visit");
     setDismissed(true);
     setVisible(false);
-  }, [user?.uid]);
+  }, [user?.uid, onboardingFlow]);
 
   if (!initialized) return null;
 

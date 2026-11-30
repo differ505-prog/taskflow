@@ -39,7 +39,7 @@ import { getSupabaseClient } from "@/lib/supabase";
 import {
   createSharedList,
   deleteSharedList,
-} from "@/lib/firestore";
+} from "@/lib/sharedListBridge";
 import {
   acceptInvite,
   changeMemberRole,

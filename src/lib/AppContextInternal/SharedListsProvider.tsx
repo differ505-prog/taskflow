@@ -3,7 +3,6 @@
 import React, {
   createContext,
   useContext,
-  useState,
   useEffect,
   useCallback,
   useRef,
@@ -19,10 +18,6 @@ import {
   saveSharedList,
   getSharedLists,
   removeSharedList,
-  saveOwnedSharedListIds,
-  getOwnedSharedListIds,
-  getMyRoleByList,
-  saveMyRoleByList,
   saveLists,
   saveTasks,
 } from "../storage";
@@ -37,12 +32,11 @@ import {
   getMyRoleInSharedList,
   listSharedMembers,
   setSharedTaskPosition,
-} from "../firestore";
+} from "../sharedListBridge";
 import { deleteTask as deleteTaskFirebase } from "../personalTaskSync";
 import { batchSaveLists as batchSaveListsFirebase } from "../personalListSync";
 import { SharedMember, MemberRole } from "../sharedSync";
 import { parseNaturalLanguage } from "../nlp";
-import { getLocalToday } from "../dateUtils";
 import { toast } from "sonner";
 import { appContextLog } from "./utils";
 

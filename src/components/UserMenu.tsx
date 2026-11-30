@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/lib/AuthContext";
-import { LogOut, User, Settings, ChevronDown, Loader2, Crown, Sparkles, Shield } from "lucide-react";
+import { LogOut, User, Settings, ChevronDown, Crown, Sparkles, Shield } from "lucide-react";
 
 export function UserMenu() {
   const { user, signOut, loading, role, roleConfig } = useAuth();

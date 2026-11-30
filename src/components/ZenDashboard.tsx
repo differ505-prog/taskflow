@@ -40,8 +40,7 @@ import { BASE_TASK_PP } from "@/lib/progressRank";
 import { QuickCaptureTrigger } from "@/components/QuickCaptureTrigger";
 import { RhythmBar } from "@/components/RhythmBar";
 import { DaySlotGrid } from "@/components/DaySlotGrid";
-import { GhostButton } from "@/components/GhostButton";
-import { ProWaitlistModal } from "@/components/ProWaitlistModal";
+import { ProGhostButton } from "@/components/ProGhostButton";
 import { TodayWrapUpButton } from "@/components/TodayWrapUpButton";
 import { useGhostButton } from "@/hooks/useGhostButton";
 import { useRhythmSettings } from "@/hooks/useRhythmSettings";
@@ -354,13 +353,17 @@ export default function ZenDashboard() {
         {/* 右群組:等 badge + 無聲專注室 + 任務大廳 */}
         <div className="flex items-center justify-end gap-2 sm:gap-3 shrink-0 whitespace-nowrap">
           <ProgressBadge />
-          {/* §26 降噪:無聲營地 — 移除邊框(虛線/實線),改用極低透明度純色背景融入
-              GhostButton 用 inline style 設 border,需用 style prop 覆寫 */}
-          <GhostButton
-            onClick={bodyDoublingGhost.handleClick}
-            variant="muted"
-            icon={Users}
+          {/* §26 降噪:無聲營地 — 移除邊框(虛線/實線),改用極低透明度純色背景融入 */}
+          <ProGhostButton
+            mode="waitlist"
             featureId="body_doubling"
+            tone="muted"
+            variant="inline"
+            icon={Users}
+            onRequestWaitlist={bodyDoublingGhost.handleClick}
+            waitlistOpen={bodyDoublingGhost.open}
+            onJoinWaitlist={bodyDoublingGhost.handleJoin}
+            onCloseWaitlist={bodyDoublingGhost.handleDismiss}
             dismissed={bodyDoublingGhost.dismissed}
             className="border-0 whitespace-nowrap shrink-0"
             style={{
@@ -369,7 +372,7 @@ export default function ZenDashboard() {
             }}
           >
             無聲營地
-          </GhostButton>
+          </ProGhostButton>
           {/* §Safari-test: 移除 touch-manipulation + active:scale, 改用 touch-action:auto + user-select:auto 測試 hit-testing */}
           <Link
             href="/?board=1"
@@ -430,15 +433,20 @@ export default function ZenDashboard() {
                 onUpdateTitle={(id, title) => handleUpdateTask(id, { title })}
                 onOpenDetail={() => setDetailTaskId(focus.id)}
                 ghostButton={
-                  <GhostButton
-                    onClick={timebarGhost.handleClick}
-                    variant="muted"
-                    icon={Hourglass}
+                  <ProGhostButton
+                    mode="waitlist"
                     featureId="time_bar"
+                    tone="muted"
+                    variant="inline"
+                    icon={Hourglass}
+                    onRequestWaitlist={timebarGhost.handleClick}
+                    waitlistOpen={timebarGhost.open}
+                    onJoinWaitlist={timebarGhost.handleJoin}
+                    onCloseWaitlist={timebarGhost.handleDismiss}
                     dismissed={timebarGhost.dismissed}
                   >
                     啟動專注消耗條
-                  </GhostButton>
+                  </ProGhostButton>
                 }
               />
             ) : (
@@ -517,21 +525,7 @@ export default function ZenDashboard() {
          純前端 + localStorage sentinel,見 OnboardingTask.tsx */}
       <OnboardingTask />
 
-      {/* 假門測試 A — 時間盲防禦條 Modal (幽靈按鈕點擊後彈出) */}
-      <ProWaitlistModal
-        open={timebarGhost.open}
-        onClose={timebarGhost.handleDismiss}
-        onJoin={timebarGhost.handleJoin}
-        featureId="time_bar"
-      />
-
-      {/* 假門測試 D — 無聲專注室 Modal */}
-      <ProWaitlistModal
-        open={bodyDoublingGhost.open}
-        onClose={bodyDoublingGhost.handleDismiss}
-        onJoin={bodyDoublingGhost.handleJoin}
-        featureId="body_doubling"
-      />
+      {/* 假門測試 A / D 的候補 Modal 已由各自的 ProGhostButton 內嵌渲染（單一來源） */}
 
       {/* 方案 1A：禪模式原位滑出詳情與附件抽屜（不離禪模式、不打斷心流） */}
       <AnimatePresence>

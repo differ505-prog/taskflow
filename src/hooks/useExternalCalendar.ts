@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   fetchAndCacheExternalCalendar,
   readAllExternalCalendarCaches,
@@ -19,9 +18,10 @@ import {
  * 2. 不主動暴露 fetch 細節,只回傳「資料 + 動作」
  * 3. polling 在 visibility change + mount 時觸發,不在背景跑(節省電)
  * 4. 任何錯誤都不會 throw,而是回傳 ok:false + error 字串
- * 5. Step 5.2：內部改用 TanStack Query 管理「外部日曆拉取」這條唯讀請求路徑
- *    - queryKey: ["external-calendar", url]
- *    - 寫入路徑（fetchAndCacheExternalCalendar）維持不變,僅狀態管理改由 useQuery 負責
+ * 5. 2026-11：改用原生 hook + AbortController 管理「外部日曆拉取」這條唯讀請求路徑
+ *    - 保留 15 分鐘 POLL_THROTTLE_MS 節流
+ *    - 保留元件 unmount 時中止 in-flight 請求（AbortController）
+ *    - 保留 localStorage 快取與完全相同的 ExternalCalendarAPI 回傳介面
  */
 
 export interface ExternalCalendarAPI {
@@ -56,7 +56,8 @@ export function useExternalCalendar(): ExternalCalendarAPI {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const lastPollRef = useRef<number>(0);
-  const queryClient = useQueryClient();
+  // in-flight 請求的 AbortController（供 unmount / 下一次 refresh 中止前次請求）
+  const abortRef = useRef<AbortController | null>(null);
 
   // ─── 讀 localStorage 同步到 state ────────────────────────
   const syncFromStorage = useCallback(() => {
@@ -81,36 +82,33 @@ export function useExternalCalendar(): ExternalCalendarAPI {
   }, [syncFromStorage]);
 
   /**
-   * ─── 匯總所有 URL 的 fetch 結果（TanStack Query 管理狀態）────────
-   * 這裡用一個聚合 query 統一處理「依序拉取所有已存 URL」這條唯讀路徑。
+   * ─── 匯總所有 URL 的 fetch 結果 ────────────────────────
+   * 依序拉取所有已存 URL；任一失敗時回傳第一個錯誤訊息。
    */
-  const aggregate = useQuery({
-    queryKey: ["external-calendar", "aggregate"],
-    queryFn: async ({ signal }) => {
-      const stored = getStoredExternalCalendarUrls();
-      if (stored.length === 0) return { fetched: 0, lastError: null as string | null };
+  const fetchAllStored = useCallback(async (signal: AbortSignal) => {
+    const stored = getStoredExternalCalendarUrls();
+    if (stored.length === 0) return { fetched: 0, lastError: null as string | null };
 
-      const results = await Promise.all(
-        stored.map(async (url) => {
+    const results = await Promise.all(
+      stored.map(async (url) => {
+        try {
           const result = await fetchAndCacheExternalCalendar(url, { signal });
           return { url, ok: result.ok, error: result.error ?? null };
-        })
-      );
-      const lastError = results.find((r) => !r.ok)?.error ?? null;
-      return { fetched: results.length, lastError };
-    },
-    enabled: false,
-    staleTime: POLL_THROTTLE_MS,
-    retry: 0,
-    refetchOnWindowFocus: false,
-  });
-
-  // 聚合 query 的錯誤 → error state
-  useEffect(() => {
-    if (aggregate.error) {
-      setError(aggregate.error instanceof Error ? aggregate.error.message : String(aggregate.error));
-    }
-  }, [aggregate.error]);
+        } catch (e) {
+          // AbortError 代表請求被中止（unmount / 下一次 refresh），不視為使用者可見錯誤
+          const aborted =
+            e instanceof DOMException && e.name === "AbortError";
+          return {
+            url,
+            ok: false,
+            error: aborted ? null : e instanceof Error ? e.message : String(e),
+          };
+        }
+      })
+    );
+    const lastError = results.find((r) => !r.ok)?.error ?? null;
+    return { fetched: results.length, lastError };
+  }, []);
 
   // ─── Visibility change 觸發 polling(PWA 喚醒場景,§24.1 / §26-K)───
   useEffect(() => {
@@ -130,23 +128,20 @@ export function useExternalCalendar(): ExternalCalendarAPI {
     const stored = getStoredExternalCalendarUrls();
     if (stored.length === 0) return;
 
+    // 中止前次 in-flight 請求（避免重複拉取 + 髒寫入）
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setError(null);
 
-    // 走 TanStack Query 的聚合 query（唯讀請求，cancelRefetch 由 TanStack Query 原生中止前次請求）
-    const result = await aggregate.refetch({ cancelRefetch: true });
-    const nextError =
-      result.data?.lastError ??
-      (result.error instanceof Error
-        ? result.error.message
-        : result.error
-          ? String(result.error)
-          : null);
+    const { lastError } = await fetchAllStored(controller.signal);
 
     syncFromStorage();
-    setError(nextError);
+    setError(lastError);
     setLoading(false);
-  }, [aggregate, syncFromStorage]);
+  }, [fetchAllStored, syncFromStorage]);
 
   const addUrl = useCallback(
     async (url: string) => {
@@ -164,20 +159,17 @@ export function useExternalCalendar(): ExternalCalendarAPI {
       const eventCount = result.dateCountMap
         ? Object.values(result.dateCountMap).reduce((a, b) => a + b, 0)
         : 0;
-      // 讓聚合 query 失效，下次 refresh 時重新拉取最新資料
-      await queryClient.invalidateQueries({ queryKey: ["external-calendar"] });
       return { ok: true, eventCount };
     },
-    [syncFromStorage, queryClient],
+    [syncFromStorage]
   );
 
   const removeUrl = useCallback(
     (url: string) => {
       removeStoredExternalCalendar(url);
       syncFromStorage();
-      void queryClient.invalidateQueries({ queryKey: ["external-calendar"] });
     },
-    [syncFromStorage, queryClient],
+    [syncFromStorage]
   );
 
   const refreshAll = useCallback(async () => {
@@ -192,9 +184,10 @@ export function useExternalCalendar(): ExternalCalendarAPI {
   // 元件 unmount 時中止任何 in-flight 外部日曆請求
   useEffect(() => {
     return () => {
-      void queryClient.cancelQueries({ queryKey: ["external-calendar", "aggregate"] });
+      abortRef.current?.abort();
+      abortRef.current = null;
     };
-  }, [queryClient]);
+  }, []);
 
   return {
     urls,

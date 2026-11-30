@@ -3,13 +3,13 @@
  *
  * 職責: Webhook URL 設定 + 測試
  * 從 SettingsContext 取 webhookDraft/setWebhookDraft/webhookTestMsg/setWebhookTestMsg/webhookSaved/setWebhookSaved
- * 直接使用 useWebhookSettings() + triggerWebhook()（已存在於 lib/useWebhook.ts）
+ * 直接使用 useWebhookSettings() + triggerWebhook()（已存在於 hooks/useWebhook.ts）
  */
 "use client";
 
 import { Zap } from "lucide-react";
-import { useSettingsContext } from "./index";
-import { useWebhookSettings, triggerWebhook } from "@/lib/useWebhook";
+import { useSettingsContext } from "./SettingsContext";
+import { useWebhookSettings, triggerWebhook } from "@/hooks/useWebhook";
 import { getTasks } from "@/lib/storage";
 
 export function WebhookSection() {

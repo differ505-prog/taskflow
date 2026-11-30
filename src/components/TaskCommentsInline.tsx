@@ -4,7 +4,7 @@
  * 任務評論 Inline 元件
  * 嵌入 TaskCard 展開區內，內含列表 + 新增 / 刪除輸入框
  */
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Trash2, MessageSquare, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import {

@@ -1,25 +1,13 @@
 /**
- * taskCommentsFS.ts — 任務評論雙軌存儲層
+ * taskCommentsFS.ts — 任務評論存儲層
  *
- * 策略：
- * - Supabase (primary)：新建評論寫入 task_comments 表，多用戶共享
- * - Firebase (legacy)：繼續讀取舊有 users/{uid}/tasks/{taskId}/comments 的內容
+ * 策略（單一來源）：
+ * - Supabase：新建評論寫入 task_comments 表，多用戶共享，即時訂閱
  *
- * 兩邊數據各自獨立（新評論走 Supabase，舊評論走 Firebase）。
- * UI 層只看同一個 subscribeTaskComments，不再需要感知底層差異。
+ * 2026-11 退場 Firebase 雙軌：
+ * Firestore `users/{uid}/tasks/{taskId}/comments` legacy 分支已移除，
+ * UI 層只對外暴露 subscribeTaskComments，不需感知底層差異。
  */
-import {
-  collection,
-  doc,
-  setDoc,
-  deleteDoc,
-  getDocs,
-  onSnapshot,
-  query,
-  orderBy,
-} from "firebase/firestore";
-import { Timestamp } from "firebase/firestore";
-import { getFirebaseDB } from "./firebase";
 import { supabase, isSupabaseConfigured } from "./supabase";
 
 // ─── Types ────────────────────────────────────────────────────────────
@@ -51,7 +39,7 @@ async function upsertSupabaseComment(args: {
     createdAt: new Date().toISOString(),
   };
 
-  await supabase!.from("task_comments").insert({
+  const { error } = await supabase!.from("task_comments").insert({
     id,
     task_id: args.taskId,
     content: comment.content,
@@ -59,6 +47,7 @@ async function upsertSupabaseComment(args: {
     author_email: args.authorEmail,
     created_at: comment.createdAt,
   });
+  if (error) throw error;
 
   return comment;
 }
@@ -67,125 +56,34 @@ async function deleteSupabaseComment(args: {
   uid: string;
   commentId: string;
 }): Promise<void> {
-  await supabase!
+  const { error } = await supabase!
     .from("task_comments")
     .delete()
     .eq("id", args.commentId)
     .eq("author_uid", args.uid);
-}
-
-// ─── Firebase helpers (legacy) ──────────────────────────────────────
-function firebaseCommentsPath(uid: string, taskId: string) {
-  return `users/${uid}/tasks/${taskId}/comments`;
-}
-
-async function upsertFirebaseComment(args: {
-  uid: string;
-  taskId: string;
-  authorEmail: string;
-  content: string;
-}): Promise<TaskComment> {
-  const db = await getFirebaseDB();
-  const id = generateCommentId();
-  const ref = doc(db, firebaseCommentsPath(args.uid, args.taskId), id);
-  const comment: TaskComment = {
-    id,
-    content: args.content.trim(),
-    authorUid: args.uid,
-    authorEmail: args.authorEmail,
-    createdAt: new Date().toISOString(),
-  };
-  await setDoc(ref, { ...comment });
-  return comment;
-}
-
-async function deleteFirebaseComment(args: {
-  uid: string;
-  taskId: string;
-  commentId: string;
-}): Promise<void> {
-  const db = await getFirebaseDB();
-  const ref = doc(db, firebaseCommentsPath(args.uid, args.taskId), args.commentId);
-  await deleteDoc(ref);
-}
-
-// ─── Dual-source subscribe ──────────────────────────────────────────
-async function subscribeFirebaseComments(
-  uid: string,
-  taskId: string,
-  onUpdate: (comments: TaskComment[]) => void
-): Promise<() => void> {
-  try {
-    const db = await getFirebaseDB();
-    const q = query(
-      collection(db, firebaseCommentsPath(uid, taskId)),
-      orderBy("createdAt", "asc")
-    );
-    return onSnapshot(
-      q,
-      (snap) => {
-        const list: TaskComment[] = snap.docs.map((d) => {
-          const data = d.data() as Record<string, unknown>;
-          return {
-            id: d.id,
-            content: (data.content as string) ?? "",
-            authorUid: (data.authorUid as string) ?? "",
-            authorEmail: (data.authorEmail as string) ?? "",
-            createdAt:
-              data.createdAt instanceof Timestamp
-                ? data.createdAt.toDate().toISOString()
-                : ((data.createdAt as string) ?? new Date().toISOString()),
-          };
-        });
-        onUpdate(list);
-      },
-      (err) => {
-        console.warn("[TaskComments][Firebase] snapshot error:", err);
-        onUpdate([]);
-      }
-    );
-  } catch (err) {
-    console.warn("[TaskComments][Firebase] subscribe failed:", err);
-    onUpdate([]);
-    return () => {};
-  }
+  if (error) throw error;
 }
 
 // ─── Exported API ────────────────────────────────────────────────────
 
 /**
- * 訂閱任務的所有評論
- * - Supabase 已配置：即時訂閱 task_comments 表（多使用者共享）
- * - Firebase：繼續監聽 legacy 路徑（舊有私人評論）
- * - 兩邊合併後按 createdAt 排序
+ * 訂閱任務的所有評論（即時訂閱 task_comments 表）
  */
 export async function subscribeTaskComments(
   uid: string,
   taskId: string,
   onUpdate: (comments: TaskComment[]) => void
 ): Promise<() => void> {
-  let unsubFirebase: (() => void) | null = null;
-  let fbComments: TaskComment[] = [];
-  let fbReady = false;
-
-  // Firebase legacy 訂閱（僅在 Supabase 未配置時開啟）
-  // 若日後遷移完成，可移除此分支
-  const fbPromise = isSupabaseConfigured()
-    ? Promise.resolve()
-    : subscribeFirebaseComments(uid, taskId, (list) => {
-        fbComments = list;
-        fbReady = true;
-        onUpdate([...fbComments, ...sbComments].sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
-      });
+  if (!isSupabaseConfigured()) {
+    onUpdate([]);
+    return () => {};
+  }
 
   let sbComments: TaskComment[] = [];
 
-  if (!isSupabaseConfigured()) {
-    await fbPromise;
-    return () => {
-      const fn = unsubFirebase as (() => void) | null;
-      if (typeof fn === "function") fn();
-    };
+  function setSbComments(fn: (prev: TaskComment[]) => TaskComment[]) {
+    sbComments = fn(sbComments);
+    onUpdate([...sbComments].sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
   }
 
   // Supabase Realtime 訂閱
@@ -209,10 +107,9 @@ export async function subscribeTaskComments(
             authorEmail: row.author_email as string,
             createdAt: row.created_at as string,
           };
-          // 避免重複（Firebase 也許有同一條）
           setSbComments((prev) => {
             if (prev.find((c) => c.id === comment.id)) return prev;
-            return [...prev, comment].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+            return [...prev, comment];
           });
         } else if (payload.eventType === "DELETE") {
           const row = payload.old as Record<string, unknown>;
@@ -221,14 +118,6 @@ export async function subscribeTaskComments(
       }
     )
     .subscribe();
-
-  function setSbComments(fn: (prev: TaskComment[]) => TaskComment[]) {
-    sbComments = fn(sbComments);
-    const merged = [...fbComments, ...sbComments].sort((a, b) =>
-      a.createdAt.localeCompare(b.createdAt)
-    );
-    onUpdate(merged);
-  }
 
   // 初次載入
   try {
@@ -246,23 +135,19 @@ export async function subscribeTaskComments(
         authorEmail: row.author_email as string,
         createdAt: row.created_at as string,
       }));
-      onUpdate([...fbComments, ...sbComments].sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
+      onUpdate([...sbComments].sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
     }
   } catch (err) {
     console.warn("[TaskComments][Supabase] initial fetch failed:", err);
   }
 
   return () => {
-    const fn = unsubFirebase as (() => void) | null;
-    if (typeof fn === "function") fn();
     supabase!.removeChannel(channel);
   };
 }
 
 /**
- * 新增評論
- * - Supabase 已配置：寫入 task_comments 表
- * - 否則 fallback 到 Firebase
+ * 新增評論 — 寫入 task_comments 表
  */
 export async function addTaskComment(args: {
   uid: string;
@@ -270,26 +155,24 @@ export async function addTaskComment(args: {
   authorEmail: string;
   content: string;
 }): Promise<TaskComment> {
-  if (isSupabaseConfigured()) {
-    return upsertSupabaseComment(args);
+  if (!isSupabaseConfigured()) {
+    throw new Error("Supabase 未配置，無法新增評論");
   }
-  return upsertFirebaseComment(args);
+  return upsertSupabaseComment(args);
 }
 
 /**
- * 刪除評論（僅作者本人）
- * - Supabase 已配置：從 task_comments 表刪除
- * - 否則 fallback 到 Firebase
+ * 刪除評論（僅作者本人）— 從 task_comments 表刪除
  */
 export async function deleteTaskComment(args: {
   uid: string;
   taskId: string;
   commentId: string;
 }): Promise<void> {
-  if (isSupabaseConfigured()) {
-    return deleteSupabaseComment({ uid: args.uid, commentId: args.commentId });
+  if (!isSupabaseConfigured()) {
+    throw new Error("Supabase 未配置，無法刪除評論");
   }
-  return deleteFirebaseComment(args);
+  return deleteSupabaseComment({ uid: args.uid, commentId: args.commentId });
 }
 
 /**
@@ -323,31 +206,5 @@ export async function getAllTaskComments(
     }
   }
 
-  const fb: TaskComment[] = [];
-  try {
-    const db = await getFirebaseDB();
-    const q = query(
-      collection(db, firebaseCommentsPath(uid, taskId)),
-      orderBy("createdAt", "asc")
-    );
-    const snap = await getDocs(q);
-    snap.docs.forEach((d) => {
-      const data = d.data() as Record<string, unknown>;
-      fb.push({
-        id: d.id,
-        content: (data.content as string) ?? "",
-        authorUid: (data.authorUid as string) ?? "",
-        authorEmail: (data.authorEmail as string) ?? "",
-        createdAt:
-          data.createdAt instanceof Timestamp
-            ? data.createdAt.toDate().toISOString()
-            : ((data.createdAt as string) ?? new Date().toISOString()),
-      });
-    });
-  } catch {
-    // ignore
-  }
-
-  const all = [...sb, ...fb];
-  return all.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  return [...sb].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }

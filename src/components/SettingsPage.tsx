@@ -21,7 +21,6 @@ import {
   CalendarSection,
   DataSection,
   InteractionSection,
-  KeyboardShortcutsSection,
   NotificationsSection,
   RhythmSection,
   ProFeaturesSection,

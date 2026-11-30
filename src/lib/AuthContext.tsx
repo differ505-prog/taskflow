@@ -12,8 +12,8 @@ import { subscribeBetaUsers } from "@/lib/betaListFS";
 import { upsertProfile, getRole } from "@/lib/userProfiles";
 import { UserRole, ROLE_CONFIGS } from "@/lib/types";
 import { resolveUserRole } from "@/lib/resolveRole";
-import { useNewUserDetection, getKnownUserCount } from "@/lib/useNewUserDetection";
-import { notifyNewUser } from "@/lib/useDiscordNotifier";
+import { useNewUserDetection, } from "@/hooks/useNewUserDetection";
+import { notifyNewUser } from "@/hooks/useDiscordNotifier";
 
 // ── Supabase client ──────────────────────────────────────────────
 export const supabase = createBrowserClient(

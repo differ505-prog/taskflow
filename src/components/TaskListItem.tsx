@@ -66,7 +66,7 @@ interface TaskListItemProps {
 }
 
 import { sortSubTasks } from "@/utils/subtaskSort";
-import { useSubTaskCollapse } from "@/utils/useSubTaskCollapse";
+import { useSubTaskCollapse } from "@/hooks/useSubTaskCollapse";
 import { fireTaskDoneConfetti, playTaskDoneSound } from "@/lib/confetti";
 import { useAuth } from "@/lib/AuthContext";
 import { ProGhostButton } from "./ProGhostButton";

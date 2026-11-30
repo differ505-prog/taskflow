@@ -8,8 +8,7 @@ import {
 } from "recharts";
 import {
   Sparkles, CheckCircle2, Flame, Trophy,
-  TrendingUp, TrendingDown, Calendar, Star, Zap,
-  Lock, ArrowUpRight, Heart, Minus
+  TrendingUp, TrendingDown, Calendar, Zap,ArrowUpRight, Heart, Minus
 } from "lucide-react";
 import { Task } from "@/lib/types";
 import { getTasks } from "@/lib/storage";

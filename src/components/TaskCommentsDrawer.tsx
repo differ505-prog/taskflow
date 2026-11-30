@@ -7,7 +7,7 @@
  * - 輸入框 + 新增按鈕
  * - 自己的評論可刪除
  */
-import React, { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { X, Trash2, MessageSquare, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useKeyboardOffset } from "@/hooks/useKeyboardOffset";

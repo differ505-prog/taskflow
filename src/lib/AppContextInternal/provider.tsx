@@ -52,11 +52,7 @@ import {
   Habit,
   AppView,
   TaskFilter,
-  SubTask,
   DEFAULT_LIST_IDS,
-  migratePriority,
-  PRIORITY_RANK,
-  SharedListSnapshot,
 } from "../types";
 import {
   getTasks,
@@ -74,16 +70,13 @@ import {
   getOwnedSharedListIds,
   getMyRoleByList,
 } from "../storage";
-import { deleteFile } from "../storageUpload";
 import {
   subscribeTasks,
   batchSaveTasks as batchSaveTasksFirebase,
-  deleteTask as deleteTaskFirebase,
 } from "../personalTaskSync";
 import {
   subscribeLists as subscribeListsSync,
   batchSaveLists as batchSaveListsFirebase,
-  deleteList as deleteListFirebase,
 } from "../personalListSync";
 import {
   subscribeHabits,
@@ -93,13 +86,8 @@ import { SharedMember, MemberRole } from "../sharedSync";
 import { parseNaturalLanguage } from "../nlp";
 import { useAuth } from "../AuthContext";
 import { useWriteGuard } from "@/hooks/useWriteGuard";
-import { updateLastActive } from "@/lib/userProfiles";
-import { triggerWebhook } from "@/lib/useWebhook";
-import { notifyFirstTaskDone } from "@/lib/useDiscordNotifier";
-import { getKnownUserCount } from "@/lib/useNewUserDetection";
-import { toast } from "sonner";
+import { triggerWebhook } from "@/hooks/useWebhook";
 import { AppShellSkeleton } from "@/components/Skeleton";
-import { dispatchPwaInstallPrompt } from "@/components/PwaPrompts";
 import { appContextLog } from "./utils";
 import type { AppContextValue } from "./types";
 
@@ -270,7 +258,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const allIds = [...new Set([...storedOwnedIds, ...storedAcceptedIds])];
       if (allIds.length > 0) {
         void (async () => {
-          const { getMyRoleInSharedList: getMyRole } = await import("../firestore");
+          const { getMyRoleInSharedList: getMyRole } = await import("../sharedListBridge");
           const roleEntries: Record<string, MemberRole> = {};
           for (const sid of allIds) {
             const r = await getMyRole(sid, user.uid);

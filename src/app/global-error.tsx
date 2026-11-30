@@ -1,8 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ErrorBoundary as ErrorBoundaryComponent } from "@/components/ErrorBoundary";
-
 export default function GlobalError({
   error,
   reset,

@@ -9,7 +9,7 @@ import { Task } from "@/lib/types";
 import { TAG_COLORS } from "@/lib/types";
 import { getTagColors, saveTagColors, getOrphanTags, saveOrphanTags } from "@/lib/storage";
 import { useAuth } from "@/lib/AuthContext";
-import { useFeatureGate } from "@/lib/useFeatureGate";
+import { useFeatureGate } from "@/hooks/useFeatureGate";
 import { motion, AnimatePresence } from "framer-motion";
 import { UpgradeModal } from "@/components/UpgradeModal";
 import { isComposingKey } from "@/utils/imeGuard";

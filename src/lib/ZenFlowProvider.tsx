@@ -5,8 +5,8 @@ import {
   ZenFlowContext,
   FlowTimerContext,
 } from "./ZenFlowContext";
-import { useZenFlow } from "./useZenFlow";
-import { useFlowTimer } from "./usePomodoro";
+import { useZenFlow } from "@/hooks/useZenFlow";
+import { useFlowTimer } from "@/hooks/usePomodoro";
 import { notifyTimerComplete } from "./completionSound";
 import { useHabitsContext } from "@/lib/AppContextInternal/HabitsProvider";
 import { useTasksContext } from "@/lib/AppContextInternal/TasksProvider";

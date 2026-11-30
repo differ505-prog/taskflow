@@ -7,7 +7,7 @@ import { useStatusWindow } from "@/hooks/useStatusWindow";
 import { useProgressStatus } from "@/hooks/useProgressStatus";
 import { useLevelUpNotification } from "@/components/LevelUpNotification";
 import { getLocalToday, toLocalDateString } from "@/lib/dateUtils";
-import { Heart, Check, Plus, Flame, ChevronRight } from "lucide-react";
+import { Check, Plus, Flame, ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 /**

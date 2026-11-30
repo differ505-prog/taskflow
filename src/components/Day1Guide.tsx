@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Zap, Smartphone, CheckCircle2, X, ArrowRight } from "lucide-react";
 import { useApp } from "@/lib/AppContext";
 import { useAuth } from "@/lib/AuthContext";
-import { hasCompletedOnboarding } from "@/components/Onboarding";
+import { useOnboardingFlow, ONBOARDING_STORAGE_KEYS } from "@/hooks/useOnboardingFlow";
 
 /**
  * Day 1 Guide — 完成 Onboarding 後的首次引導
@@ -25,7 +25,7 @@ import { hasCompletedOnboarding } from "@/components/Onboarding";
  *  - 進度 localStorage 持久化，刷新頁面不丟失
  *  - 完成後自動消失，不打擾第二次
  */
-const DAY1_GUIDE_KEY = "taskflow_day1_guide_done";
+const DAY1_GUIDE_KEY = ONBOARDING_STORAGE_KEYS.day1_guide;
 
 interface Step {
   id: string;
@@ -39,11 +39,15 @@ interface Step {
 
 export function Day1Guide() {
   const { user, loading } = useAuth();
-  const { isAppReady, tasksInitialized } = useApp();
+  const { isAppReady, tasksInitialized, tasks } = useApp();
   const [visible, setVisible] = useState(false);
   const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
   const [dismissed, setDismissed] = useState(false);
   const [initialized, setInitialized] = useState(false);
+
+  // §單一狀態機：day1_guide 只有在 onboarding + onboarding_tasks 都完成後才是當下階段
+  const onboardingFlow = useOnboardingFlow({ uid: user?.uid, hasTasks: tasks.length > 0 });
+  const isActiveStage = onboardingFlow.shouldShow("day1_guide");
 
   // ── 初始化 ────────────────────────────────────────────────
   useEffect(() => {
@@ -52,8 +56,8 @@ export function Day1Guide() {
     if (dismissed) return;
     if (!isAppReady || !tasksInitialized) return;
 
-    // 檢查是否已完成 Onboarding
-    if (!hasCompletedOnboarding(user.uid)) return;
+    // §單一狀態機守衛：必須是當下唯一該顯示的引導階段
+    if (!isActiveStage) return;
 
     // 檢查 Day 1 Guide 是否已完成
     const guideKey = `${DAY1_GUIDE_KEY}_${user.uid}`;
@@ -68,7 +72,7 @@ export function Day1Guide() {
       const raw = localStorage.getItem(stepsKey);
       if (raw) setCompletedSteps(new Set(JSON.parse(raw) as string[]));
     } catch {}
-  }, [loading, user?.uid, isAppReady, tasksInitialized, dismissed]);
+  }, [loading, user?.uid, isAppReady, tasksInitialized, dismissed, isActiveStage]);
 
   // ── 步驟完成 ────────────────────────────────────────────
   const markStepDone = useCallback(
@@ -86,10 +90,11 @@ export function Day1Guide() {
       if (next.size >= 3) {
         const guideKey = `${DAY1_GUIDE_KEY}_${user.uid}`;
         try { localStorage.setItem(guideKey, "1"); } catch {}
+        onboardingFlow.complete("day1_guide");
         setTimeout(() => setVisible(false), 600);
       }
     },
-    [completedSteps, user?.uid]
+    [completedSteps, user?.uid, onboardingFlow]
   );
 
   // ── 定義步驟 ────────────────────────────────────────────

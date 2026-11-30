@@ -105,3 +105,10 @@
 - [x] **Step 6**：靜態紅線掃描 0 命中 + Build Gate 全綠（`tsc --noEmit` exit 0、`vitest` 29 檔 / 324 測試全綠、`next build` 36/36 頁通過、`npm run check:sw` exit 0）
 - [x] **Step 7**：將 `系統憲法.md` 與 `優化清單.md` 移入 `docs/archive/`，並將 `.cursor/rules/global.mdc` 瘦身為 59 行純工程安全護欄，設計規範統一以 `docs/DESIGN_SYSTEM.md` 為唯一權威
 - [x] **Step 8**：落地「自助模板工坊」：`types.ts` 新增 `CustomTemplate` 掛入 `RhythmSettings` 免改 DB 雲端同步、`rhythmSettings.ts` 補 `normalizeCustomTemplates`、`templates.ts` 打通 `sourcePlan` 與 `buildTemplateFromList`、`templates.test.ts` 24 tests 全綠、`useSaveListAsTemplate` 共用 hook 串接 `Sidebar`/`BottomNavigation`/`ListActionMenu` 一鍵存為模板、重構 `TemplateMarketplace.tsx`（Radix Dialog 預覽＋新建表單＋刪除確認＋空狀態）並掛載至 `RhythmSection.tsx`
+
+## 專案瘦身、去重與架構健康度優化（6.2 → 9.4｜Round 4 驗收通過，2026-11-30）
+- [x] **Phase 1（1.1–1.4）**：移除 `TaskCard.tsx`、`TaskCardToolbar.tsx`、`MonthGrid.tsx`、`MobileLogOverlay.tsx`、`DebugConsole.tsx` 等 14 個死碼檔，卸載 `@phosphor-icons/react`、`@radix-ui/colors`、`firebase-admin`，修正 `@types/*` 錯置
+- [x] **Phase 2（2.1–2.5）**：導入 `@biomejs/biome` 與 `knip` 掛載 CI `quality-gate`（0 error / 0 死碼），並於 production 封鎖 `/diag`、`/smoketest`、`/api/diag`、`/api/auth/diag` 回 404
+- [x] **Phase 3（3.1–3.5）**：移除 `FirebaseDataProvider.tsx`、`firebase.ts`、`firestore.rules` 與雙軌 legacy 分支，拆出純 Supabase `sharedListBridge.ts`，卸載 `firebase`，新增 `supabase/migrations/README.md`
+- [x] **Phase 4（4.1–4.5）**：合併 `GhostButton`/`ProWaitlistModal` 至單一 `ProGhostButton` + `UpgradeModal`（補齊全模式 `Esc` 與 `relative` 關閉鈕定位）；建立 `useOnboardingFlow` 單一互斥狀態機（含跨元件事件同步與 `hasTasks`）；以原生 `useSyncExternalStore` 取代 `zustand`、以輕量 Hook 取代 `@tanstack/react-query`
+- [x] **Phase 5（5.1–5.5）**：10 個散落 Hooks 收斂至 `src/hooks/`；5 個破千行元件全數拆解至 `<= 450` 行（`HabitsPage` 327、`CalendarView` 361、`TaskForm` 425、`TaskDetailPanel` 441、`AppShell` 443）；接入 `dependency-cruiser`（修復 5 處 `SettingsSections` 循環依賴，421 模組 0 違規）與 `jscpd`（1.89% 重複率 `< 3%`）掛載 CI；全站 Build Gate 全綠（`tsc`、`biome`、`knip`、`depcruise`、`jscpd`、`vitest` 30 檔 / 335 測試、`next build` 36/36 頁、`check:sw`、Playwright E2E 4/4 smoke）
