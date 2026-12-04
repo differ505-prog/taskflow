@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Leaf, X, RotateCcw } from "lucide-react";
+import { Sparkles, Leaf, X, RotateCcw, Circle } from "lucide-react";
 import { getLocalToday } from "@/lib/dateUtils";
 import { haptic } from "@/lib/haptics";
+import { fireTaskDoneConfetti, playTaskDoneSound } from "@/lib/confetti";
 import type { Task } from "@/lib/types";
 import {
   DAILY_CAP_OPTIONS,
@@ -14,11 +15,12 @@ import {
 } from "@/lib/smartReschedule";
 
 /**
- * InboxSmartPicker — 收集箱「挑幾件這週來做」批量撈取排程面板
+ * InboxSmartPicker — 收集箱「尚未排期」原地智能排程模式
  *
- * 核心原則（Pull-based 防呆）：
+ * 核心原則（Pull-based 防呆 + 原地切換）：
  * - 預設全不選（selectedIds = []），零自動排程、絕不預設全選
- * - 只為使用者親手點選的任務排程，沒點到的永遠留在收集箱
+ * - 原地取代一般清單渲染，不另開重複複製面板
+ * - 與失物招領統一互動：左圓圈＝完成任務、點標題＝標記優先序 1→2→3
  * - 零 red 色系、零驚嘆號、零責備語氣（§5 情緒保護）
  * - 不改視圖、不搶 Zen 焦點、不開 Modal（§5a 流程鎖定）
  *
@@ -35,6 +37,7 @@ export interface InboxSmartPickerProps {
   onClose: () => void;
   onScheduleSelected: (assignments: SmartRescheduleAssignment[]) => void;
   onArchiveTask: (task: Task) => void;
+  onCompleteTask?: (taskId: string) => void;
 }
 
 export function InboxSmartPicker({
@@ -46,6 +49,7 @@ export function InboxSmartPicker({
   onClose,
   onScheduleSelected,
   onArchiveTask,
+  onCompleteTask,
 }: InboxSmartPickerProps) {
   // 預設必須全不選 —— 零自動排程
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -109,20 +113,33 @@ export function InboxSmartPicker({
 
   if (!isOpen || unscheduledTasks.length === 0) return null;
 
+  const handleCompleteClick = (
+    task: Task,
+    e: React.MouseEvent<HTMLButtonElement>
+  ) => {
+    e.stopPropagation();
+    if (!onCompleteTask) return;
+    setSelectedIds((prev) => prev.filter((id) => id !== task.id));
+    onCompleteTask(task.id);
+    fireTaskDoneConfetti(e.currentTarget);
+    playTaskDoneSound();
+    haptic("success");
+  };
+
   return (
     <motion.section
       initial={{ opacity: 0, y: -4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
-      className="mb-4 overflow-hidden rounded-2xl border"
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className="mb-2 overflow-hidden rounded-2xl border"
       style={{ background: "var(--surface-muted)", borderColor: "var(--border)" }}
       aria-labelledby="inbox-smart-picker-title"
     >
-      <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 pb-2">
+      <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3.5 pb-2">
         <div className="flex items-center gap-2 min-w-0">
           <Sparkles
             className="h-4 w-4 flex-shrink-0"
-            style={{ color: "var(--text-tertiary)" }}
+            style={{ color: "var(--brand)" }}
             aria-hidden
           />
           <h2
@@ -130,8 +147,17 @@ export function InboxSmartPicker({
             className="text-sm font-medium flex-shrink-0"
             style={{ color: "var(--text-primary)" }}
           >
-            挑幾件這週來做
+            尚未排期 · 智能排程
           </h2>
+          <span
+            className="text-[11px] px-1.5 py-0.5 rounded-full tabular-nums flex-shrink-0"
+            style={{
+              background: "var(--surface)",
+              color: "var(--text-tertiary)",
+            }}
+          >
+            {unscheduledTasks.length}
+          </span>
           <span
             className="text-xs truncate"
             style={{ color: "var(--text-tertiary)" }}
@@ -139,7 +165,7 @@ export function InboxSmartPicker({
           >
             {activeSelectedIds.length > 0
               ? `· 已選 ${activeSelectedIds.length} 件，其餘留在收集箱`
-              : "· 點選想排的項目，沒點到的留在收集箱"}
+              : "· 點圓圈完成 · 點標題挑進這週排程"}
           </span>
         </div>
 
@@ -214,7 +240,7 @@ export function InboxSmartPicker({
             <span>排入所選 ({selectedPlan.length})</span>
           </button>
 
-          {/* 收起 */}
+          {/* 結束智能排程模式 */}
           <button
             type="button"
             onClick={onClose}
@@ -224,16 +250,16 @@ export function InboxSmartPicker({
               color: "var(--text-secondary)",
               borderColor: "var(--border)",
             }}
-            title="收起面板"
+            title="退出智能排程模式 (Esc)"
           >
             <X className="h-3 w-3" aria-hidden />
-            收起
+            結束
           </button>
         </div>
       </header>
 
-      {/* 清單區 */}
-      <ul className="px-2 pb-2 max-h-[360px] overflow-y-auto">
+      {/* 原地清單區：最左完成圓圈 + 中間點標題標記 1→2→3 + 右側落點預覽／放著 */}
+      <ul className="px-2 pb-2">
         <AnimatePresence initial={false}>
           {orderedTasks.map((task) => {
             const rankIndex = activeSelectedIds.indexOf(task.id);
@@ -248,32 +274,39 @@ export function InboxSmartPicker({
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.22, ease: "easeOut" }}
-                className="border-t"
+                className="border-t first:border-t-0"
                 style={{ borderColor: "var(--border)" }}
               >
-                <div className="flex items-center justify-between gap-2.5 px-2 py-2.5">
-                  {/* 左側：點擊即標記 1→2→3 */}
+                <div className="flex items-center justify-between gap-1.5 px-2 py-2">
+                  {/* 最左側：真實完成圓圈 */}
+                  {onCompleteTask && (
+                    <button
+                      type="button"
+                      onClick={(e) => handleCompleteClick(task, e)}
+                      aria-label={`完成「${task.title}」`}
+                      title="標記完成"
+                      className="touch-target -ml-2 flex-shrink-0 rounded-full transition-transform hover:scale-110 active:scale-95 text-[var(--text-tertiary)] hover:text-[var(--status-success)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+                    >
+                      <Circle className="w-[18px] h-[18px]" aria-hidden />
+                    </button>
+                  )}
+
+                  {/* 中間：點擊標題即標記 1→2→3 */}
                   <button
                     type="button"
                     onClick={() => togglePick(task.id)}
                     aria-pressed={isPicked}
-                    className="flex items-center gap-2.5 min-w-0 flex-1 text-left rounded-lg py-0.5 transition-opacity hover:opacity-90 active:scale-[0.99] min-h-[44px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+                    className="flex items-center gap-2 min-w-0 flex-1 text-left rounded-lg py-1 transition-opacity hover:opacity-90 active:scale-[0.99] min-h-[44px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
                     title={isPicked ? `目前第 ${rankIndex + 1} 優先，點擊取消編號` : "點擊標記為想排的任務"}
                   >
-                    <span
-                      className="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-semibold flex-shrink-0 transition-colors tabular-nums"
-                      style={
-                        isPicked
-                          ? { background: "var(--brand)", color: "var(--brand-foreground)" }
-                          : {
-                              border: "1.5px dashed var(--border-hover)",
-                              color: "var(--text-tertiary)",
-                              background: "var(--surface)",
-                            }
-                      }
-                    >
-                      {isPicked ? rankIndex + 1 : ""}
-                    </span>
+                    {isPicked && (
+                      <span
+                        className="w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-semibold flex-shrink-0 transition-colors tabular-nums"
+                        style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
+                      >
+                        {rankIndex + 1}
+                      </span>
+                    )}
                     <span
                       className={
                         isPicked
@@ -293,7 +326,7 @@ export function InboxSmartPicker({
                         className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs shadow-sm"
                         style={{
                           background: "var(--surface)",
-                          color: "var(--text-secondary)",
+                          color: "var(--brand)",
                           borderColor: "var(--border)",
                         }}
                         title={`該日原 ${assignment.existingLoadBefore} 件硬排程`}
@@ -307,7 +340,7 @@ export function InboxSmartPicker({
                         onClick={() => onArchiveTask(task)}
                         aria-label={`無罪赦免「${task.title}」`}
                         title="無罪赦免 — 移到封存"
-                        className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] min-h-[44px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+                        className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] min-h-[36px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
                         style={{
                           background: "var(--surface)",
                           color: "var(--text-secondary)",

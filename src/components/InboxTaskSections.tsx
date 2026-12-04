@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   DndContext, DragOverlay, closestCenter,
@@ -13,8 +14,10 @@ import { CalendarCheck2, ChevronRight, Sparkles } from "lucide-react";
 import { TaskListItem } from "./TaskListItem";
 import { SortableTaskItem } from "./SortableTaskItem";
 import { TaskSwipeWrapper } from "./SwipeableTaskCard";
+import { InboxSmartPicker } from "./InboxSmartPicker";
 import { haptic } from "@/lib/haptics";
 import type { Task } from "@/lib/types";
+import type { SmartRescheduleAssignment } from "@/lib/smartReschedule";
 
 /**
  * InboxTaskSections — 個人收集箱「尚未排期 ＋ 已排好日期」雙區分組渲染
@@ -93,9 +96,14 @@ export interface InboxTaskSectionsProps {
   /** 拖曳中的任務（DragOverlay 用的半透明卡片） */
   activeDragTask: Task | null | undefined;
 
-  /** InboxSmartPicker 入口開關 */
+  /** 原地智能排程模式開關與回呼 */
   isInboxPickerOpen: boolean;
   onToggleInboxPicker: () => void;
+  smartDailyCap: number;
+  onChangeDailyCap: (cap: number) => void;
+  onCloseInboxPicker: () => void;
+  onSmartScheduleBatch: (assignments: SmartRescheduleAssignment[]) => void;
+  onArchiveUnscheduledTask: (task: Task) => void;
 
   /** 已排好日期折疊偏好 */
   scheduledExpanded: boolean;
@@ -137,6 +145,11 @@ export function InboxTaskSections({
   activeDragTask,
   isInboxPickerOpen,
   onToggleInboxPicker,
+  smartDailyCap,
+  onChangeDailyCap,
+  onCloseInboxPicker,
+  onSmartScheduleBatch,
+  onArchiveUnscheduledTask,
   scheduledExpanded,
   onScheduledExpandedChange,
   onToggleScheduledExpanded,
@@ -145,6 +158,12 @@ export function InboxTaskSections({
   batch,
 }: InboxTaskSectionsProps) {
   const addToTodayHandler = showAddToToday ? onAddToToday : undefined;
+
+  useEffect(() => {
+    if (isInboxPickerOpen && unscheduledTasks.length === 0) {
+      onCloseInboxPicker();
+    }
+  }, [isInboxPickerOpen, unscheduledTasks.length, onCloseInboxPicker]);
 
   const renderItemProps = (task: Task) => ({
     task,
@@ -175,130 +194,135 @@ export function InboxTaskSections({
 
   return (
     <>
-      {/* ── 上段：尚未排期 ── */}
-      {unscheduledTasks.length > 0 && (
-        <section className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1 pb-2">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <Sparkles
-                className="w-3.5 h-3.5 flex-shrink-0"
-                style={{ color: "var(--text-tertiary)" }}
-                aria-hidden="true"
-              />
-              <span
-                className="text-[12px] font-medium"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                尚未排期
-              </span>
-              <span
-                className="text-[11px] px-1.5 py-0.5 rounded-full tabular-nums"
-                style={{
-                  background: "var(--surface-muted)",
-                  color: "var(--text-tertiary)",
-                }}
-              >
-                {unscheduledTasks.length}
-              </span>
-            </div>
-            {(unscheduledTasks.length >= 3 || isInboxPickerOpen) && (
-              <button
-                type="button"
-                onClick={() => {
-                  haptic("selection");
-                  onToggleInboxPicker();
-                }}
-                aria-expanded={isInboxPickerOpen}
-                className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-medium transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] min-h-[36px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-                style={
-                  isInboxPickerOpen
-                    ? { background: "var(--brand)", color: "var(--brand-foreground)" }
-                    : { background: "var(--brand-tint)", color: "var(--brand)" }
-                }
-                title="從未排期任務中挑選幾件，智慧排入未來空檔"
-              >
-                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>
-                  {isInboxPickerOpen
-                    ? "收起排程"
-                    : `撈幾件來排 (${unscheduledTasks.length})`}
+      {/* ── 上段：尚未排期（可原地切換智能排程模式）── */}
+      {unscheduledTasks.length > 0 &&
+        (isInboxPickerOpen ? (
+          <InboxSmartPicker
+            unscheduledTasks={unscheduledTasks}
+            allTasks={allTasks}
+            isOpen={isInboxPickerOpen}
+            dailyCap={smartDailyCap}
+            onChangeDailyCap={onChangeDailyCap}
+            onClose={onCloseInboxPicker}
+            onScheduleSelected={onSmartScheduleBatch}
+            onArchiveTask={onArchiveUnscheduledTask}
+            onCompleteTask={onToggleStatus}
+          />
+        ) : (
+          <section className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-1 pb-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <Sparkles
+                  className="w-3.5 h-3.5 flex-shrink-0"
+                  style={{ color: "var(--text-tertiary)" }}
+                  aria-hidden="true"
+                />
+                <span
+                  className="text-[12px] font-medium"
+                  style={{ color: "var(--text-secondary)" }}
+                >
+                  尚未排期
                 </span>
-              </button>
-            )}
-          </div>
-          {canDrag ? (
-            <DndContext
-              sensors={sensors}
-              collisionDetection={closestCenter}
-              onDragStart={onDragStart}
-              onDragEnd={onDragEnd}
-            >
-              <SortableContext
-                items={unscheduledTasks.map((t) => t.id)}
-                strategy={verticalListSortingStrategy}
+                <span
+                  className="text-[11px] px-1.5 py-0.5 rounded-full tabular-nums"
+                  style={{
+                    background: "var(--surface-muted)",
+                    color: "var(--text-tertiary)",
+                  }}
+                >
+                  {unscheduledTasks.length}
+                </span>
+              </div>
+              {!isSharedContext && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptic("selection");
+                    onToggleInboxPicker();
+                  }}
+                  aria-expanded={isInboxPickerOpen}
+                  className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-medium transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] min-h-[36px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+                  style={{ background: "var(--brand-tint)", color: "var(--brand)" }}
+                  title="進入智能排程模式，挑幾件排入未來空檔"
+                >
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>智能排程</span>
+                </button>
+              )}
+            </div>
+            {canDrag ? (
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragStart={onDragStart}
+                onDragEnd={onDragEnd}
               >
-                <AnimatePresence mode="popLayout">
-                  {unscheduledTasks.map((task) => (
-                    <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}>
-                      <TaskSwipeWrapper
-                        taskId={task.id}
-                        isDone={task.status === "done"}
-                        onComplete={() => onToggleStatus(task.id)}
-                        onDelete={(id) => onDelete(id)}
-                        onAddToToday={addToTodayHandler}
-                      >
-                        <SortableTaskItem
-                          {...renderItemProps(task)}
-                          smartScheduleLabel={smartScheduleLabel}
-                          smartScheduleTitle={smartScheduleTitle}
-                          onSmartSchedule={onSmartSchedule}
-                        />
-                      </TaskSwipeWrapper>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </SortableContext>
-              <DragOverlay>
-                {activeDragTask && (
-                  <div className="border rounded-xl opacity-90 shadow-sm" style={{ borderColor: "var(--border)" }}>
-                    <TaskListItem
-                      task={activeDragTask}
-                      isSelected={false}
-                      onClick={() => {}}
-                      onToggleStatus={() => {}}
-                      onUpdatePriority={() => {}}
-                      onUpdateTags={() => {}}
-                      onDelete={() => {}}
-                      allTags={allTags}
-                    />
-                  </div>
-                )}
-              </DragOverlay>
-            </DndContext>
-          ) : (
-            <AnimatePresence mode="popLayout">
-              {unscheduledTasks.map((task) => (
-                <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}>
-                  <TaskSwipeWrapper
-                    taskId={task.id}
-                    isDone={task.status === "done"}
-                    onComplete={() => onToggleStatus(task.id)}
-                    onDelete={(id) => onDelete(id)}
-                    onAddToToday={addToTodayHandler}
-                  >
-                    <TaskListItem
-                      {...renderItemProps(task)}
-                      smartScheduleLabel={smartScheduleLabel}
-                      smartScheduleTitle={smartScheduleTitle}
-                      onSmartSchedule={onSmartSchedule}
-                    />
-                  </TaskSwipeWrapper>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          )}
-        </section>
-      )}
+                <SortableContext
+                  items={unscheduledTasks.map((t) => t.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <AnimatePresence mode="popLayout">
+                    {unscheduledTasks.map((task) => (
+                      <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}>
+                        <TaskSwipeWrapper
+                          taskId={task.id}
+                          isDone={task.status === "done"}
+                          onComplete={() => onToggleStatus(task.id)}
+                          onDelete={(id) => onDelete(id)}
+                          onAddToToday={addToTodayHandler}
+                        >
+                          <SortableTaskItem
+                            {...renderItemProps(task)}
+                            smartScheduleLabel={smartScheduleLabel}
+                            smartScheduleTitle={smartScheduleTitle}
+                            onSmartSchedule={onSmartSchedule}
+                          />
+                        </TaskSwipeWrapper>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                </SortableContext>
+                <DragOverlay>
+                  {activeDragTask && (
+                    <div className="border rounded-xl opacity-90 shadow-sm" style={{ borderColor: "var(--border)" }}>
+                      <TaskListItem
+                        task={activeDragTask}
+                        isSelected={false}
+                        onClick={() => {}}
+                        onToggleStatus={() => {}}
+                        onUpdatePriority={() => {}}
+                        onUpdateTags={() => {}}
+                        onDelete={() => {}}
+                        allTags={allTags}
+                      />
+                    </div>
+                  )}
+                </DragOverlay>
+              </DndContext>
+            ) : (
+              <AnimatePresence mode="popLayout">
+                {unscheduledTasks.map((task) => (
+                  <motion.div key={task.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}>
+                    <TaskSwipeWrapper
+                      taskId={task.id}
+                      isDone={task.status === "done"}
+                      onComplete={() => onToggleStatus(task.id)}
+                      onDelete={(id) => onDelete(id)}
+                      onAddToToday={addToTodayHandler}
+                    >
+                      <TaskListItem
+                        {...renderItemProps(task)}
+                        smartScheduleLabel={smartScheduleLabel}
+                        smartScheduleTitle={smartScheduleTitle}
+                        onSmartSchedule={onSmartSchedule}
+                      />
+                    </TaskSwipeWrapper>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            )}
+          </section>
+        ))}
 
       {/* ── 下段：已排好日期（折疊區）── */}
       {scheduledTasks.length > 0 && (

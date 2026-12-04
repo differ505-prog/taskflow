@@ -3,7 +3,7 @@ import { getLocalToday } from "@/lib/dateUtils";
 
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Leaf, ArchiveRestore, CalendarClock, RotateCcw } from "lucide-react";
+import { Sparkles, Leaf, ArchiveRestore, CalendarClock, RotateCcw, Circle } from "lucide-react";
 import { toast } from "sonner";
 import { useApp } from "@/lib/AppContext";
 import type { Task } from "@/lib/types";
@@ -18,6 +18,7 @@ import {
   type SmartRescheduleAssignment,
 } from "@/lib/smartReschedule";
 import { haptic } from "@/lib/haptics";
+import { fireTaskDoneConfetti, playTaskDoneSound } from "@/lib/confetti";
 
 /**
  * LostAndFound — 失物招領
@@ -28,7 +29,8 @@ import { haptic } from "@/lib/haptics";
  * - 不抖動、不警示色、不催促
  *
  * 溫柔的決策流（原地直接編輯，無重複子面板）:
- * - 原地 Tap-to-Rank：點任一列左側圓圈或標題即依序標記 1→2→3，原地重排並即時重算每筆落點
+ * - 左側真實完成圓圈：點選即可標記完成（支援循環任務推進與 5 秒復原）
+ * - 原地 Tap-to-Rank：點任一列標題即依序標記 1→2→3，原地重排並即時重算每筆落點
  * - ✨ 全部智慧排入：依目前順序與未來 14 天每日硬排程負載（每日上限 3 件）一次攤平，附 5 秒復原
  * - ✨ 單筆「排 M/d」：只排入該筆至顯示的最空日，附 5 秒復原
  * - 🍃 無罪赦免：isArchived = true，移到封存頁。情緒包裝永遠與工程實作分離。
@@ -41,7 +43,7 @@ import { haptic } from "@/lib/haptics";
  */
 
 export default function LostAndFound() {
-  const { tasks, updateTask } = useApp();
+  const { tasks, updateTask, completeTask } = useApp();
   const [rankedIds, setRankedIds] = useState<string[]>([]);
   const [dailyCap, setDailyCap] = useState<number>(DEFAULT_DAILY_HARD_CAP);
 
@@ -186,37 +188,92 @@ export default function LostAndFound() {
     setRankedIds((prev) => prev.filter((id) => id !== task.id));
   };
 
+  /**
+   * 標記完成：左圓圈還原為真實完成檢核框，支援循環任務與 5 秒復原
+   */
+  const handleCompleteOne = (task: Task, e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    const prevStatus = task.status;
+    const prevCompletedAt = task.completedAt;
+    const prevDueDate = task.dueDate;
+    const prevStartDate = task.startDate;
+    const prevRecurrence = task.recurrence;
+
+    completeTask(task.id);
+    setRankedIds((prev) => prev.filter((id) => id !== task.id));
+    fireTaskDoneConfetti(e.currentTarget);
+    playTaskDoneSound();
+    haptic("success");
+
+    const message = prevRecurrence
+      ? `已完成本次「${task.title}」，已推進至下次循環`
+      : `已完成「${task.title}」`;
+
+    toast.success(message, {
+      duration: 5000,
+      action: {
+        label: "復原",
+        onClick: () => {
+          updateTask(task.id, {
+            status: prevStatus,
+            completedAt: prevCompletedAt,
+            ...(prevRecurrence
+              ? {
+                  dueDate: prevDueDate,
+                  ...(prevStartDate !== undefined ? { startDate: prevStartDate } : {}),
+                  recurrence: prevRecurrence,
+                }
+              : {}),
+          });
+        },
+      },
+    });
+  };
+
   return (
     <motion.section
       initial={{ opacity: 0, y: -4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className="mb-4 overflow-hidden rounded-2xl border border-zinc-200/70 bg-zinc-100/80"
+      className="mb-4 overflow-hidden rounded-2xl border"
+      style={{ background: "var(--surface-muted)", borderColor: "var(--border)" }}
       aria-labelledby="lost-and-found-title"
     >
       {/* 標題列 — 柔和、不責備 + 原地重置與一鍵全部智慧排入 */}
       <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 pb-2">
         <div className="flex items-center gap-2 min-w-0">
-          <ArchiveRestore className="h-4 w-4 text-zinc-400 flex-shrink-0" aria-hidden />
+          <ArchiveRestore
+            className="h-4 w-4 flex-shrink-0"
+            style={{ color: "var(--text-tertiary)" }}
+            aria-hidden
+          />
           <h2
             id="lost-and-found-title"
-            className="text-sm font-medium text-zinc-500 flex-shrink-0"
+            className="text-sm font-medium flex-shrink-0"
+            style={{ color: "var(--text-secondary)" }}
           >
             失物招領
           </h2>
-          <span className="text-xs text-zinc-400 truncate" aria-live="polite">
-            · {lostTasks.length} 個任務，點左側可標記優先序
+          <span
+            className="text-xs truncate"
+            style={{ color: "var(--text-tertiary)" }}
+            aria-live="polite"
+          >
+            · {lostTasks.length} 個任務，點圓圈完成 · 點標題排優先序
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 flex-shrink-0">
           <div
-            className="inline-flex items-center rounded-full bg-white/70 p-0.5 shadow-sm"
+            className="inline-flex items-center rounded-full border p-0.5 shadow-sm"
+            style={{ background: "var(--surface)", borderColor: "var(--border)" }}
             role="group"
             aria-label="每日硬排程上限"
             title="調整每天最多填滿幾件硬排程，滿了自動往後溢流"
           >
-            <span className="px-1.5 text-[11px] text-zinc-400">每日</span>
+            <span className="px-1.5 text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+              每日
+            </span>
             {DAILY_CAP_OPTIONS.map((cap) => {
               const active = dailyCap === cap;
               return (
@@ -225,11 +282,11 @@ export default function LostAndFound() {
                   type="button"
                   onClick={() => handleChangeDailyCap(cap)}
                   aria-pressed={active}
-                  className="min-w-[24px] h-[22px] rounded-full px-1.5 text-[11px] font-medium tabular-nums transition-colors"
+                  className="min-w-[32px] h-[28px] sm:min-w-[24px] sm:h-[22px] rounded-full px-1.5 text-[11px] font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
                   style={
                     active
                       ? { background: "var(--brand)", color: "var(--brand-foreground)" }
-                      : { color: "#71717a" }
+                      : { color: "var(--text-secondary)" }
                   }
                 >
                   {cap}
@@ -244,7 +301,12 @@ export default function LostAndFound() {
                 setRankedIds([]);
                 haptic("selection");
               }}
-              className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-1.5 text-xs text-zinc-500 shadow-sm transition-colors hover:bg-white"
+              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+              style={{
+                background: "var(--surface)",
+                color: "var(--text-secondary)",
+                borderColor: "var(--border)",
+              }}
               title="清除自訂編號，恢復預設排序"
             >
               <RotateCcw className="h-3 w-3" aria-hidden />
@@ -254,7 +316,7 @@ export default function LostAndFound() {
           <button
             type="button"
             onClick={handleConfirmBatchSmartSchedule}
-            className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium shadow-sm transition-all duration-200 ease-out active:scale-[0.97]"
+            className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium shadow-sm transition-all duration-200 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
             style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
             title={`從今天起依序填滿每日 ${dailyCap} 件硬排程，滿額自動順延`}
           >
@@ -264,8 +326,8 @@ export default function LostAndFound() {
         </div>
       </header>
 
-      {/* 單一清單：左側原地 Tap-to-Rank 編號，右側單筆落點與無罪赦免 */}
-      <ul className="divide-y divide-zinc-200/60 px-2 pb-2">
+      {/* 單一清單：最左側真實完成圓圈，點擊標題標記優先序 1→2→3，右側單筆落點與無罪赦免 */}
+      <ul className="px-2 pb-2">
         <AnimatePresence initial={false}>
           {smartPlan.map((item) => {
             const { task, targetDate, existingLoadBefore } = item;
@@ -281,43 +343,50 @@ export default function LostAndFound() {
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.25, ease: "easeOut" }}
-                className="flex items-center justify-between gap-2.5 px-2 py-2.5"
+                className="flex items-center justify-between gap-1.5 px-2 py-2 border-t first:border-t-0"
+                style={{ borderColor: "var(--border)" }}
               >
-                {/* 左側：點擊即可原地標記 1→2→3 並即時重排 */}
+                {/* 最左側：真實完成圓圈（不觸發排序） */}
+                <button
+                  type="button"
+                  onClick={(e) => handleCompleteOne(task, e)}
+                  aria-label={`完成「${task.title}」`}
+                  title="標記完成"
+                  className="touch-target -ml-2 flex-shrink-0 rounded-full transition-transform hover:scale-110 active:scale-95 text-[var(--text-tertiary)] hover:text-[var(--status-success)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+                >
+                  <Circle className="w-[18px] h-[18px]" aria-hidden />
+                </button>
+
+                {/* 中間：點擊標題即可原地標記優先序 1→2→3 並即時重排 */}
                 <button
                   type="button"
                   onClick={() => toggleRank(task.id)}
                   aria-pressed={isRanked}
-                  className="flex items-center gap-2.5 min-w-0 flex-1 text-left rounded-lg py-0.5 transition-opacity hover:opacity-90 active:scale-[0.99]"
+                  className="group/rank flex items-center gap-2 min-w-0 flex-1 text-left rounded-lg py-1 transition-opacity hover:opacity-90 active:scale-[0.99] min-h-[44px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
                   title={
                     isRanked
                       ? `目前第 ${rankIndex + 1} 優先，點擊取消編號`
                       : "點擊標記為優先排程"
                   }
                 >
-                  <span
-                    className="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-semibold flex-shrink-0 transition-colors tabular-nums"
-                    style={
-                      isRanked
-                        ? {
-                            background: "var(--brand)",
-                            color: "var(--brand-foreground)",
-                          }
-                        : {
-                            border: "1.5px dashed #c4c4cc",
-                            color: "#a1a1aa",
-                            background: "rgba(255,255,255,0.5)",
-                          }
-                    }
-                  >
-                    {isRanked ? rankIndex + 1 : ""}
-                  </span>
+                  {isRanked && (
+                    <span
+                      className="w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-semibold flex-shrink-0 transition-colors tabular-nums"
+                      style={{
+                        background: "var(--brand)",
+                        color: "var(--brand-foreground)",
+                      }}
+                    >
+                      {rankIndex + 1}
+                    </span>
+                  )}
                   <span
                     className={
                       isRanked
-                        ? "line-clamp-2 break-words text-sm font-medium text-zinc-700"
-                        : "line-clamp-2 break-words text-sm text-zinc-500/90"
+                        ? "line-clamp-2 break-words text-sm font-medium"
+                        : "line-clamp-2 break-words text-sm"
                     }
+                    style={{ color: isRanked ? "var(--text-primary)" : "var(--text-secondary)" }}
                   >
                     {task.title}
                   </span>
@@ -330,7 +399,12 @@ export default function LostAndFound() {
                     onClick={() => handleSmartResurrectOne(item)}
                     aria-label={`復活「${task.title}」，排入 ${targetLabel}`}
                     title={`排入 ${targetLabel}（該日原 ${existingLoadBefore} 件硬排程）`}
-                    className="inline-flex items-center gap-1 rounded-full bg-white/70 px-3 py-1.5 text-xs text-zinc-600 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300"
+                    className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] min-h-[36px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+                    style={{
+                      background: "var(--surface)",
+                      color: "var(--text-secondary)",
+                      borderColor: "var(--border)",
+                    }}
                   >
                     <Sparkles className="h-3.5 w-3.5" aria-hidden />
                     <span>排 {targetLabel}</span>
@@ -340,7 +414,12 @@ export default function LostAndFound() {
                     onClick={() => handleDismiss(task)}
                     aria-label={`無罪赦免「${task.title}」,徹底釋放`}
                     title="無罪赦免 — 徹底放下"
-                    className="inline-flex items-center gap-1 rounded-full bg-white/70 px-3 py-1.5 text-xs text-zinc-600 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-white hover:shadow-md active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300"
+                    className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] min-h-[36px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+                    style={{
+                      background: "var(--surface)",
+                      color: "var(--text-secondary)",
+                      borderColor: "var(--border)",
+                    }}
                   >
                     <Leaf className="h-3.5 w-3.5" aria-hidden />
                     無罪赦免

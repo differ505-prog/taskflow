@@ -27,6 +27,7 @@ export interface PersonalTaskListViewProps {
   quickAddInput: string;
   brainDumpRef: React.RefObject<HTMLTextAreaElement | null>;
   isInboxPickerOpen: boolean;
+  smartDailyCap: number;
   inboxScheduledExpanded: boolean;
   completedExpanded: boolean;
   overdueExpanded: boolean;
@@ -56,6 +57,10 @@ export interface PersonalTaskListViewProps {
   onHoverLeave: (id: string) => void;
   onSmartSchedule: (id: string) => void;
   onToggleInboxPicker: () => void;
+  onChangeDailyCap: (cap: number) => void;
+  onCloseInboxPicker: () => void;
+  onSmartScheduleBatch: Parameters<typeof InboxTaskSections>[0]["onSmartScheduleBatch"];
+  onArchiveUnscheduledTask: Parameters<typeof InboxTaskSections>[0]["onArchiveUnscheduledTask"];
   onScheduledExpandedChange: (open: boolean) => void;
   onToggleScheduledExpanded: () => void;
   onCompletedExpandedChange: (open: boolean) => void;
@@ -97,6 +102,7 @@ export function PersonalTaskListView(props: PersonalTaskListViewProps) {
     quickAddInput,
     brainDumpRef,
     isInboxPickerOpen,
+    smartDailyCap,
     inboxScheduledExpanded,
     completedExpanded,
     overdueExpanded,
@@ -125,6 +131,10 @@ export function PersonalTaskListView(props: PersonalTaskListViewProps) {
     onHoverLeave,
     onSmartSchedule,
     onToggleInboxPicker,
+    onChangeDailyCap,
+    onCloseInboxPicker,
+    onSmartScheduleBatch,
+    onArchiveUnscheduledTask,
     onScheduledExpandedChange,
     onToggleScheduledExpanded,
     onCompletedExpandedChange,
@@ -232,6 +242,11 @@ export function PersonalTaskListView(props: PersonalTaskListViewProps) {
               onSmartSchedule={onSmartSchedule}
               isInboxPickerOpen={isInboxPickerOpen}
               onToggleInboxPicker={onToggleInboxPicker}
+              smartDailyCap={smartDailyCap}
+              onChangeDailyCap={onChangeDailyCap}
+              onCloseInboxPicker={onCloseInboxPicker}
+              onSmartScheduleBatch={onSmartScheduleBatch}
+              onArchiveUnscheduledTask={onArchiveUnscheduledTask}
               scheduledExpanded={inboxScheduledExpanded}
               onScheduledExpandedChange={onScheduledExpandedChange}
               onToggleScheduledExpanded={onToggleScheduledExpanded}

@@ -8,7 +8,7 @@ import { SharedListView } from "@/components/shell/SharedListView";
 import { PersonalTaskListView } from "@/components/shell/PersonalTaskListView";
 import { AppShellBanners } from "@/components/shell/AppShellBanners";
 import LostAndFound from "@/components/LostAndFound";
-import { InboxSmartPicker } from "@/components/InboxSmartPicker";
+import type { InboxSmartPicker } from "@/components/InboxSmartPicker";
 
 export interface AppShellMainContentProps {
   currentView: string;
@@ -202,20 +202,6 @@ export function AppShellMainContent(props: AppShellMainContentProps) {
           避免 ADHD 用戶進入「今天」時被昨天的過期任務焦慮擊垮 */}
       {currentView === "inbox" && <LostAndFound />}
 
-      {/* 收集箱週整理「撈取排程」批量面板 — 僅個人收集箱 */}
-      {isPersonalInbox && (
-        <InboxSmartPicker
-          unscheduledTasks={inboxUnscheduledTasks}
-          allTasks={tasks}
-          isOpen={isInboxPickerOpen}
-          dailyCap={smartDailyCap}
-          onChangeDailyCap={onChangeDailyCap}
-          onClose={onCloseInboxPicker}
-          onScheduleSelected={onSmartScheduleBatch}
-          onArchiveTask={onArchiveUnscheduledTask}
-        />
-      )}
-
       {/* Shared List View */}
       {currentView === "archived" ? (
         <ArchivedTasksView />
@@ -262,6 +248,7 @@ export function AppShellMainContent(props: AppShellMainContentProps) {
           quickAddInput={quickAddInput}
           brainDumpRef={brainDumpRef}
           isInboxPickerOpen={isInboxPickerOpen}
+          smartDailyCap={smartDailyCap}
           inboxScheduledExpanded={inboxScheduledExpanded}
           completedExpanded={completedExpanded}
           overdueExpanded={overdueExpanded}
@@ -290,6 +277,10 @@ export function AppShellMainContent(props: AppShellMainContentProps) {
           onHoverLeave={onHoverLeave}
           onSmartSchedule={onSmartSchedule}
           onToggleInboxPicker={onToggleInboxPicker}
+          onChangeDailyCap={onChangeDailyCap}
+          onCloseInboxPicker={onCloseInboxPicker}
+          onSmartScheduleBatch={onSmartScheduleBatch}
+          onArchiveUnscheduledTask={onArchiveUnscheduledTask}
           onScheduledExpandedChange={onScheduledExpandedChange}
           onToggleScheduledExpanded={onToggleScheduledExpanded}
           onCompletedExpandedChange={onCompletedExpandedChange}
