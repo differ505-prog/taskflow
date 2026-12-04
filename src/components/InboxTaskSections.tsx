@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   DndContext, DragOverlay, closestCenter,
@@ -53,6 +52,22 @@ export interface InboxBatchProps {
   onToggleBatchSelect?: (id: string) => void;
 }
 
+/** 統一智能排程模式狀態與操作（與失物招領共享） */
+export interface InboxSmartModeProps {
+  isOpen: boolean;
+  selectedIds: string[];
+  assignmentById: Map<string, SmartRescheduleAssignment>;
+  dailyCap: number;
+  hasLostTasks: boolean;
+  onToggleOpen: () => void;
+  onTogglePick: (taskId: string) => void;
+  onChangeDailyCap: (cap: number) => void;
+  onReset: () => void;
+  onConfirm: () => void;
+  onClose: () => void;
+  onArchiveTask: (task: Task) => void;
+}
+
 export interface InboxTaskSectionsProps {
   /** 上段：尚未排期的任務 */
   unscheduledTasks: Task[];
@@ -96,14 +111,8 @@ export interface InboxTaskSectionsProps {
   /** 拖曳中的任務（DragOverlay 用的半透明卡片） */
   activeDragTask: Task | null | undefined;
 
-  /** 原地智能排程模式開關與回呼 */
-  isInboxPickerOpen: boolean;
-  onToggleInboxPicker: () => void;
-  smartDailyCap: number;
-  onChangeDailyCap: (cap: number) => void;
-  onCloseInboxPicker: () => void;
-  onSmartScheduleBatch: (assignments: SmartRescheduleAssignment[]) => void;
-  onArchiveUnscheduledTask: (task: Task) => void;
+  /** 原地統一智能排程模式 */
+  smartMode: InboxSmartModeProps;
 
   /** 已排好日期折疊偏好 */
   scheduledExpanded: boolean;
@@ -143,13 +152,7 @@ export function InboxTaskSections({
   onDragStart,
   onDragEnd,
   activeDragTask,
-  isInboxPickerOpen,
-  onToggleInboxPicker,
-  smartDailyCap,
-  onChangeDailyCap,
-  onCloseInboxPicker,
-  onSmartScheduleBatch,
-  onArchiveUnscheduledTask,
+  smartMode,
   scheduledExpanded,
   onScheduledExpandedChange,
   onToggleScheduledExpanded,
@@ -158,12 +161,6 @@ export function InboxTaskSections({
   batch,
 }: InboxTaskSectionsProps) {
   const addToTodayHandler = showAddToToday ? onAddToToday : undefined;
-
-  useEffect(() => {
-    if (isInboxPickerOpen && unscheduledTasks.length === 0) {
-      onCloseInboxPicker();
-    }
-  }, [isInboxPickerOpen, unscheduledTasks.length, onCloseInboxPicker]);
 
   const renderItemProps = (task: Task) => ({
     task,
@@ -194,19 +191,23 @@ export function InboxTaskSections({
 
   return (
     <>
-      {/* ── 上段：尚未排期（可原地切換智能排程模式）── */}
+      {/* ── 上段：尚未排期（可原地切換統一智能排程模式）── */}
       {unscheduledTasks.length > 0 &&
-        (isInboxPickerOpen ? (
+        (smartMode.isOpen ? (
           <InboxSmartPicker
             unscheduledTasks={unscheduledTasks}
-            allTasks={allTasks}
-            isOpen={isInboxPickerOpen}
-            dailyCap={smartDailyCap}
-            onChangeDailyCap={onChangeDailyCap}
-            onClose={onCloseInboxPicker}
-            onScheduleSelected={onSmartScheduleBatch}
-            onArchiveTask={onArchiveUnscheduledTask}
+            isOpen={smartMode.isOpen}
+            selectedIds={smartMode.selectedIds}
+            assignmentById={smartMode.assignmentById}
+            onTogglePick={smartMode.onTogglePick}
+            onArchiveTask={smartMode.onArchiveTask}
             onCompleteTask={onToggleStatus}
+            showEmbeddedBar={!smartMode.hasLostTasks}
+            dailyCap={smartMode.dailyCap}
+            onChangeDailyCap={smartMode.onChangeDailyCap}
+            onReset={smartMode.onReset}
+            onConfirm={smartMode.onConfirm}
+            onClose={smartMode.onClose}
           />
         ) : (
           <section className="flex flex-col gap-1">
@@ -238,12 +239,12 @@ export function InboxTaskSections({
                   type="button"
                   onClick={() => {
                     haptic("selection");
-                    onToggleInboxPicker();
+                    smartMode.onToggleOpen();
                   }}
-                  aria-expanded={isInboxPickerOpen}
+                  aria-expanded={smartMode.isOpen}
                   className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-medium transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] min-h-[36px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
                   style={{ background: "var(--brand-tint)", color: "var(--brand)" }}
-                  title="進入智能排程模式，挑幾件排入未來空檔"
+                  title="進入統一智能排程模式，可與失物招領一起配額"
                 >
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>智能排程</span>

@@ -2,7 +2,7 @@
 
 import type { Task } from "@/lib/types";
 import { EmptyState } from "@/components/EmptyState";
-import { InboxTaskSections } from "@/components/InboxTaskSections";
+import { InboxTaskSections, type InboxSmartModeProps } from "@/components/InboxTaskSections";
 import { PersonalTaskList } from "@/components/PersonalTaskList";
 import { TaskCollapsibleSections } from "@/components/TaskCollapsibleSections";
 import { BrainDumpEmptyState } from "@/components/shell/BrainDumpEmptyState";
@@ -26,8 +26,7 @@ export interface PersonalTaskListViewProps {
   viewMode: "list" | "grid";
   quickAddInput: string;
   brainDumpRef: React.RefObject<HTMLTextAreaElement | null>;
-  isInboxPickerOpen: boolean;
-  smartDailyCap: number;
+  smartMode: InboxSmartModeProps;
   inboxScheduledExpanded: boolean;
   completedExpanded: boolean;
   overdueExpanded: boolean;
@@ -56,11 +55,6 @@ export interface PersonalTaskListViewProps {
   onHoverEnter: (id: string) => void;
   onHoverLeave: (id: string) => void;
   onSmartSchedule: (id: string) => void;
-  onToggleInboxPicker: () => void;
-  onChangeDailyCap: (cap: number) => void;
-  onCloseInboxPicker: () => void;
-  onSmartScheduleBatch: Parameters<typeof InboxTaskSections>[0]["onSmartScheduleBatch"];
-  onArchiveUnscheduledTask: Parameters<typeof InboxTaskSections>[0]["onArchiveUnscheduledTask"];
   onScheduledExpandedChange: (open: boolean) => void;
   onToggleScheduledExpanded: () => void;
   onCompletedExpandedChange: (open: boolean) => void;
@@ -101,8 +95,7 @@ export function PersonalTaskListView(props: PersonalTaskListViewProps) {
     viewMode,
     quickAddInput,
     brainDumpRef,
-    isInboxPickerOpen,
-    smartDailyCap,
+    smartMode,
     inboxScheduledExpanded,
     completedExpanded,
     overdueExpanded,
@@ -130,11 +123,6 @@ export function PersonalTaskListView(props: PersonalTaskListViewProps) {
     onHoverEnter,
     onHoverLeave,
     onSmartSchedule,
-    onToggleInboxPicker,
-    onChangeDailyCap,
-    onCloseInboxPicker,
-    onSmartScheduleBatch,
-    onArchiveUnscheduledTask,
     onScheduledExpandedChange,
     onToggleScheduledExpanded,
     onCompletedExpandedChange,
@@ -240,13 +228,7 @@ export function PersonalTaskListView(props: PersonalTaskListViewProps) {
               smartScheduleLabel={smartScheduleLabel}
               smartScheduleTitle={smartScheduleTitle}
               onSmartSchedule={onSmartSchedule}
-              isInboxPickerOpen={isInboxPickerOpen}
-              onToggleInboxPicker={onToggleInboxPicker}
-              smartDailyCap={smartDailyCap}
-              onChangeDailyCap={onChangeDailyCap}
-              onCloseInboxPicker={onCloseInboxPicker}
-              onSmartScheduleBatch={onSmartScheduleBatch}
-              onArchiveUnscheduledTask={onArchiveUnscheduledTask}
+              smartMode={smartMode}
               scheduledExpanded={inboxScheduledExpanded}
               onScheduledExpandedChange={onScheduledExpandedChange}
               onToggleScheduledExpanded={onToggleScheduledExpanded}

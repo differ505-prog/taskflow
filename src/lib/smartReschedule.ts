@@ -358,3 +358,41 @@ export function computeSelectedSmartSchedulePlan(
     customOrderIds: selectedIds,
   });
 }
+
+/**
+ * 統一智慧排程：將「失物招領」與「尚未排期」合併為單一排程池，
+ * 嚴格依使用者點選順序（selectedIds）與每日上限共同配額，確保跨區落點絕不撞車。
+ */
+export function computeUnifiedSmartSchedulePlan(
+  selectedIds: string[],
+  candidateTasks: Task[],
+  allTasks: Task[],
+  todayStr: string,
+  options: Omit<SmartRescheduleOptions, "customOrderIds"> = {}
+): SmartRescheduleAssignment[] {
+  if (selectedIds.length === 0) return [];
+
+  const candidateMap = new Map<string, Task>();
+  for (const t of candidateTasks) {
+    if (!t.isArchived && t.status !== "done" && !t.parentId) {
+      candidateMap.set(t.id, t);
+    }
+  }
+
+  const seen = new Set<string>();
+  const picked: Task[] = [];
+  for (const id of selectedIds) {
+    if (seen.has(id)) continue;
+    const task = candidateMap.get(id);
+    if (task) {
+      seen.add(id);
+      picked.push(task);
+    }
+  }
+  if (picked.length === 0) return [];
+
+  return computeSmartReschedulePlan(picked, allTasks, todayStr, {
+    ...options,
+    customOrderIds: selectedIds,
+  });
+}

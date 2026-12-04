@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useApp } from "@/lib/AppContext";
 import { useExternalCalendar } from "@/hooks/useExternalCalendar";
 import { useConfirm } from "@/hooks/useConfirm";
@@ -189,6 +189,15 @@ export function AppShell({
   });
 
   const {
+    lostTasks,
+    activeSmartPickedIds,
+    unifiedSmartPlan,
+    unifiedAssignmentById,
+    unpickedLostCount,
+    toggleSmartPick,
+    ensureSmartPick,
+    selectAllLost,
+    resetSmartPicks,
     smartLabel: inboxSmartLabel,
     smartTitle: inboxSmartTitle,
     handleSmartScheduleOne,
@@ -200,9 +209,26 @@ export function AppShell({
     dailyCap: smartDailyCap,
     unscheduledTasks: inboxUnscheduledTasks,
     isPersonalInbox,
+    isSmartMode: isInboxPickerOpen,
     updateTask,
     onBatchScheduled: () => setIsInboxPickerOpen(false),
   });
+
+  useEffect(() => {
+    if (isInboxPickerOpen && lostTasks.length === 0 && inboxUnscheduledTasks.length === 0) {
+      setIsInboxPickerOpen(false);
+    }
+  }, [isInboxPickerOpen, lostTasks.length, inboxUnscheduledTasks.length]);
+
+  const handleEnterSmartMode = useCallback(
+    (initialTaskId?: string) => {
+      setIsInboxPickerOpen(true);
+      if (initialTaskId) {
+        ensureSmartPick(initialTaskId);
+      }
+    },
+    [ensureSmartPick],
+  );
 
   const {
     routeUpdateTask,
@@ -336,7 +362,6 @@ export function AppShell({
               viewMode={viewMode}
               quickAddInput={quickAddInput}
               brainDumpRef={brainDumpRef}
-              isInboxPickerOpen={isInboxPickerOpen}
               inboxScheduledExpanded={inboxScheduledExpanded}
               completedExpanded={completedExpanded}
               overdueExpanded={overdueExpanded}
@@ -346,7 +371,24 @@ export function AppShell({
               canDrag={canDrag}
               smartScheduleLabel={inboxSmartLabel}
               smartScheduleTitle={inboxSmartTitle}
-              smartDailyCap={smartDailyCap}
+              smartMode={{
+                isOpen: isInboxPickerOpen,
+                selectedIds: activeSmartPickedIds,
+                assignmentById: unifiedAssignmentById,
+                dailyCap: smartDailyCap,
+                hasLostTasks: lostTasks.length > 0,
+                lostCount: lostTasks.length,
+                unpickedLostCount,
+                onToggleOpen: () => setIsInboxPickerOpen((prev) => !prev),
+                onEnterSmartMode: handleEnterSmartMode,
+                onTogglePick: toggleSmartPick,
+                onSelectAllLost: selectAllLost,
+                onChangeDailyCap: handleChangeSmartDailyCap,
+                onReset: resetSmartPicks,
+                onConfirm: () => handleSmartScheduleBatch(unifiedSmartPlan),
+                onClose: () => setIsInboxPickerOpen(false),
+                onArchiveTask: handleArchiveUnscheduledTask,
+              }}
               onStatusChange={(status) => setActiveFilter({ ...activeFilter, status })}
               onViewModeChange={setViewMode}
               onWrapUp={() => { void proactiveWrap(filteredTasks); }}
@@ -370,17 +412,12 @@ export function AppShell({
               onHoverEnter={setHoveredTaskId}
               onHoverLeave={(id) => setHoveredTaskId((prev) => (prev === id ? null : prev))}
               onSmartSchedule={handleSmartScheduleOne}
-              onToggleInboxPicker={() => setIsInboxPickerOpen((prev) => !prev)}
               onScheduledExpandedChange={mainCallbacks.onScheduledExpandedChange}
               onToggleScheduledExpanded={toggleInboxScheduledExpanded}
               onCompletedExpandedChange={mainCallbacks.onCompletedExpandedChange}
               onToggleCompletedExpanded={toggleCompletedExpanded}
               onOverdueExpandedChange={mainCallbacks.onOverdueExpandedChange}
               onToggleOverdueExpanded={toggleOverdueExpanded}
-              onChangeDailyCap={handleChangeSmartDailyCap}
-              onCloseInboxPicker={() => setIsInboxPickerOpen(false)}
-              onSmartScheduleBatch={handleSmartScheduleBatch}
-              onArchiveUnscheduledTask={handleArchiveUnscheduledTask}
               onClearStatusFilter={() =>
                 setActiveFilter({ ...activeFilter, status: undefined })
               }

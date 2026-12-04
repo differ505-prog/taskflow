@@ -1,24 +1,35 @@
 "use client";
 import { getLocalToday } from "@/lib/dateUtils";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Leaf, ArchiveRestore, CalendarClock, RotateCcw, Circle } from "lucide-react";
+import { Sparkles, Leaf, ArchiveRestore, Circle } from "lucide-react";
 import { toast } from "sonner";
 import { useApp } from "@/lib/AppContext";
 import type { Task } from "@/lib/types";
 import {
   DEFAULT_DAILY_HARD_CAP,
-  DAILY_CAP_OPTIONS,
-  DAILY_CAP_CHANGE_EVENT,
-  readSavedDailyCap,
-  saveDailyCap,
   formatShortDateLabel,
   computeSmartReschedulePlan,
   type SmartRescheduleAssignment,
 } from "@/lib/smartReschedule";
 import { haptic } from "@/lib/haptics";
 import { fireTaskDoneConfetti, playTaskDoneSound } from "@/lib/confetti";
+
+export interface LostAndFoundProps {
+  /** 是否正處於全頁統一「智能排程模式」 */
+  isSmartMode?: boolean;
+  /** 進入統一智能排程模式（可選擇預先勾選指定任務） */
+  onEnterSmartMode?: (initialTaskId?: string) => void;
+  /** 與尚未排期區共享的優先序 ID 清單 */
+  selectedIds?: string[];
+  /** 與尚未排期區共享的即時排程落點對照表 */
+  assignmentById?: Map<string, SmartRescheduleAssignment>;
+  /** 切換統一排程池內的選取狀態 */
+  onTogglePick?: (taskId: string) => void;
+  /** 全站同步的每日硬排程上限 */
+  dailyCap?: number;
+}
 
 /**
  * LostAndFound — 失物招領
@@ -28,12 +39,10 @@ import { fireTaskDoneConfetti, playTaskDoneSound } from "@/lib/confetti";
  * - 標題用「失物招領」:把任務視為「被遺忘的念頭」,而非「債務」
  * - 不抖動、不警示色、不催促
  *
- * 溫柔的決策流（原地直接編輯，無重複子面板）:
- * - 左側真實完成圓圈：點選即可標記完成（支援循環任務推進與 5 秒復原）
- * - 原地 Tap-to-Rank：點任一列標題即依序標記 1→2→3，原地重排並即時重算每筆落點
- * - ✨ 全部智慧排入：依目前順序與未來 14 天每日硬排程負載（每日上限 3 件）一次攤平，附 5 秒復原
- * - ✨ 單筆「排 M/d」：只排入該筆至顯示的最空日，附 5 秒復原
- * - 🍃 無罪赦免：isArchived = true，移到封存頁。情緒包裝永遠與工程實作分離。
+ * 統一排程互動（與尚未排期區完全一致）:
+ * - 最左圓圈：真實完成檢核框（支援循環任務與 5 秒復原）
+ * - 一般模式：單筆「✨ 排 M/d」與「🍃 無罪赦免」＋ 右上角「✨ 智能排程」入口
+ * - 智能排程模式：與尚未排期共享頂部唯一控制條與 1→2→3 配額計算，絕不撞車
  *
  * Anti-pattern 防護（破壞產品核心=死罪）:
  * - 零紅色警告:絕對禁止 bg-red-* / text-red-* / border-red-* 等任何 red 色系 className
@@ -42,23 +51,15 @@ import { fireTaskDoneConfetti, playTaskDoneSound } from "@/lib/confetti";
  * - 零責備語氣:標題與按鈕都正念
  */
 
-export default function LostAndFound() {
+export default function LostAndFound({
+  isSmartMode = false,
+  onEnterSmartMode,
+  selectedIds = [],
+  assignmentById,
+  onTogglePick,
+  dailyCap = DEFAULT_DAILY_HARD_CAP,
+}: LostAndFoundProps) {
   const { tasks, updateTask, completeTask } = useApp();
-  const [rankedIds, setRankedIds] = useState<string[]>([]);
-  const [dailyCap, setDailyCap] = useState<number>(DEFAULT_DAILY_HARD_CAP);
-
-  useEffect(() => {
-    setDailyCap(readSavedDailyCap());
-    const syncCap = () => setDailyCap(readSavedDailyCap());
-    window.addEventListener(DAILY_CAP_CHANGE_EVENT, syncCap);
-    return () => window.removeEventListener(DAILY_CAP_CHANGE_EVENT, syncCap);
-  }, []);
-
-  const handleChangeDailyCap = (nextCap: number) => {
-    setDailyCap(nextCap);
-    saveDailyCap(nextCap);
-    haptic("selection");
-  };
 
   const today = getLocalToday(); // YYYY-MM-DD（本地時區）
 
@@ -80,28 +81,28 @@ export default function LostAndFound() {
     );
   }, [tasks, today]);
 
-  /** 過濾掉已被處理／封存的殘留 ID */
-  const activeRankedIds = useMemo(() => {
-    const validIds = new Set(lostTasks.map((t) => t.id));
-    return rankedIds.filter((id) => validIds.has(id));
-  }, [rankedIds, lostTasks]);
-
-  const toggleRank = (taskId: string) => {
-    setRankedIds((prev) =>
-      prev.includes(taskId) ? prev.filter((id) => id !== taskId) : [...prev, taskId]
-    );
-    haptic("selection");
-  };
-
-  /** 即時計算每筆的智慧落點（近端優先填滿 + 支援原地 Tap-to-Rank） */
-  const smartPlan = useMemo(
+  /** 一般模式下的單筆建議落點 */
+  const normalSmartPlan = useMemo(
     () =>
       computeSmartReschedulePlan(lostTasks, tasks, today, {
         dailyCap,
-        customOrderIds: activeRankedIds,
       }),
-    [lostTasks, tasks, today, dailyCap, activeRankedIds],
+    [lostTasks, tasks, today, dailyCap],
   );
+
+  /** 智能排程模式下：已挑選的項目依點選順序浮在上方，其餘接在後面 */
+  const smartOrderedItems = useMemo(() => {
+    if (!isSmartMode) return normalSmartPlan;
+    const pickedRank = new Map(selectedIds.map((id, idx) => [id, idx]));
+    return [...normalSmartPlan].sort((a, b) => {
+      const ra = pickedRank.get(a.task.id);
+      const rb = pickedRank.get(b.task.id);
+      if (ra !== undefined && rb !== undefined) return ra - rb;
+      if (ra !== undefined) return -1;
+      if (rb !== undefined) return 1;
+      return 0;
+    });
+  }, [isSmartMode, normalSmartPlan, selectedIds]);
 
   // 篩選為空 → 不渲染任何東西(零視覺噪音)
   if (lostTasks.length === 0) return null;
@@ -120,7 +121,6 @@ export default function LostAndFound() {
     }
 
     updateTask(task.id, updates);
-    setRankedIds((prev) => prev.filter((id) => id !== task.id));
     haptic("selection");
 
     const label = formatShortDateLabel(targetDate, today);
@@ -139,53 +139,10 @@ export default function LostAndFound() {
   };
 
   /**
-   * 一鍵全部智慧排入：依目前清單顯示的順序與日期落盤，附 5 秒全部 Undo
-   */
-  const handleConfirmBatchSmartSchedule = () => {
-    if (smartPlan.length === 0) return;
-
-    const snapshots = smartPlan.map((item) => ({
-      id: item.task.id,
-      prevDueDate: item.task.dueDate,
-      prevStartDate: item.task.startDate,
-    }));
-
-    for (const item of smartPlan) {
-      const updates: Partial<Task> = { dueDate: item.targetDate };
-      if (item.newStartDate !== undefined) {
-        updates.startDate = item.newStartDate;
-      }
-      updateTask(item.task.id, updates);
-    }
-
-    setRankedIds([]);
-    haptic("success");
-
-    toast.success(`已將 ${smartPlan.length} 項任務平均排入未來空檔`, {
-      duration: 5000,
-      action: {
-        label: "復原",
-        onClick: () => {
-          for (const snap of snapshots) {
-            updateTask(snap.id, {
-              dueDate: snap.prevDueDate,
-              ...(snap.prevStartDate !== undefined ? { startDate: snap.prevStartDate } : {}),
-            });
-          }
-        },
-      },
-    });
-  };
-
-  /**
    * 無罪赦免:isArchived = true(移到封存頁)
-   * 情緒包裝維持「原諒自己」的儀式感,底層才是工程上的封存操作。
-   * §2 spec:不改名為「移至封存」— 前端情緒包裝與後端資料流永遠分離。
-   * §3 anti-pattern:沒有自動刪除,Cron,或任何「用戶沒有按鈕就消失」的設計。
    */
   const handleDismiss = (task: Task) => {
     updateTask(task.id, { isArchived: true });
-    setRankedIds((prev) => prev.filter((id) => id !== task.id));
   };
 
   /**
@@ -200,7 +157,6 @@ export default function LostAndFound() {
     const prevRecurrence = task.recurrence;
 
     completeTask(task.id);
-    setRankedIds((prev) => prev.filter((id) => id !== task.id));
     fireTaskDoneConfetti(e.currentTarget);
     playTaskDoneSound();
     haptic("success");
@@ -239,8 +195,8 @@ export default function LostAndFound() {
       style={{ background: "var(--surface-muted)", borderColor: "var(--border)" }}
       aria-labelledby="lost-and-found-title"
     >
-      {/* 標題列 — 柔和、不責備 + 原地重置與一鍵全部智慧排入 */}
-      <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 pb-2">
+      {/* 標題列 — 統一入口，無重複的每日上限控制條 */}
+      <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3.5 pb-2">
         <div className="flex items-center gap-2 min-w-0">
           <ArchiveRestore
             className="h-4 w-4 flex-shrink-0"
@@ -255,85 +211,52 @@ export default function LostAndFound() {
             失物招領
           </h2>
           <span
+            className="text-[11px] px-1.5 py-0.5 rounded-full tabular-nums flex-shrink-0"
+            style={{
+              background: "var(--surface)",
+              color: "var(--text-tertiary)",
+            }}
+          >
+            {lostTasks.length}
+          </span>
+          <span
             className="text-xs truncate"
             style={{ color: "var(--text-tertiary)" }}
             aria-live="polite"
           >
-            · {lostTasks.length} 個任務，點圓圈完成 · 點標題排優先序
+            {isSmartMode
+              ? "· 點圓圈完成 · 點標題加入上方排程"
+              : "· 點圓圈完成"}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 flex-shrink-0">
-          <div
-            className="inline-flex items-center rounded-full border p-0.5 shadow-sm"
-            style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-            role="group"
-            aria-label="每日硬排程上限"
-            title="調整每天最多填滿幾件硬排程，滿了自動往後溢流"
-          >
-            <span className="px-1.5 text-[11px]" style={{ color: "var(--text-tertiary)" }}>
-              每日
-            </span>
-            {DAILY_CAP_OPTIONS.map((cap) => {
-              const active = dailyCap === cap;
-              return (
-                <button
-                  key={cap}
-                  type="button"
-                  onClick={() => handleChangeDailyCap(cap)}
-                  aria-pressed={active}
-                  className="min-w-[32px] h-[28px] sm:min-w-[24px] sm:h-[22px] rounded-full px-1.5 text-[11px] font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-                  style={
-                    active
-                      ? { background: "var(--brand)", color: "var(--brand-foreground)" }
-                      : { color: "var(--text-secondary)" }
-                  }
-                >
-                  {cap}
-                </button>
-              );
-            })}
-          </div>
-          {activeRankedIds.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                setRankedIds([]);
-                haptic("selection");
-              }}
-              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-              style={{
-                background: "var(--surface)",
-                color: "var(--text-secondary)",
-                borderColor: "var(--border)",
-              }}
-              title="清除自訂編號，恢復預設排序"
-            >
-              <RotateCcw className="h-3 w-3" aria-hidden />
-              重置
-            </button>
-          )}
+        {!isSmartMode && onEnterSmartMode && (
           <button
             type="button"
-            onClick={handleConfirmBatchSmartSchedule}
-            className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium shadow-sm transition-all duration-200 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-            style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
-            title={`從今天起依序填滿每日 ${dailyCap} 件硬排程，滿額自動順延`}
+            onClick={() => {
+              haptic("selection");
+              onEnterSmartMode();
+            }}
+            className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-medium transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] min-h-[36px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+            style={{ background: "var(--brand-tint)", color: "var(--brand)" }}
+            title="進入統一智能排程模式，與未排期任務一起配額"
           >
-            <CalendarClock className="h-3.5 w-3.5" aria-hidden />
-            <span>全部智慧排入 ({smartPlan.length})</span>
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>智能排程</span>
           </button>
-        </div>
+        )}
       </header>
 
-      {/* 單一清單：最左側真實完成圓圈，點擊標題標記優先序 1→2→3，右側單筆落點與無罪赦免 */}
+      {/* 清單：最左真實完成圓圈，中間標題（一般模式點進排程／排程模式切換序號），右側動作 */}
       <ul className="px-2 pb-2">
         <AnimatePresence initial={false}>
-          {smartPlan.map((item) => {
+          {smartOrderedItems.map((item) => {
             const { task, targetDate, existingLoadBefore } = item;
-            const rankIndex = activeRankedIds.indexOf(task.id);
-            const isRanked = rankIndex !== -1;
-            const targetLabel = formatShortDateLabel(targetDate, today);
+            const rankIndex = selectedIds.indexOf(task.id);
+            const isPicked = isSmartMode && rankIndex !== -1;
+            const sharedAssignment = isSmartMode ? assignmentById?.get(task.id) : undefined;
+            const previewDate = sharedAssignment?.targetDate ?? targetDate;
+            const previewLabel = formatShortDateLabel(previewDate, today);
 
             return (
               <motion.li
@@ -357,19 +280,27 @@ export default function LostAndFound() {
                   <Circle className="w-[18px] h-[18px]" aria-hidden />
                 </button>
 
-                {/* 中間：點擊標題即可原地標記優先序 1→2→3 並即時重排 */}
+                {/* 中間：一般模式點標題進入智能排程；排程模式點標題切換 1→2→3 */}
                 <button
                   type="button"
-                  onClick={() => toggleRank(task.id)}
-                  aria-pressed={isRanked}
-                  className="group/rank flex items-center gap-2 min-w-0 flex-1 text-left rounded-lg py-1 transition-opacity hover:opacity-90 active:scale-[0.99] min-h-[44px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+                  onClick={() => {
+                    if (isSmartMode) {
+                      onTogglePick?.(task.id);
+                    } else {
+                      onEnterSmartMode?.(task.id);
+                    }
+                  }}
+                  aria-pressed={isSmartMode ? isPicked : undefined}
+                  className="flex items-center gap-2 min-w-0 flex-1 text-left rounded-lg py-1 transition-opacity hover:opacity-90 active:scale-[0.99] min-h-[44px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
                   title={
-                    isRanked
-                      ? `目前第 ${rankIndex + 1} 優先，點擊取消編號`
-                      : "點擊標記為優先排程"
+                    isSmartMode
+                      ? isPicked
+                        ? `目前第 ${rankIndex + 1} 優先，點擊取消編號`
+                        : "點擊標記為優先排程"
+                      : "點擊進入智能排程並標記此任務"
                   }
                 >
-                  {isRanked && (
+                  {isPicked && (
                     <span
                       className="w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-semibold flex-shrink-0 transition-colors tabular-nums"
                       style={{
@@ -382,48 +313,83 @@ export default function LostAndFound() {
                   )}
                   <span
                     className={
-                      isRanked
+                      isPicked
                         ? "line-clamp-2 break-words text-sm font-medium"
                         : "line-clamp-2 break-words text-sm"
                     }
-                    style={{ color: isRanked ? "var(--text-primary)" : "var(--text-secondary)" }}
+                    style={{ color: isPicked ? "var(--text-primary)" : "var(--text-secondary)" }}
                   >
                     {task.title}
                   </span>
                 </button>
 
-                {/* 右側：兩個溫柔的按鈕 */}
+                {/* 右側：智能排程模式顯示即時共算落點預覽或無罪赦免；一般模式顯示單筆排程或無罪赦免 */}
                 <div className="flex flex-shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => handleSmartResurrectOne(item)}
-                    aria-label={`復活「${task.title}」，排入 ${targetLabel}`}
-                    title={`排入 ${targetLabel}（該日原 ${existingLoadBefore} 件硬排程）`}
-                    className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] min-h-[36px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-                    style={{
-                      background: "var(--surface)",
-                      color: "var(--text-secondary)",
-                      borderColor: "var(--border)",
-                    }}
-                  >
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                    <span>排 {targetLabel}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDismiss(task)}
-                    aria-label={`無罪赦免「${task.title}」,徹底釋放`}
-                    title="無罪赦免 — 徹底放下"
-                    className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] min-h-[36px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-                    style={{
-                      background: "var(--surface)",
-                      color: "var(--text-secondary)",
-                      borderColor: "var(--border)",
-                    }}
-                  >
-                    <Leaf className="h-3.5 w-3.5" aria-hidden />
-                    無罪赦免
-                  </button>
+                  {isSmartMode ? (
+                    sharedAssignment ? (
+                      <span
+                        className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs shadow-sm"
+                        style={{
+                          background: "var(--surface)",
+                          color: "var(--brand)",
+                          borderColor: "var(--border)",
+                        }}
+                        title={`該日原 ${sharedAssignment.existingLoadBefore} 件硬排程`}
+                      >
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                        <span>排 {previewLabel}</span>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleDismiss(task)}
+                        aria-label={`無罪赦免「${task.title}」,徹底釋放`}
+                        title="無罪赦免 — 徹底放下"
+                        className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] min-h-[36px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+                        style={{
+                          background: "var(--surface)",
+                          color: "var(--text-secondary)",
+                          borderColor: "var(--border)",
+                        }}
+                      >
+                        <Leaf className="h-3.5 w-3.5" aria-hidden />
+                        無罪赦免
+                      </button>
+                    )
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handleSmartResurrectOne(item)}
+                        aria-label={`復活「${task.title}」，排入 ${previewLabel}`}
+                        title={`排入 ${previewLabel}（該日原 ${existingLoadBefore} 件硬排程）`}
+                        className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] min-h-[36px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+                        style={{
+                          background: "var(--surface)",
+                          color: "var(--text-secondary)",
+                          borderColor: "var(--border)",
+                        }}
+                      >
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                        <span>排 {previewLabel}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDismiss(task)}
+                        aria-label={`無罪赦免「${task.title}」,徹底釋放`}
+                        title="無罪赦免 — 徹底放下"
+                        className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] min-h-[36px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+                        style={{
+                          background: "var(--surface)",
+                          color: "var(--text-secondary)",
+                          borderColor: "var(--border)",
+                        }}
+                      >
+                        <Leaf className="h-3.5 w-3.5" aria-hidden />
+                        無罪赦免
+                      </button>
+                    </>
+                  )}
                 </div>
               </motion.li>
             );

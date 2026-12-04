@@ -10,6 +10,7 @@ import {
   buildDateWindow,
   isUnscheduledTask,
   computeSelectedSmartSchedulePlan,
+  computeUnifiedSmartSchedulePlan,
   formatShortDateLabel,
   formatTaskScheduleChip,
   partitionInboxActiveTasks,
@@ -366,5 +367,39 @@ describe("partitionInboxActiveTasks", () => {
     const { unscheduled, scheduled } = partitionInboxActiveTasks([]);
     expect(unscheduled).toEqual([]);
     expect(scheduled).toEqual([]);
+  });
+});
+
+describe("computeUnifiedSmartSchedulePlan", () => {
+  it("失物招領與尚未排期混排時共用每日上限，不搶同一天名額", () => {
+    const today = "2026-11-26";
+    // 今天已有 2 件硬排程，若 dailyCap = 3，今天只剩 1 個名額
+    const existing1 = makeTask({ id: "ex1", dueDate: today });
+    const existing2 = makeTask({ id: "ex2", dueDate: today });
+    const lost1 = makeTask({ id: "lost1", title: "失物 1", dueDate: "2026-11-24" });
+    const unsched1 = makeTask({ id: "un1", title: "未排期 1" });
+    const lost2 = makeTask({ id: "lost2", title: "失物 2", dueDate: "2026-11-25" });
+    const allTasks = [existing1, existing2, lost1, unsched1, lost2];
+
+    const plan = computeUnifiedSmartSchedulePlan(
+      ["lost1", "un1", "lost2"],
+      [lost1, lost2, unsched1],
+      allTasks,
+      today,
+      { dailyCap: 3 }
+    );
+
+    expect(plan.map((p) => p.task.id)).toEqual(["lost1", "un1", "lost2"]);
+    // lost1 拿走今天最後 1 個名額；un1 順延到明天；lost2 也進明天
+    expect(plan[0].targetDate).toBe("2026-11-26");
+    expect(plan[1].targetDate).toBe("2026-11-27");
+    expect(plan[2].targetDate).toBe("2026-11-27");
+  });
+
+  it("未選取時回傳空陣列（零自動排程）", () => {
+    const today = "2026-11-26";
+    const lost1 = makeTask({ id: "lost1", dueDate: "2026-11-24" });
+    const unsched1 = makeTask({ id: "un1" });
+    expect(computeUnifiedSmartSchedulePlan([], [lost1, unsched1], [lost1, unsched1], today)).toEqual([]);
   });
 });

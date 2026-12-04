@@ -1,115 +1,69 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Leaf, X, RotateCcw, Circle } from "lucide-react";
+import { Sparkles, Leaf, Circle } from "lucide-react";
 import { getLocalToday } from "@/lib/dateUtils";
 import { haptic } from "@/lib/haptics";
 import { fireTaskDoneConfetti, playTaskDoneSound } from "@/lib/confetti";
 import type { Task } from "@/lib/types";
 import {
-  DAILY_CAP_OPTIONS,
-  computeSelectedSmartSchedulePlan,
   formatShortDateLabel,
   type SmartRescheduleAssignment,
 } from "@/lib/smartReschedule";
+import { UnifiedSmartScheduleBar } from "./UnifiedSmartScheduleBar";
 
 /**
- * InboxSmartPicker — 收集箱「尚未排期」原地智能排程模式
+ * InboxSmartPicker — 收集箱「尚未排期」原地智能排程區
  *
- * 核心原則（Pull-based 防呆 + 原地切換）：
- * - 預設全不選（selectedIds = []），零自動排程、絕不預設全選
- * - 原地取代一般清單渲染，不另開重複複製面板
- * - 與失物招領統一互動：左圓圈＝完成任務、點標題＝標記優先序 1→2→3
- * - 零 red 色系、零驚嘆號、零責備語氣（§5 情緒保護）
- * - 不改視圖、不搶 Zen 焦點、不開 Modal（§5a 流程鎖定）
- *
- * 視覺：全面採用 DESIGN_SYSTEM.md 的 CSS Token（var(--surface*) / var(--border*) /
- * var(--text*) / var(--brand*)），以支援 <html data-theme="dark"> 手動切換。
+ * 與 LostAndFound 共享同一份 selectedIds 與 assignmentById（單一排程池），
+ * 無失物時內嵌唯一頂部控制條，有失物時則由頁頂 UnifiedSmartScheduleBar 統一控制。
  */
 
 export interface InboxSmartPickerProps {
   unscheduledTasks: Task[];
-  allTasks: Task[];
   isOpen: boolean;
-  dailyCap: number;
-  onChangeDailyCap: (cap: number) => void;
-  onClose: () => void;
-  onScheduleSelected: (assignments: SmartRescheduleAssignment[]) => void;
+  selectedIds: string[];
+  assignmentById: Map<string, SmartRescheduleAssignment>;
+  onTogglePick: (taskId: string) => void;
   onArchiveTask: (task: Task) => void;
   onCompleteTask?: (taskId: string) => void;
+  /** 當沒有失物招領任務時，在區塊頂部內嵌統一控制條 */
+  showEmbeddedBar: boolean;
+  dailyCap: number;
+  onChangeDailyCap: (cap: number) => void;
+  onReset: () => void;
+  onConfirm: () => void;
+  onClose: () => void;
 }
 
 export function InboxSmartPicker({
   unscheduledTasks,
-  allTasks,
   isOpen,
-  dailyCap,
-  onChangeDailyCap,
-  onClose,
-  onScheduleSelected,
+  selectedIds,
+  assignmentById,
+  onTogglePick,
   onArchiveTask,
   onCompleteTask,
+  showEmbeddedBar,
+  dailyCap,
+  onChangeDailyCap,
+  onReset,
+  onConfirm,
+  onClose,
 }: InboxSmartPickerProps) {
-  // 預設必須全不選 —— 零自動排程
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const today = getLocalToday();
-
-  /** 每次收起後重開必須重置選取狀態 */
-  useEffect(() => {
-    if (!isOpen) setSelectedIds([]);
-  }, [isOpen]);
-
-  /** 過濾掉已不在候選清單內的殘留 ID */
-  const activeSelectedIds = useMemo(() => {
-    const validIds = new Set(unscheduledTasks.map((t) => t.id));
-    return selectedIds.filter((id) => validIds.has(id));
-  }, [selectedIds, unscheduledTasks]);
-
-  const selectedPlan = useMemo(
-    () =>
-      computeSelectedSmartSchedulePlan(
-        activeSelectedIds,
-        unscheduledTasks,
-        allTasks,
-        today,
-        { dailyCap }
-      ),
-    [activeSelectedIds, unscheduledTasks, allTasks, today, dailyCap]
-  );
-
-  const assignmentById = useMemo(
-    () => new Map(selectedPlan.map((item) => [item.task.id, item])),
-    [selectedPlan]
-  );
-
-  /** Tap-to-Pick & Rank：已選則移除，未選則 append 到尾端（1→2→3） */
-  const togglePick = useCallback((taskId: string) => {
-    setSelectedIds((prev) =>
-      prev.includes(taskId) ? prev.filter((id) => id !== taskId) : [...prev, taskId]
-    );
-    haptic("selection");
-  }, []);
-
-  // Esc 關閉面板（僅在開啟時監聽）
-  useEffect(() => {
-    if (!isOpen) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [isOpen, onClose]);
 
   /** 已點選的依點選順序浮在最上方，未點選的維持原順序接在後面 */
   const orderedTasks = useMemo(() => {
-    const selected = activeSelectedIds
-      .map((id) => unscheduledTasks.find((t) => t.id === id))
-      .filter((t): t is Task => Boolean(t));
-    const pickedSet = new Set(activeSelectedIds);
+    const pickedSet = new Set(selectedIds);
+    const rankMap = new Map(selectedIds.map((id, idx) => [id, idx]));
+    const selected = unscheduledTasks
+      .filter((t) => pickedSet.has(t.id))
+      .sort((a, b) => (rankMap.get(a.id) ?? 0) - (rankMap.get(b.id) ?? 0));
     const rest = unscheduledTasks.filter((t) => !pickedSet.has(t.id));
     return [...selected, ...rest];
-  }, [activeSelectedIds, unscheduledTasks]);
+  }, [selectedIds, unscheduledTasks]);
 
   if (!isOpen || unscheduledTasks.length === 0) return null;
 
@@ -119,7 +73,6 @@ export function InboxSmartPicker({
   ) => {
     e.stopPropagation();
     if (!onCompleteTask) return;
-    setSelectedIds((prev) => prev.filter((id) => id !== task.id));
     onCompleteTask(task.id);
     fireTaskDoneConfetti(e.currentTarget);
     playTaskDoneSound();
@@ -135,19 +88,36 @@ export function InboxSmartPicker({
       style={{ background: "var(--surface-muted)", borderColor: "var(--border)" }}
       aria-labelledby="inbox-smart-picker-title"
     >
-      <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3.5 pb-2">
+      {showEmbeddedBar ? (
+        <div className="border-b" style={{ borderColor: "var(--border)" }}>
+          <UnifiedSmartScheduleBar
+            embedded
+            selectedCount={selectedIds.length}
+            lostCount={0}
+            unpickedLostCount={0}
+            dailyCap={dailyCap}
+            onChangeDailyCap={onChangeDailyCap}
+            onSelectAllLost={() => {}}
+            onReset={onReset}
+            onConfirm={onConfirm}
+            onClose={onClose}
+          />
+        </div>
+      ) : null}
+
+      <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3 pb-1.5">
         <div className="flex items-center gap-2 min-w-0">
           <Sparkles
-            className="h-4 w-4 flex-shrink-0"
+            className="h-3.5 w-3.5 flex-shrink-0"
             style={{ color: "var(--brand)" }}
             aria-hidden
           />
           <h2
             id="inbox-smart-picker-title"
-            className="text-sm font-medium flex-shrink-0"
-            style={{ color: "var(--text-primary)" }}
+            className="text-[12px] font-medium flex-shrink-0"
+            style={{ color: "var(--text-secondary)" }}
           >
-            尚未排期 · 智能排程
+            尚未排期
           </h2>
           <span
             className="text-[11px] px-1.5 py-0.5 rounded-full tabular-nums flex-shrink-0"
@@ -161,100 +131,9 @@ export function InboxSmartPicker({
           <span
             className="text-xs truncate"
             style={{ color: "var(--text-tertiary)" }}
-            aria-live="polite"
           >
-            {activeSelectedIds.length > 0
-              ? `· 已選 ${activeSelectedIds.length} 件，其餘留在收集箱`
-              : "· 點圓圈完成 · 點標題挑進這週排程"}
+            · 點圓圈完成 · 點標題加入上方排程
           </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5 flex-shrink-0">
-          {/* 每日上限切換器 */}
-          <div
-            className="inline-flex items-center rounded-full border p-0.5 shadow-sm"
-            style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-            role="group"
-            aria-label="每日硬排程上限"
-            title="調整每天最多填滿幾件硬排程，滿了自動往後溢流"
-          >
-            <span className="px-1.5 text-[11px]" style={{ color: "var(--text-tertiary)" }}>
-              每日
-            </span>
-            {DAILY_CAP_OPTIONS.map((cap) => {
-              const active = dailyCap === cap;
-              return (
-                <button
-                  key={cap}
-                  type="button"
-                  onClick={() => onChangeDailyCap(cap)}
-                  aria-pressed={active}
-                  className="min-w-[32px] h-[28px] sm:min-w-[24px] sm:h-[22px] rounded-full px-1.5 text-[11px] font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-                  style={
-                    active
-                      ? { background: "var(--brand)", color: "var(--brand-foreground)" }
-                      : { color: "var(--text-secondary)" }
-                  }
-                >
-                  {cap}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* 重置（僅在有選取時顯示） */}
-          {activeSelectedIds.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedIds([]);
-                haptic("selection");
-              }}
-              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-              style={{
-                background: "var(--surface)",
-                color: "var(--text-secondary)",
-                borderColor: "var(--border)",
-              }}
-              title="清除自訂編號，恢復預設排序"
-            >
-              <RotateCcw className="h-3 w-3" aria-hidden />
-              重置
-            </button>
-          )}
-
-          {/* 主 CTA：只排入使用者親手點選的任務 */}
-          <button
-            type="button"
-            onClick={() => {
-              if (selectedPlan.length === 0) return;
-              onScheduleSelected(selectedPlan);
-              setSelectedIds([]);
-            }}
-            disabled={selectedPlan.length === 0}
-            className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium shadow-sm transition-all duration-200 ease-out active:scale-[0.97] disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-            style={{ background: "var(--brand)", color: "var(--brand-foreground)" }}
-            title={`依點選順序填滿未來空檔，每天最多 ${dailyCap} 件`}
-          >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden />
-            <span>排入所選 ({selectedPlan.length})</span>
-          </button>
-
-          {/* 結束智能排程模式 */}
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
-            style={{
-              background: "var(--surface)",
-              color: "var(--text-secondary)",
-              borderColor: "var(--border)",
-            }}
-            title="退出智能排程模式 (Esc)"
-          >
-            <X className="h-3 w-3" aria-hidden />
-            結束
-          </button>
         </div>
       </header>
 
@@ -262,7 +141,7 @@ export function InboxSmartPicker({
       <ul className="px-2 pb-2">
         <AnimatePresence initial={false}>
           {orderedTasks.map((task) => {
-            const rankIndex = activeSelectedIds.indexOf(task.id);
+            const rankIndex = selectedIds.indexOf(task.id);
             const isPicked = rankIndex !== -1;
             const assignment = assignmentById.get(task.id);
 
@@ -294,7 +173,7 @@ export function InboxSmartPicker({
                   {/* 中間：點擊標題即標記 1→2→3 */}
                   <button
                     type="button"
-                    onClick={() => togglePick(task.id)}
+                    onClick={() => onTogglePick(task.id)}
                     aria-pressed={isPicked}
                     className="flex items-center gap-2 min-w-0 flex-1 text-left rounded-lg py-1 transition-opacity hover:opacity-90 active:scale-[0.99] min-h-[44px] sm:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
                     title={isPicked ? `目前第 ${rankIndex + 1} 優先，點擊取消編號` : "點擊標記為想排的任務"}
@@ -319,7 +198,7 @@ export function InboxSmartPicker({
                     </span>
                   </button>
 
-                  {/* 右側：落點預覽 或 溫柔放著 */}
+                  {/* 右側：共算落點預覽 或 溫柔放著 */}
                   <div className="flex flex-shrink-0 items-center gap-1">
                     {assignment ? (
                       <span

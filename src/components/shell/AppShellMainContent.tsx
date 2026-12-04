@@ -8,7 +8,8 @@ import { SharedListView } from "@/components/shell/SharedListView";
 import { PersonalTaskListView } from "@/components/shell/PersonalTaskListView";
 import { AppShellBanners } from "@/components/shell/AppShellBanners";
 import LostAndFound from "@/components/LostAndFound";
-import type { InboxSmartPicker } from "@/components/InboxSmartPicker";
+import { UnifiedSmartScheduleBar } from "@/components/UnifiedSmartScheduleBar";
+import type { InboxSmartModeProps } from "@/components/InboxTaskSections";
 
 export interface AppShellMainContentProps {
   currentView: string;
@@ -35,7 +36,6 @@ export interface AppShellMainContentProps {
   viewMode: "list" | "grid";
   quickAddInput: string;
   brainDumpRef: React.RefObject<HTMLTextAreaElement | null>;
-  isInboxPickerOpen: boolean;
   inboxScheduledExpanded: boolean;
   completedExpanded: boolean;
   overdueExpanded: boolean;
@@ -45,7 +45,12 @@ export interface AppShellMainContentProps {
   canDrag: boolean;
   smartScheduleLabel?: string;
   smartScheduleTitle?: string;
-  smartDailyCap: number;
+  smartMode: InboxSmartModeProps & {
+    lostCount: number;
+    unpickedLostCount: number;
+    onEnterSmartMode: (initialTaskId?: string) => void;
+    onSelectAllLost: () => void;
+  };
   // 事件
   onStatusChange: (status?: Task["status"]) => void;
   onViewModeChange: (mode: "list" | "grid") => void;
@@ -65,21 +70,12 @@ export interface AppShellMainContentProps {
   onHoverEnter: (id: string) => void;
   onHoverLeave: (id: string) => void;
   onSmartSchedule: (id: string) => void;
-  onToggleInboxPicker: () => void;
   onScheduledExpandedChange: (open: boolean) => void;
   onToggleScheduledExpanded: () => void;
   onCompletedExpandedChange: (open: boolean) => void;
   onToggleCompletedExpanded: () => void;
   onOverdueExpandedChange: (open: boolean) => void;
   onToggleOverdueExpanded: () => void;
-  onChangeDailyCap: (cap: number) => void;
-  onCloseInboxPicker: () => void;
-  onSmartScheduleBatch: Parameters<
-    typeof InboxSmartPicker
-  >[0]["onScheduleSelected"];
-  onArchiveUnscheduledTask: Parameters<
-    typeof InboxSmartPicker
-  >[0]["onArchiveTask"];
   onClearStatusFilter: () => void;
   onSharedToggleStatus: (id: string) => void;
   onSharedDelete: (id: string) => void;
@@ -122,7 +118,6 @@ export function AppShellMainContent(props: AppShellMainContentProps) {
     viewMode,
     quickAddInput,
     brainDumpRef,
-    isInboxPickerOpen,
     inboxScheduledExpanded,
     completedExpanded,
     overdueExpanded,
@@ -132,7 +127,7 @@ export function AppShellMainContent(props: AppShellMainContentProps) {
     canDrag,
     smartScheduleLabel,
     smartScheduleTitle,
-    smartDailyCap,
+    smartMode,
     onStatusChange,
     onViewModeChange,
     onWrapUp,
@@ -151,17 +146,12 @@ export function AppShellMainContent(props: AppShellMainContentProps) {
     onHoverEnter,
     onHoverLeave,
     onSmartSchedule,
-    onToggleInboxPicker,
     onScheduledExpandedChange,
     onToggleScheduledExpanded,
     onCompletedExpandedChange,
     onToggleCompletedExpanded,
     onOverdueExpandedChange,
     onToggleOverdueExpanded,
-    onChangeDailyCap,
-    onCloseInboxPicker,
-    onSmartScheduleBatch,
-    onArchiveUnscheduledTask,
     onClearStatusFilter,
     onSharedToggleStatus,
     onSharedDelete,
@@ -197,10 +187,34 @@ export function AppShellMainContent(props: AppShellMainContentProps) {
         />
       )}
 
+      {/* 統一智能排程頂部控制條（有失物招領時置於兩區最上方，共同支配配額與 1→2→3 優先序） */}
+      {isPersonalInbox && smartMode.isOpen && smartMode.hasLostTasks && (
+        <UnifiedSmartScheduleBar
+          selectedCount={smartMode.selectedIds.length}
+          lostCount={smartMode.lostCount}
+          unpickedLostCount={smartMode.unpickedLostCount}
+          dailyCap={smartMode.dailyCap}
+          onChangeDailyCap={smartMode.onChangeDailyCap}
+          onSelectAllLost={smartMode.onSelectAllLost}
+          onReset={smartMode.onReset}
+          onConfirm={smartMode.onConfirm}
+          onClose={smartMode.onClose}
+        />
+      )}
+
       {/* 失物招領 — 只在 Inbox(任務大廳)頂端顯示
           死守「Today = 神聖專注區」:失物招領永遠不出現在「今天/禪模式」等專注視圖
           避免 ADHD 用戶進入「今天」時被昨天的過期任務焦慮擊垮 */}
-      {currentView === "inbox" && <LostAndFound />}
+      {currentView === "inbox" && (
+        <LostAndFound
+          isSmartMode={isPersonalInbox && smartMode.isOpen}
+          onEnterSmartMode={isPersonalInbox ? smartMode.onEnterSmartMode : undefined}
+          selectedIds={smartMode.selectedIds}
+          assignmentById={smartMode.assignmentById}
+          onTogglePick={smartMode.onTogglePick}
+          dailyCap={smartMode.dailyCap}
+        />
+      )}
 
       {/* Shared List View */}
       {currentView === "archived" ? (
@@ -247,8 +261,7 @@ export function AppShellMainContent(props: AppShellMainContentProps) {
           viewMode={viewMode}
           quickAddInput={quickAddInput}
           brainDumpRef={brainDumpRef}
-          isInboxPickerOpen={isInboxPickerOpen}
-          smartDailyCap={smartDailyCap}
+          smartMode={smartMode}
           inboxScheduledExpanded={inboxScheduledExpanded}
           completedExpanded={completedExpanded}
           overdueExpanded={overdueExpanded}
@@ -276,11 +289,6 @@ export function AppShellMainContent(props: AppShellMainContentProps) {
           onHoverEnter={onHoverEnter}
           onHoverLeave={onHoverLeave}
           onSmartSchedule={onSmartSchedule}
-          onToggleInboxPicker={onToggleInboxPicker}
-          onChangeDailyCap={onChangeDailyCap}
-          onCloseInboxPicker={onCloseInboxPicker}
-          onSmartScheduleBatch={onSmartScheduleBatch}
-          onArchiveUnscheduledTask={onArchiveUnscheduledTask}
           onScheduledExpandedChange={onScheduledExpandedChange}
           onToggleScheduledExpanded={onToggleScheduledExpanded}
           onCompletedExpandedChange={onCompletedExpandedChange}
