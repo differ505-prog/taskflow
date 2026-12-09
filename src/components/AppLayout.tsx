@@ -34,7 +34,7 @@ import { useConfirm } from "@/hooks/useConfirm";
 import { Calendar, Eye, Flame } from "lucide-react";
 
 // ─── Inner app (has access to useApp) ───────────────────────
-function AppLayoutInner() {
+function AppLayoutInner({ inDrawer = false }: { inDrawer?: boolean }) {
   const { currentView, currentListId, currentSharedListId, addList, updateList, deleteList, setCurrentView, setCurrentSharedList, removeAcceptedSharedList, viewCounts, tasks, checkIncomingShareLink, lists, toggleTaskStatus, completeTask, deleteTask, forceReload, sharedLists, selectedTaskId, selectTask } = useApp();
   const { user } = useAuth();
   const confirm = useConfirm();
@@ -321,7 +321,7 @@ function AppLayoutInner() {
       <IOSInstallPrompt />
       <AndroidInstallPrompt />
       <AhaMoment />
-      <div className="flex h-[100dvh] overflow-hidden">
+      <div className={`flex ${inDrawer ? "flex-1 min-h-0 h-full" : "h-[100dvh]"} overflow-hidden`}>
       {/* Desktop Sidebar */}
       <div className="hidden md:flex flex-shrink-0">
         <Sidebar
@@ -339,7 +339,7 @@ function AppLayoutInner() {
       </div>
 
       {/* Main content — flex column, AppShell scrolls within */}
-      <div className="flex-1 min-w-0 flex flex-col pb-[calc(60px+env(safe-area-inset-bottom,0px)+12px)] md:pb-0">
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden pb-[calc(60px+env(safe-area-inset-bottom,0px)+12px)] md:pb-0">
         {/* Global Search Bar — 全站指令面板入口（手機 / 桌機皆可） */}
         <div className="flex justify-end px-4 md:px-6 pt-3 pb-1 flex-shrink-0">
           <GlobalSearchBar
@@ -543,6 +543,6 @@ function MonthViewTabs({
 
 // ─── Root layout ───────────────────────────────────────────
 // 純業務元件容器 — Provider 鏈已上移至 app/layout.tsx (見 AppProviders)
-export function AppLayout() {
-  return <AppLayoutInner />;
+export function AppLayout({ inDrawer = false }: { inDrawer?: boolean } = {}) {
+  return <AppLayoutInner inDrawer={inDrawer} />;
 }

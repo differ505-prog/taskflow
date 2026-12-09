@@ -113,9 +113,9 @@ export function PullToRefresh({ onRefresh, children, className = "" }: PullToRef
         ) : null}
       </div>
 
-      {/* Content — height driven by children, scroll handled by inner scroll container in AppShell */}
+      {/* Content — flex column so inner scroll container in AppShell stays height-bounded */}
       <div
-        className="relative z-0 flex-1 min-h-0"
+        className="relative z-0 flex-1 min-h-0 flex flex-col"
         style={{ transform: pullDistance > 0 ? `translateY(${pullDistance}px)` : undefined, transition: refreshing ? "none" : "transform 0.2s ease-out" }}
       >
         {children}

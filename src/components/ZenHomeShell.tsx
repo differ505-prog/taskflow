@@ -84,7 +84,7 @@ export default function ZenHomeShell() {
           <BoardDrawer
             isOpen={isBoardOpen}
             onClose={closeBoard}
-            content={<AppLayout />}
+            content={<AppLayout inDrawer />}
           />
         </>
       )}
