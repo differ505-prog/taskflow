@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useAuth } from "@/lib/AuthContext";
+import { AUTH_PROVIDERS } from "@/lib/authConfig";
 import { translateAuthError } from "@/lib/errorMessages";
 import { Loader2, Check, RotateCcw, Sparkles, Timer, Tag } from "lucide-react";
 import { Card } from "@/components/ui/Card";
@@ -63,7 +64,7 @@ const INITIAL_PREVIEW_TASKS: PreviewTask[] = [
 ];
 
 export function LandingPage({ onGuestMode }: LandingPageProps) {
-  const { signInWithGoogle, loading: authLoading } = useAuth();
+  const { signInWithGoogle, signInWithApple, loading: authLoading } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
   const [previewTasks, setPreviewTasks] = useState<PreviewTask[]>(INITIAL_PREVIEW_TASKS);
@@ -87,6 +88,17 @@ export function LandingPage({ onGuestMode }: LandingPageProps) {
       await signInWithGoogle();
     } catch (e: any) {
       setError(translateAuthError(e));
+      setSigningIn(false);
+    }
+  };
+
+  const handleApple = async () => {
+    setError(null);
+    setSigningIn(true);
+    try {
+      await signInWithApple();
+    } catch (error: unknown) {
+      setError(translateAuthError(error));
       setSigningIn(false);
     }
   };
@@ -174,7 +186,7 @@ export function LandingPage({ onGuestMode }: LandingPageProps) {
               專為啟動癱瘓設計的極簡防線。
               <br />
               <span className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>
-                一次只做一件事，其餘先放下。Beta 公測中。
+                一次只做一件事，其餘先放下。
               </span>
             </motion.p>
 
@@ -219,6 +231,24 @@ export function LandingPage({ onGuestMode }: LandingPageProps) {
                   </>
                 )}
               </button>
+
+              {AUTH_PROVIDERS.apple.enabled && (
+                <button
+                  type="button"
+                  onClick={handleApple}
+                  disabled={signingIn}
+                  className="mt-3 w-full flex items-center justify-center gap-3 min-h-[44px] py-3.5 rounded-xl text-[15px] font-medium bg-black text-white dark:bg-white dark:text-black transition-all duration-200 hover:opacity-90 active:scale-[0.98] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  {signingIn ? (
+                    <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                      <path fill="currentColor" d="M14.94 13.93c-.28.65-.62 1.25-1.02 1.79-.54.73-1.43 1.55-2.31 1.56-.78.01-1.16-.5-2.16-.5s-1.4.49-2.15.51c-.88.02-1.55-.79-2.1-1.52-1.18-1.57-2.09-4.43-.87-6.36.61-.96 1.69-1.57 2.87-1.58.85-.02 1.66.57 2.18.57s1.53-.7 2.59-.6c.44.02 1.69.18 2.49 1.36-.07.04-1.49.87-1.47 2.6.02 2.07 1.81 2.76 1.83 2.77-.02.05-.29.99-.88 1.7zM12.45 4.79c.46-.55.77-1.32.68-2.08-.66.03-1.46.44-1.93 1-.42.49-.79 1.27-.69 2.01.74.06 1.49-.38 1.94-.93z" />
+                    </svg>
+                  )}
+                  使用 Apple 帳號登入
+                </button>
+              )}
 
               {/* Guest mode — 低調次按鈕 */}
               <button
@@ -355,7 +385,7 @@ export function LandingPage({ onGuestMode }: LandingPageProps) {
                 {doneCount === 0
                   ? "點一格，看看節奏長什麼樣子。"
                   : doneCount === previewTasks.length
-                    ? "全部完成 — 大腦已收到獎賞。"
+                    ? "全部完成，大腦已收到獎賞。"
                     : `已經走了 ${doneCount} 步，慢一點也沒關係。`}
               </div>
             </div>

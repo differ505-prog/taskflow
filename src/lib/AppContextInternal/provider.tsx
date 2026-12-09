@@ -73,7 +73,16 @@ import {
 import {
   subscribeTasks,
   batchSaveTasks as batchSaveTasksFirebase,
+  deleteTask as deletePersonalTaskCloud,
 } from "../personalTaskSync";
+import {
+  getActiveTombstoneIds,
+  getPendingTaskCreates,
+  getPendingTaskDeletes,
+  mergeCloudAndLocalTasks,
+  removePendingTaskCreate,
+  removePendingTaskDelete,
+} from "../taskSyncMerge";
 import {
   subscribeLists as subscribeListsSync,
   batchSaveLists as batchSaveListsFirebase,
@@ -163,7 +172,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const firstTasksLoadDone = useRef(false);
   const firstListsLoadDone = useRef(false);
   const firstHabitsLoadDone = useRef(false);
-  const deletedTaskIdsRef_deleteGuards = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const fbUnsubRef = useRef<(() => void) | null>(null);
   const listsUnsubRef = useRef<(() => void) | null>(null);
   const habitsUnsubRef = useRef<(() => void) | null>(null);
@@ -241,7 +249,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const storedLists = initDefaultLists();
     setLists(storedLists);
-    const localTasks = getTasks();
+    const activeTombstones = getActiveTombstoneIds(user?.uid);
+    const localTasks = getTasks().filter((t) => !activeTombstones.has(t.id));
     setTasks(localTasks);
     log.sync(`APP INIT localStorage tasks=${localTasks.length} user=${user?.uid ?? "null"}`);
     setHabits(getHabits());
@@ -276,68 +285,85 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
 
     // ── Supabase Realtime 訂閱 ──────
+    let removeOnlineFlushListener: (() => void) | undefined;
     if (user) {
+      const flushPendingDeletes = async () => {
+        const pending = getPendingTaskDeletes(user.uid);
+        if (pending.length === 0) return;
+        for (const taskId of pending) {
+          try {
+            await deletePersonalTaskCloud(user.uid, taskId);
+            removePendingTaskDelete(user.uid, taskId);
+            log.sync(`補刪待刪任務成功: ${taskId}`);
+          } catch (err) {
+            log.warn(`補刪待刪任務失敗（保留重試）: ${taskId}`, err);
+          }
+        }
+      };
+
+      const onOnlineFlush = () => {
+        void flushPendingDeletes();
+      };
+      if (typeof window !== "undefined") {
+        window.addEventListener("online", onOnlineFlush);
+        removeOnlineFlushListener = () => window.removeEventListener("online", onOnlineFlush);
+      }
+
       log.sync(`APP INIT subscribing to uid=${user.uid}`);
       if (fbUnsubRef.current) fbUnsubRef.current();
-      subscribeTasks(user.uid, (fbTasks, deletedId, pendingDeletions) => {
-        log.sync(`SUP SYNC tasks 推送: ${fbTasks.length}`);
-        setTasks((prev) => {
-          const deleted = new Set<string>();
-          for (const [id] of writeGuard.recentDeleteTimestamps.current) {
-            if (writeGuard.isWithinRecentDeleteWindow(id)) deleted.add(id);
-          }
-          const guardIds = deletedTaskIdsRef_deleteGuards.current.keys();
-          for (const id of guardIds) {
-            if (writeGuard.isWithinRecentDeleteWindow(id)) deleted.add(id);
-          }
-          if (deletedId) deleted.add(deletedId);
-          if (pendingDeletions) pendingDeletions.forEach((id) => deleted.add(id));
-          const prevWithoutDeleted = prev.filter((t) => !deleted.has(t.id));
-          const localById = new Map(prevWithoutDeleted.map((t) => [t.id, t]));
-          const fbIds = new Set<string>();
-          const newerLocalTasks: Task[] = [];
-          const merged = fbTasks.map((fbT) => {
-            fbIds.add(fbT.id);
-            syncedTaskIdsRef.current.add(fbT.id);
-            const local = localById.get(fbT.id);
-            if (local) {
-              if (writeGuard.isWithinRecentWriteWindow(fbT.id)) return local;
-              if (writeGuard.isWithinEditingActivityWindow(fbT.id)) return local;
-              if (new Date(local.updatedAt).getTime() > new Date(fbT.updatedAt).getTime()) {
-                // 本地有較新修改尚未上雲（例如舊版僅寫入 localStorage）：自動補推癒合雲端與跨裝置分歧
-                if (reconciledLocalPushRef.current.get(local.id) !== local.updatedAt) {
-                  newerLocalTasks.push(local);
-                }
-                return local;
-              }
+      void flushPendingDeletes().then(() => {
+        subscribeTasks(user.uid, (fbTasks, deletedId, pendingDeletions) => {
+          log.sync(`SUP SYNC tasks 推送: ${fbTasks.length}`);
+          setTasks((prev) => {
+            const deleted = new Set<string>();
+            for (const [id] of writeGuard.recentDeleteTimestamps.current) {
+              if (writeGuard.isWithinRecentDeleteWindow(id)) deleted.add(id);
             }
-            return fbT;
+            for (const id of writeGuard.deletedTaskIdsRef.current) {
+              deleted.add(id);
+            }
+            for (const id of getPendingTaskDeletes(user.uid)) {
+              deleted.add(id);
+            }
+            for (const id of getActiveTombstoneIds(user.uid)) {
+              deleted.add(id);
+            }
+            if (deletedId) deleted.add(deletedId);
+            if (pendingDeletions) pendingDeletions.forEach((id) => deleted.add(id));
+
+            const sharedListIds = new Set(
+              listsRef.current.filter((l) => Boolean(l.sharedId)).map((l) => l.id)
+            );
+            const { result, toPushUp, ackPendingCreateIds } = mergeCloudAndLocalTasks({
+              prevTasks: prev,
+              cloudTasks: fbTasks,
+              deletedIds: deleted,
+              syncedTaskIds: syncedTaskIdsRef.current,
+              pendingCreateIds: getPendingTaskCreates(user.uid),
+              sharedListIds,
+              isWithinRecentWriteWindow: writeGuard.isWithinRecentWriteWindow,
+              isWithinEditingActivityWindow: writeGuard.isWithinEditingActivityWindow,
+              reconciledLocalPush: reconciledLocalPushRef.current,
+            });
+
+            ackPendingCreateIds.forEach((id) => removePendingTaskCreate(user.uid, id));
+            log.sync(`SUP SYNC setTasks: cloud=${fbTasks.length} result=${result.length} pushUp=${toPushUp.length}`);
+            saveTasks(result);
+            if (toPushUp.length > 0 && user) {
+              toPushUp.forEach((t) => reconciledLocalPushRef.current.set(t.id, t.updatedAt));
+              log.sync(`補推 ${toPushUp.length} 個待建／較新任務上雲`);
+              batchSaveTasksFirebase(user.uid, toPushUp)
+                .then(() => toPushUp.forEach((t) => removePendingTaskCreate(user.uid, t.id)))
+                .catch((err) => log.error("補推上雲失敗", err));
+            }
+            return result;
           });
-          const liveLists = listsRef.current;
-          const localOnly = prevWithoutDeleted.filter((t) => {
-            if (fbIds.has(t.id)) return false;
-            if (!t.listId) return true;
-            const owningList = liveLists.find((l) => l.id === t.listId);
-            return !owningList?.sharedId;
-          });
-          const trueLocalOnly = localOnly.filter((t) => !syncedTaskIdsRef.current.has(t.id));
-          const result = [...merged, ...trueLocalOnly];
-          log.sync(`SUP SYNC setTasks: merged=${merged.length} trueLocalOnly=${trueLocalOnly.length} newerLocal=${newerLocalTasks.length} result=${result.length}`);
-          saveTasks(result);
-          const orphans = trueLocalOnly.filter((t) => !writeGuard.isWithinRecentWriteWindow(t.id));
-          const toPushUp = [...orphans, ...newerLocalTasks];
-          if (toPushUp.length > 0 && user) {
-            toPushUp.forEach((t) => reconciledLocalPushRef.current.set(t.id, t.updatedAt));
-            log.sync(`自動補推 ${toPushUp.length} 個本地較新／孤兒任務上雲`);
-            batchSaveTasksFirebase(user.uid, toPushUp).catch((err) => log.error("補推上雲失敗", err));
-          }
-          return result;
+        }, writeGuard.deletedTaskIdsRef.current).then((unsub) => {
+          fbUnsubRef.current = unsub;
+          log.sync(`已訂閱 tasks uid: ${user.uid}`);
+        }).catch((err) => {
+          log.warn("訂閱任務失敗", err);
         });
-      }, new Set()).then((unsub) => {
-        fbUnsubRef.current = unsub;
-        log.sync(`已訂閱 tasks uid: ${user.uid}`);
-      }).catch((err) => {
-        log.warn("訂閱任務失敗", err);
       });
 
       subscribeListsSync(user.uid, (fbLists) => {
@@ -419,7 +445,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       try {
         const MIGRATE_KEY = `__migrated_to_supabase_${uid}`;
         if (localStorage.getItem(MIGRATE_KEY)) { await cleanupDuplicateListsInCloud(uid); return; }
-        const localTasks = getTasks();
+        const tombstones = getActiveTombstoneIds(uid);
+        const localTasks = getTasks().filter((t) => !tombstones.has(t.id));
         const localLists = getLists();
         const localHabits = getHabits();
         if (localTasks.length > 0) { await batchSaveTasksFirebase(uid, localTasks); log.sync(`遷移 ${localTasks.length} 筆任務到雲端`); }
@@ -472,6 +499,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
 
     setIsLoaded(true);
+    return () => {
+      removeOnlineFlushListener?.();
+    };
   }, [user, reloadKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Shared List Discovery ────────────────────────────────

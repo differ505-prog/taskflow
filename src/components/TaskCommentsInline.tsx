@@ -188,7 +188,7 @@ export default function TaskCommentsInline({ taskId }: Props) {
           <button
             onClick={handleSubmit}
             disabled={!content.trim() || sending}
-            className="rounded-md bg-slate-900 px-3 py-1 text-[12px] font-medium text-white transition-all duration-200 hover:bg-slate-800 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-300"
+            className="rounded-md bg-[var(--brand)] px-3 py-1 text-[12px] font-medium text-[var(--brand-foreground)] transition-all duration-200 hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45"
           >
             {sending ? "送出中…" : "送出"}
           </button>

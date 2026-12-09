@@ -95,7 +95,7 @@ export function DescriptionSection({
                     ? description.slice(0, 800)
                     : description
                 }
-                linkClassName="text-blue-500 bg-blue-50/60 px-1 rounded underline underline-offset-2 transition-colors duration-150"
+                linkClassName="text-[var(--brand)] bg-[var(--brand-tint)] px-1 rounded underline underline-offset-2 transition-colors duration-150"
               />
               {description.length > 800 && !isDescExpanded && (
                 <button

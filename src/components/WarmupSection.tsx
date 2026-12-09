@@ -150,7 +150,7 @@ export function WarmupSection({ onEnterFlow }: WarmupSectionProps = {}) {
             transition={{ duration: 0.4, ease: "easeOut", delay: 0.3 }}
             onClick={() => setIsCreating(true)}
             aria-label="建立第一個暖身習慣"
-            className="fixed bottom-6 left-6 z-30 flex items-center gap-2 rounded-full bg-white/90 px-3 py-2 text-slate-500 shadow-sm ring-1 ring-slate-200/60 backdrop-blur transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:ring-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+            className="fixed bottom-6 left-6 z-30 flex items-center gap-2 rounded-full bg-[var(--surface-elevated)] px-3 py-2 text-[var(--text-secondary)] shadow-sm ring-1 ring-[var(--border)] backdrop-blur transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:ring-[var(--border-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
             style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
             whileTap={{ scale: 0.92 }}
           >
@@ -166,10 +166,10 @@ export function WarmupSection({ onEnterFlow }: WarmupSectionProps = {}) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95, y: 4 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed bottom-6 left-6 z-20 rounded-2xl bg-white/90 p-3 shadow-lg ring-1 ring-slate-200/60 backdrop-blur"
+            className="fixed bottom-6 left-6 z-20 rounded-2xl bg-[var(--surface-elevated)] p-3 shadow-lg ring-1 ring-[var(--border)] backdrop-blur"
             style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
           >
-            <p className="mb-2 text-[11px] font-medium uppercase tracking-widest text-slate-400">
+            <p className="mb-2 text-[11px] font-medium uppercase tracking-widest text-[var(--text-tertiary)]">
               Warmup
             </p>
             <input
@@ -226,9 +226,9 @@ export function WarmupSection({ onEnterFlow }: WarmupSectionProps = {}) {
           className="hidden sm:flex fixed bottom-6 left-6 z-20 items-center gap-2"
           style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
         >
-          <div className="flex items-center gap-1.5 rounded-full bg-slate-100/80 px-3 py-1.5 backdrop-blur">
-            <Check className="h-3.5 w-3.5 text-slate-400" aria-hidden />
-            <span className="text-[11px] font-medium text-slate-500">今日暖身已就位</span>
+          <div className="flex items-center gap-1.5 rounded-full bg-[var(--surface-hover)] px-3 py-1.5 backdrop-blur">
+            <Check className="h-3.5 w-3.5 text-[var(--text-tertiary)]" aria-hidden />
+            <span className="text-[11px] font-medium text-[var(--text-secondary)]">今日暖身已就位</span>
           </div>
           {/* 本月打卡統計 */}
           <button
@@ -237,7 +237,7 @@ export function WarmupSection({ onEnterFlow }: WarmupSectionProps = {}) {
               setCurrentView("habits");
               router.push("/?board=1");
             }}
-            className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium text-slate-400/70 transition-colors hover:bg-slate-100 hover:text-slate-600"
+            className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium text-[var(--text-tertiary)]/70 transition-colors hover:bg-[var(--hover-bg)] hover:text-[var(--text-secondary)]"
             aria-label="查看完整月曆"
           >
             <span>📅 {monthStats.doneDaysThisMonth}/{monthStats.todayDay} 天</span>
@@ -250,7 +250,7 @@ export function WarmupSection({ onEnterFlow }: WarmupSectionProps = {}) {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut", delay: 0.3 }}
-          className="sm:hidden fixed bottom-6 left-6 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 text-slate-400 shadow-sm ring-1 ring-slate-200/60 backdrop-blur"
+          className="sm:hidden fixed bottom-6 left-6 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[var(--text-tertiary)] shadow-sm ring-1 ring-[var(--border)] backdrop-blur"
           style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
           aria-label="今日暖身已就位"
           role="status"
@@ -280,7 +280,7 @@ export function WarmupSection({ onEnterFlow }: WarmupSectionProps = {}) {
             setCurrentView("habits");
             router.push("/?board=1");
           }}
-          className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+          className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium text-[var(--text-tertiary)] transition-colors hover:bg-[var(--hover-bg)] hover:text-[var(--text-secondary)]"
           aria-label="查看完整月曆"
         >
           <span>📅 本月打卡 {monthStats.doneDaysThisMonth}/{monthStats.todayDay} 天</span>
@@ -300,7 +300,7 @@ export function WarmupSection({ onEnterFlow }: WarmupSectionProps = {}) {
           transition={{ duration: 0.35, ease: "easeOut", delay: 0.5 }}
           onClick={onEnterFlow}
           aria-label="開始暖身儀式"
-          className="fixed left-6 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-xs font-medium uppercase leading-none tracking-widest text-slate-600 shadow-md ring-1 ring-slate-200/60 backdrop-blur transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-slate-50 hover:text-slate-700 hover:shadow-lg hover:ring-slate-300 active:scale-95 sm:bottom-6 sm:translate-x-0"
+          className="fixed left-6 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[var(--surface-elevated)] px-4 py-2 text-xs font-medium uppercase leading-none tracking-widest text-[var(--text-secondary)] shadow-md ring-1 ring-[var(--border)] backdrop-blur transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)] hover:shadow-lg hover:ring-[var(--border-hover)] active:scale-95 sm:bottom-6 sm:translate-x-0"
           style={{ bottom: "max(9.5rem, calc(9.5rem + env(safe-area-inset-bottom, 0px)))" }}
           whileTap={{ scale: 0.92 }}
         >
@@ -317,7 +317,7 @@ export function WarmupSection({ onEnterFlow }: WarmupSectionProps = {}) {
             setCurrentView("habits");
             router.push("/?board=1");
           }}
-          className="sm:hidden fixed bottom-6 left-6 z-20 flex items-center gap-1 rounded-full border border-slate-200/60 bg-white/80 px-3 py-2 text-[11px] font-medium text-slate-400 shadow-sm backdrop-blur transition-colors duration-200 hover:bg-white hover:text-slate-600 active:bg-slate-50"
+          className="sm:hidden fixed bottom-6 left-6 z-20 flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2 text-[11px] font-medium text-[var(--text-tertiary)] shadow-sm backdrop-blur transition-colors duration-200 hover:bg-[var(--hover-bg)] hover:text-[var(--text-secondary)] active:bg-[var(--hover-bg)]"
           style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}
           aria-label={`本月打卡 ${monthStats.doneDaysThisMonth}/${monthStats.todayDay} 天，點擊進入習慣頁`}
         >

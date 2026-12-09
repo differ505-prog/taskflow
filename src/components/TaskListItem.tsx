@@ -274,9 +274,9 @@ export function TaskListItem({
       {/* Body */}
       <div className="flex-1 min-w-0">
         {/* 標題行：左標題，右上「旗子 + 標籤 + 附件 + 子任務」三件套 */}
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-2">
           <h3
-            className={`text-[14px] font-medium leading-[1.5] tracking-[0.005em] min-w-0 flex-1 ${
+            className={`text-[14px] font-medium leading-[1.5] tracking-[0.005em] min-w-0 w-full break-words sm:flex-1 ${
               isDone ? "line-through" : ""
             }`}
             style={isDone ? { color: "var(--text-tertiary)" } : { color: "var(--text-primary)" }}
@@ -285,7 +285,7 @@ export function TaskListItem({
           </h3>
 
           {/* 右上角：刪除 / 一鍵入禪 / 旗子 / 圖釘 / 標籤 / 附件 / 子任務 */}
-          <div className="flex-shrink-0 flex items-center gap-0.5">
+          <div className="min-w-0 max-w-full flex-shrink-0 flex flex-wrap items-center gap-1 sm:gap-0.5">
             {/* 收集箱未排期任務：單筆「✨ 排 M/d」微入口（不跳頁、不搶焦點、不開彈窗） */}
             {onSmartSchedule && smartScheduleLabel && !isDone && !task.dueDate && !task.startDate && (
               <button
@@ -296,7 +296,7 @@ export function TaskListItem({
                 }}
                 aria-label={`智慧排入「${task.title}」：${smartScheduleLabel}`}
                 title={smartScheduleTitle ?? smartScheduleLabel}
-                className="inline-flex items-center gap-1 rounded-full min-h-[36px] sm:min-h-0 px-2.5 py-1.5 sm:px-2 sm:py-1 text-[11px] font-medium transition-all duration-150 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] hover:brightness-95 active:scale-95"
+                className="inline-flex items-center gap-1 rounded-full min-h-[44px] sm:min-h-0 px-2.5 py-1.5 sm:px-2 sm:py-1 text-[11px] font-medium transition-all duration-150 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] hover:brightness-95 active:scale-95"
                 style={{
                   background: "var(--brand-tint)",
                   color: "var(--brand)",
@@ -308,7 +308,9 @@ export function TaskListItem({
             )}
             {/* §26 「一鍵入禪 (Focus NOW)」:極簡閃電按鈕,hover 才顯示 */}
             {onAddToToday && !isDone && (
-              <AddToTodayButton onAddToToday={() => onAddToToday(task.id)} label={addToTodayLabel} />
+              <span className="hidden sm:inline-flex">
+                <AddToTodayButton onAddToToday={() => onAddToToday(task.id)} label={addToTodayLabel} />
+              </span>
             )}
             {/* 任務就地番茄鐘：分裂膠囊（不跳頁、不搶焦點、不開彈窗） */}
             {!isDone && !batchMode && onStartPomodoro && (
@@ -327,7 +329,7 @@ export function TaskListItem({
             {onDelete && (
               <button
                 onClick={(e) => { e.stopPropagation(); onDelete(task.id); }}
-                className="p-1.5 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-[var(--hover-danger)] hover:text-[var(--status-danger)] transition-all duration-150 active:scale-90"
+                className="hidden sm:inline-flex p-1.5 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-[var(--hover-danger)] hover:text-[var(--status-danger)] transition-all duration-150 active:scale-90"
                 style={{ color: "var(--text-tertiary)" }}
                 aria-label="刪除任務"
                 title="刪除"
@@ -450,7 +452,7 @@ export function TaskListItem({
                         <Circle className="w-[18px] h-[18px] text-[var(--text-tertiary)] group-hover/sub:text-[var(--text-secondary)]" />
                       </button>
                       <span
-                        className="text-[12px] font-mono truncate min-w-0 flex-1 break-words"
+                        className="text-[12px] font-sans truncate min-w-0 flex-1 break-words"
                         style={{
                           color: "var(--text-secondary)",
                           wordBreak: "break-word",
@@ -509,7 +511,7 @@ export function TaskListItem({
                           <CheckCircle2 className="w-[18px] h-[18px] text-[var(--status-success)]" />
                         </button>
                         <span
-                          className="text-[12px] font-mono truncate min-w-0 flex-1 break-words"
+                          className="text-[12px] font-sans truncate min-w-0 flex-1 break-words"
                           style={{
                             color: "var(--text-tertiary)",
                             textDecoration: "line-through",

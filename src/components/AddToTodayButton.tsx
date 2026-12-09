@@ -45,9 +45,9 @@ export function AddToTodayButton({ onAddToToday, label = "加入今日" }: AddTo
       aria-label={label}
       className={`
         p-1 rounded-lg transition-all duration-150
-        text-slate-300 hover:bg-slate-100 hover:text-slate-600
+        text-[var(--text-tertiary)] hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]
         opacity-0 group-hover:opacity-100 focus-visible:opacity-100
-        disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-slate-300
+        disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--text-tertiary)]
         ${pressed ? "scale-95" : "active:scale-90"}
       `}
     >

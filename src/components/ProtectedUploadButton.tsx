@@ -418,7 +418,7 @@ export function AttachmentItem({ attachment, onRemove, onPreviewImage, compact =
         <button
           type="button"
           onClick={onRemove}
-          className="p-2 rounded-lg opacity-70 hover:opacity-100 transition-opacity hover:bg-red-50 flex-shrink-0"
+          className="p-2 rounded-lg opacity-70 hover:opacity-100 transition-opacity hover:bg-[var(--hover-danger)] flex-shrink-0"
           style={{ color: "var(--status-danger)" }}
           title="移除檔案"
           aria-label="移除檔案"

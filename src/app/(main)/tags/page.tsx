@@ -426,7 +426,7 @@ export default function TagsPage() {
                           </button>
                           <button
                             onClick={() => handleRemoveTag(entry.name)}
-                            className="p-2 rounded-lg text-[var(--text-tertiary)] hover:text-[var(--status-danger)] hover:bg-red-50 transition-all duration-150 active:scale-90"
+                            className="p-2 rounded-lg text-[var(--text-tertiary)] hover:text-[var(--status-danger)] hover:bg-[var(--hover-danger)] transition-all duration-150 active:scale-90"
                             aria-label={`刪除標籤 ${entry.name}`}
                           >
                             <Trash2 className="w-4 h-4" aria-hidden="true" />

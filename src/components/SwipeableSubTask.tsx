@@ -27,7 +27,7 @@ export function SwipeableSubTask({
 
   return (
     <div
-      className="relative flex items-center gap-2 py-1.5 px-1 rounded-xl group transition-colors hover:bg-neutral-50/60"
+      className="relative flex items-center gap-2 py-1.5 px-1 rounded-xl group transition-colors hover:bg-[var(--hover-bg)]"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -58,7 +58,7 @@ export function SwipeableSubTask({
             if (e.key === "Enter") { e.preventDefault(); (e.target as HTMLInputElement).blur(); }
             if (e.key === "Escape") { onEditCommit(sub.title); }
           }}
-          className="flex-1 text-base bg-white/60 rounded px-1.5 py-0.5 outline-none border border-[var(--brand)]/40 focus:border-[var(--brand)]"
+          className="flex-1 text-base bg-[var(--surface)] rounded px-1.5 py-0.5 outline-none border border-[var(--brand)]/40 focus:border-[var(--brand)]"
           style={{ color: "var(--text-primary)", fontSize: 16 }}
           aria-label="編輯子任務"
         />

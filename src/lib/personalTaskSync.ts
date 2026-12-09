@@ -43,7 +43,10 @@ export async function saveTask(uid: string, task: Task): Promise<void> {
     is_archived: task.isArchived,
     updated_at: new Date().toISOString(),
   });
-  if (error) log.error("saveTask error", { error: String(error) });
+  if (error) {
+    log.error("saveTask error", { error: String(error) });
+    throw error;
+  }
 }
 
 export async function batchSaveTasks(uid: string, tasks: Task[]): Promise<void> {
@@ -56,13 +59,19 @@ export async function batchSaveTasks(uid: string, tasks: Task[]): Promise<void> 
     updated_at: new Date().toISOString(),
   }));
   const { error } = await supabase.from(TABLE).upsert(rows);
-  if (error) log.error("batchSaveTasks error", { error: String(error) });
+  if (error) {
+    log.error("batchSaveTasks error", { error: String(error) });
+    throw error;
+  }
 }
 
 export async function deleteTask(uid: string, taskId: string): Promise<void> {
   if (!supabase) return;
   const { error } = await supabase.from(TABLE).delete().eq("id", taskId).eq("owner_uid", uid);
-  if (error) log.error("deleteTask error", { error: String(error) });
+  if (error) {
+    log.error("deleteTask error", { error: String(error) });
+    throw error;
+  }
 }
 
 /**

@@ -79,7 +79,7 @@ export function FlowTimer() {
   return (
     <div className="inline-flex items-center gap-2">
       <div
-        className="inline-flex items-center rounded-full bg-white/70 py-1.5 pl-3 pr-1.5 shadow-sm ring-1 ring-zinc-100 backdrop-blur"
+        className="inline-flex items-center rounded-full bg-[var(--surface-elevated)] py-1.5 pl-3 pr-1.5 shadow-sm ring-1 ring-[var(--border)] backdrop-blur"
         role="group"
         aria-label="心流計時器"
       >

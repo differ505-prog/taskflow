@@ -376,7 +376,7 @@ export function TagsPage() {
                     </button>
                     <button
                       onClick={() => handleRemoveTag(entry.name)}
-                      className="p-2 rounded-xl hover:bg-red-50 transition-colors"
+                      className="p-2 rounded-xl hover:bg-[var(--hover-danger)] transition-colors"
                       style={{ color: "var(--text-tertiary)" }}
                       aria-label={`刪除標籤 ${entry.name}`}
                     >

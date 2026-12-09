@@ -92,7 +92,7 @@ export function ProgressBadge() {
       {/* Tooltip / Popover — hover/focus 時顯示詳細資訊 */}
       {showTooltip && (
         <div
-          className="absolute top-full right-0 mt-1.5 z-50 w-[180px] rounded-xl border border-slate-200/80 bg-white/95 px-3 py-2.5 text-center shadow-sm backdrop-blur"
+          className="absolute top-full right-0 mt-1.5 z-50 w-[180px] rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2.5 text-center shadow-sm backdrop-blur"
           role="tooltip"
         >
           {/* 第 1 行:等級名稱 */}
@@ -110,7 +110,7 @@ export function ProgressBadge() {
                 {nextLevel.min.toLocaleString()} PP → {nextLevel.label}
               </p>
               <div
-                className="mx-auto mt-1.5 h-1 w-[140px] overflow-hidden rounded-full bg-slate-100"
+                className="mx-auto mt-1.5 h-1 w-[140px] overflow-hidden rounded-full bg-[var(--surface-hover)]"
                 aria-hidden
               >
                 <div

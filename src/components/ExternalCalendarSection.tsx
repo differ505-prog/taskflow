@@ -142,7 +142,7 @@ export function ExternalCalendarSection({
                 <button
                   type="button"
                   onClick={() => externalCal.removeUrl(url)}
-                  className="p-1.5 rounded-lg hover:bg-red-50 transition-colors flex-shrink-0"
+                  className="p-1.5 rounded-lg hover:bg-[var(--hover-danger)] transition-colors flex-shrink-0"
                   aria-label="移除此外部日曆"
                   title="移除"
                 >

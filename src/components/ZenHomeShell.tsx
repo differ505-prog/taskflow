@@ -80,7 +80,7 @@ export default function ZenHomeShell() {
       ) : (
         <>
           <ReturnHook />
-          <ZenDashboard />
+          <ZenDashboard hideFloatingFeedback={isBoardOpen} />
           <BoardDrawer
             isOpen={isBoardOpen}
             onClose={closeBoard}
@@ -113,7 +113,7 @@ function BoardDrawer({
             transition={{ duration: 0.25, ease: "easeOut" }}
             onClick={onClose}
             aria-hidden
-            className="fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-sm"
+            className="fixed inset-0 z-40 bg-[color-mix(in_srgb,var(--text-primary)_30%,transparent)] backdrop-blur-sm"
           />
           <motion.div
             key="drawer"
@@ -126,12 +126,12 @@ function BoardDrawer({
             transition={{ duration: 0.3, ease: "easeOut" }}
             className="fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-[var(--surface-muted)] shadow-2xl md:max-w-[1280px] lg:max-w-[1440px]"
           >
-            <div className="flex items-center justify-end px-4 py-3 sm:px-6">
+            <div className="flex shrink-0 items-center justify-end pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 px-4 sm:px-6">
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="關閉任務大廳,返回禪模式"
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-slate-500 backdrop-blur transition-all duration-200 ease-out hover:-translate-y-0.5 hover:text-slate-700 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--surface-elevated)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] backdrop-blur transition-all duration-200 ease-out hover:-translate-y-0.5 hover:text-[var(--text-primary)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
               >
                 <svg
                   aria-hidden
@@ -150,7 +150,7 @@ function BoardDrawer({
                 <span>關閉</span>
               </button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto [&>*]:h-full [&>*]:overflow-auto">{content}</div>
+            <div className="min-h-0 flex-1 overflow-hidden flex flex-col [&>*]:flex-1 [&>*]:min-h-0">{content}</div>
           </motion.div>
         </>
       )}

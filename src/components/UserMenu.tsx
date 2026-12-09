@@ -148,7 +148,7 @@ export function UserMenu() {
               <div style={{ height: "1px", background: "var(--border)", margin: "4px 0" }} />
               <button
                 onClick={handleSignOut}
-                className="w-full flex items-center gap-3 px-4 py-3 text-[14px] transition-colors hover:bg-red-50"
+                className="w-full flex items-center gap-3 px-4 py-3 text-[14px] transition-colors hover:bg-[var(--hover-danger)]"
                 style={{ color: "var(--status-danger)" }}
               >
                 <LogOut className="w-4 h-4" />

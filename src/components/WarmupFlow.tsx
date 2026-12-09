@@ -179,7 +179,7 @@ export function WarmupFlow({ open, onClose, onComplete }: WarmupFlowProps) {
                 type="button"
                 onClick={handleSkip}
                 aria-label="跳過這個習慣，稍後再完成"
-                className="rounded-full px-3 py-1.5 text-[11px] font-medium text-slate-400 ring-1 ring-slate-200/60 transition-all hover:bg-white/60 hover:text-slate-600 active:scale-95"
+                className="rounded-full px-3 py-1.5 text-[11px] font-medium text-[var(--text-tertiary)] ring-1 ring-[var(--border)] transition-all hover:bg-[var(--surface)] hover:text-[var(--text-secondary)] active:scale-95"
               >
                 跳過
               </button>
@@ -188,7 +188,7 @@ export function WarmupFlow({ open, onClose, onComplete }: WarmupFlowProps) {
               type="button"
               onClick={onClose}
               aria-label="關閉暖身"
-              className="rounded-full p-2 transition-colors duration-200 hover:bg-white/60 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30"
+              className="rounded-full p-2 transition-colors duration-200 hover:bg-[var(--surface)] hover:text-[var(--text-secondary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]/30"
               style={{ color: "var(--text-tertiary)" }}
             >
               <X className="h-5 w-5" aria-hidden />
@@ -211,10 +211,10 @@ export function WarmupFlow({ open, onClose, onComplete }: WarmupFlowProps) {
                     state === "completed"
                       ? "w-5 bg-[var(--accent-warm)]"
                       : state === "skipped"
-                      ? "w-5 bg-slate-300"
+                      ? "w-5 bg-[var(--border-hover)]"
                       : i === index
                       ? "w-8 bg-[var(--accent-warm)]"
-                      : "w-5 bg-slate-200"
+                      : "w-5 bg-[var(--surface-hover)]"
                   }`}
                 />
               );
@@ -242,11 +242,11 @@ export function WarmupFlow({ open, onClose, onComplete }: WarmupFlowProps) {
                     onClick={handleCompleteCurrent}
                     disabled={completedIds.has(current.id) || skippedIds.has(current.id)}
                     aria-label={`完成：${current.title}`}
-                    className={`relative flex h-48 w-full max-w-xs items-center justify-center rounded-3xl bg-white shadow-lg ring-1 transition-all duration-200 sm:h-56 ${
+                    className={`relative flex h-48 w-full max-w-xs items-center justify-center rounded-3xl bg-[var(--surface)] shadow-lg ring-1 transition-all duration-200 sm:h-56 ${
                       completedIds.has(current.id)
                         ? "ring-2 ring-[var(--brand)]/30 bg-[var(--brand-tint)] cursor-default"
                         : skippedIds.has(current.id)
-                        ? "ring-1 ring-slate-200/40 opacity-50 cursor-default"
+                        ? "ring-1 ring-[var(--border)] opacity-50 cursor-default"
                         : "ring-[var(--brand)]/20 hover:-translate-y-1 hover:shadow-xl active:scale-95"
                     }`}
                   >
@@ -269,9 +269,9 @@ export function WarmupFlow({ open, onClose, onComplete }: WarmupFlowProps) {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ duration: 0.3 }}
-                        className="absolute inset-0 flex items-center justify-center rounded-3xl bg-slate-100/60"
+                        className="absolute inset-0 flex items-center justify-center rounded-3xl bg-[var(--surface-hover)]"
                       >
-                        <div className="text-5xl font-light text-slate-300 sm:text-6xl">
+                        <div className="text-5xl font-light text-[var(--text-tertiary)] sm:text-6xl">
                           {current.title.slice(0, 1)}
                         </div>
                         <div
@@ -296,7 +296,7 @@ export function WarmupFlow({ open, onClose, onComplete }: WarmupFlowProps) {
                       </div>
                     )}
                     {skippedIds.has(current.id) && (
-                      <div className="absolute bottom-3 rounded-full bg-slate-300 px-3 py-1 text-[11px] font-medium uppercase tracking-widest text-white">
+                      <div className="absolute bottom-3 rounded-full bg-[var(--border-hover)] px-3 py-1 text-[11px] font-medium uppercase tracking-widest text-white">
                         稍後再完成
                       </div>
                     )}
@@ -304,14 +304,14 @@ export function WarmupFlow({ open, onClose, onComplete }: WarmupFlowProps) {
 
                   {/* habit 名稱 */}
                   <div className="space-y-1.5 text-center">
-                    <p className="text-[11px] font-medium uppercase tracking-widest text-slate-400">
+                    <p className="text-[11px] font-medium uppercase tracking-widest text-[var(--text-tertiary)]">
                       {completedIds.has(current.id)
                         ? "已完成 ✨"
                         : skippedIds.has(current.id)
                         ? "稍後再完成"
                         : "完成暖身"}
                     </p>
-                    <h2 className="text-balance text-2xl font-medium text-slate-800 sm:text-3xl">
+                    <h2 className="text-balance text-2xl font-medium text-[var(--text-primary)] sm:text-3xl">
                       {current.title}
                     </h2>
                   </div>
@@ -324,7 +324,7 @@ export function WarmupFlow({ open, onClose, onComplete }: WarmupFlowProps) {
                         onClick={handlePrev}
                         disabled={index === 0}
                         aria-label="上一張"
-                        className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white/60 text-slate-400 shadow-sm ring-1 ring-slate-200/60 transition-all hover:bg-white hover:text-slate-600 disabled:cursor-not-allowed disabled:opacity-30 active:scale-95"
+                        className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[var(--surface)] text-[var(--text-tertiary)] shadow-sm ring-1 ring-[var(--border)] transition-all hover:bg-[var(--hover-bg)] hover:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:opacity-30 active:scale-95"
                       >
                         <ChevronLeft className="h-4 w-4" aria-hidden />
                       </button>
@@ -343,7 +343,7 @@ export function WarmupFlow({ open, onClose, onComplete }: WarmupFlowProps) {
                         onClick={handleNext}
                         disabled={index === totalCount - 1}
                         aria-label="下一張"
-                        className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white/60 text-slate-400 shadow-sm ring-1 ring-slate-200/60 transition-all hover:bg-white hover:text-slate-600 disabled:cursor-not-allowed disabled:opacity-30 active:scale-95"
+                        className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[var(--surface)] text-[var(--text-tertiary)] shadow-sm ring-1 ring-[var(--border)] transition-all hover:bg-[var(--hover-bg)] hover:text-[var(--text-secondary)] disabled:cursor-not-allowed disabled:opacity-30 active:scale-95"
                       >
                         <ChevronRight className="h-4 w-4" aria-hidden />
                       </button>
@@ -352,7 +352,7 @@ export function WarmupFlow({ open, onClose, onComplete }: WarmupFlowProps) {
 
                   {/* 已完成或已跳過：顯示「回到這張」按鈕 */}
                   {(completedIds.has(current.id) || skippedIds.has(current.id)) && (
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[var(--text-tertiary)]">
                       {completedIds.has(current.id)
                         ? "已記錄完成 ✓ 從底部切換其他習慣"
                         : "已跳過，從底部可以再回來"}
@@ -367,8 +367,8 @@ export function WarmupFlow({ open, onClose, onComplete }: WarmupFlowProps) {
                   exit={{ opacity: 0 }}
                   className="text-center"
                 >
-                  <p className="text-balance text-slate-500">今天沒有待暖身的習慣</p>
-                  <p className="mt-1 text-balance text-xs text-slate-400">
+                  <p className="text-balance text-[var(--text-secondary)]">今天沒有待暖身的習慣</p>
+                  <p className="mt-1 text-balance text-xs text-[var(--text-tertiary)]">
                     直接進入今天，從最重要的事開始。
                   </p>
                 </motion.div>
@@ -399,7 +399,7 @@ export function WarmupFlow({ open, onClose, onComplete }: WarmupFlowProps) {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5, duration: 0.6 }}
-                  className="text-balance text-3xl font-medium text-slate-800 sm:text-4xl"
+                  className="text-balance text-3xl font-medium text-[var(--text-primary)] sm:text-4xl"
                 >
                   引擎啟動
                 </motion.h2>
@@ -407,7 +407,7 @@ export function WarmupFlow({ open, onClose, onComplete }: WarmupFlowProps) {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.7, duration: 0.6 }}
-                  className="text-balance max-w-md text-sm text-slate-500"
+                  className="text-balance max-w-md text-sm text-[var(--text-secondary)]"
                 >
                   {doneCount === 0
                     ? "跳過了所有習慣，沒關係，直接進入今天。"
@@ -452,13 +452,13 @@ export function WarmupFlow({ open, onClose, onComplete }: WarmupFlowProps) {
                   className={`relative flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl text-2xl font-light shadow-sm transition-all duration-200 ${
                     isCurrent
                       ? "ring-2 ring-[var(--accent-warm)] scale-105"
-                      : "ring-1 ring-slate-200/60 hover:scale-105"
+                      : "ring-1 ring-[var(--border)] hover:scale-105"
                   } ${
                     state === "completed"
                       ? "bg-rose-100"
                       : state === "skipped"
-                      ? "bg-slate-100 opacity-60"
-                      : "bg-white"
+                      ? "bg-[var(--surface-hover)] opacity-60"
+                      : "bg-[var(--surface)]"
                   }`}
                 >
                   {h.title.slice(0, 1)}

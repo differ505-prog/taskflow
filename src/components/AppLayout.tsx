@@ -514,10 +514,10 @@ function MonthViewTabs({
       className="mx-4 md:mx-6 mt-2 mb-1 inline-flex items-center gap-2 self-start"
     >
       {/* 標題區塊 — 永遠顯示,建立「同一個東西」視覺一致感 */}
-      <div className="inline-flex items-center gap-2 rounded-2xl bg-white px-3.5 py-2 shadow-sm ring-1 ring-slate-200/60">
-        <Calendar className="w-4 h-4 text-slate-500" aria-hidden />
-        <span className="text-[13px] font-medium text-slate-700">月視圖</span>
-        <span className={`text-[11px] ${isPlan ? "text-amber-600 font-medium" : "text-slate-400"}`}>
+      <div className="inline-flex items-center gap-2 rounded-2xl bg-[var(--surface)] px-3.5 py-2 shadow-sm ring-1 ring-[var(--border)]">
+        <Calendar className="w-4 h-4 text-[var(--text-secondary)]" aria-hidden />
+        <span className="text-[13px] font-medium text-[var(--text-primary)]">月視圖</span>
+        <span className={`text-[11px] ${isPlan ? "text-[var(--status-warning)] font-medium" : "text-[var(--text-tertiary)]"}`}>
           {isPlan ? "排程模式 · 拖曳排程" : "月曆模式"}
         </span>
       </div>
@@ -529,10 +529,10 @@ function MonthViewTabs({
         aria-label={isPlan ? "切換到月曆模式" : "切換到排程模式(拖曳排程)"}
         aria-pressed={isPlan}
         title={isPlan ? "切到月曆" : "切到排程"}
-        className={`inline-flex items-center justify-center w-9 h-9 rounded-xl ring-1 transition-all duration-200 ease-out hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 ${
+        className={`inline-flex items-center justify-center w-9 h-9 rounded-xl ring-1 transition-all duration-200 ease-out hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] ${
           isPlan
-            ? "bg-amber-50 text-amber-700 ring-amber-200 hover:bg-amber-100"
-            : "bg-white text-slate-500 ring-slate-200/60 hover:bg-slate-50 hover:text-slate-700"
+            ? "bg-[var(--status-warning-tint)] text-[var(--status-warning)] ring-[var(--border-hover)] hover:opacity-90"
+            : "bg-[var(--surface)] text-[var(--text-secondary)] ring-[var(--border)] hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)]"
         }`}
       >
         {isPlan ? <Eye className="w-4 h-4" aria-hidden /> : <Flame className="w-4 h-4" aria-hidden />}

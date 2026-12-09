@@ -127,7 +127,7 @@ export default function TaskCommentsDrawer({ taskId, taskTitle, open, onClose }:
 
       {/* Drawer */}
       <aside
-        className={`fixed right-0 top-0 z-50 flex w-full max-w-md flex-col bg-white shadow-2xl transition-transform duration-300 ease-out ${
+        className={`fixed right-0 top-0 z-50 flex w-full max-w-md flex-col bg-[var(--surface)] shadow-2xl transition-transform duration-300 ease-out ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
         style={{ height: keyboard > 0 ? `calc(100vh - ${keyboard}px)` : "100vh" }}
@@ -218,7 +218,7 @@ export default function TaskCommentsDrawer({ taskId, taskTitle, open, onClose }:
         </div>
 
         {/* 輸入區 */}
-        <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-3">
+        <div className="border-t border-[var(--border)] bg-[var(--surface-muted)] px-5 py-3">
           <textarea
             ref={inputRef}
             value={content}
@@ -246,7 +246,7 @@ export default function TaskCommentsDrawer({ taskId, taskTitle, open, onClose }:
             <button
               onClick={handleSubmit}
               disabled={!content.trim() || sending}
-              className="rounded-lg bg-slate-900 px-4 py-1.5 text-sm font-medium text-white transition-all duration-200 hover:bg-slate-800 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-300"
+              className="rounded-lg bg-[var(--brand)] px-4 py-1.5 text-sm font-medium text-[var(--brand-foreground)] transition-all duration-200 hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45"
             >
               {sending ? "送出中…" : "送出"}
             </button>

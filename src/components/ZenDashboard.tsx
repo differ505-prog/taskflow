@@ -40,11 +40,9 @@ import { BASE_TASK_PP } from "@/lib/progressRank";
 import { QuickCaptureTrigger } from "@/components/QuickCaptureTrigger";
 import { RhythmBar } from "@/components/RhythmBar";
 import { DaySlotGrid } from "@/components/DaySlotGrid";
-import { ProGhostButton } from "@/components/ProGhostButton";
 import { TodayWrapUpButton } from "@/components/TodayWrapUpButton";
-import { useGhostButton } from "@/hooks/useGhostButton";
 import { useRhythmSettings } from "@/hooks/useRhythmSettings";
-import { ChevronRight, FileText, GripVertical, Hourglass, LayoutGrid, Paperclip, Sparkles, Users, Zap } from "lucide-react";
+import { ChevronRight, FileText, GripVertical, LayoutGrid, Paperclip, Sparkles, Zap } from "lucide-react";
 import Image from "next/image";
 
 import { useApp } from "@/lib/AppContext";
@@ -77,7 +75,7 @@ function selectZenTasks(tasks: Task[], sharedLists: Record<string, import("@/lib
   return [...personalTasks, ...sharedTasks].sort((a, b) => (a.order || 0) - (b.order || 0));
 }
 
-export default function ZenDashboard() {
+export default function ZenDashboard({ hideFloatingFeedback = false }: { hideFloatingFeedback?: boolean } = {}) {
   const { tasks, toggleTaskStatus, completeTask, reorderTasks, saveTasksDirectly, updateTask, escapeTask, sharedLists, updateSharedTask } = useApp();
   const { settings: rhythmSettings } = useRhythmSettings();
   const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
@@ -191,14 +189,6 @@ export default function ZenDashboard() {
     useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
-
-  // §假門測試 A:時間盲防禦條 — 禪模式焦點卡片上的幽靈按鈕
-  // 驗證 ADHD 用戶對「將抽象時間具象化」的需求強弱
-  const timebarGhost = useGhostButton({ buttonId: "timebar" });
-
-  // §假門測試 D:無聲專注室 (body_doubling) — Zen toolbar 右側入口
-  // 與 time_bar 分區,訊號清晰,進入「我要專注」的高意圖時刻自然看到
-  const bodyDoublingGhost = useGhostButton({ buttonId: "body_doubling" });
 
   const focus = visibleTasks[0];
   const queue = visibleTasks.slice(1);
@@ -353,26 +343,6 @@ export default function ZenDashboard() {
         {/* 右群組:等 badge + 無聲專注室 + 任務大廳 */}
         <div className="flex items-center justify-end gap-2 sm:gap-3 shrink-0 whitespace-nowrap">
           <ProgressBadge />
-          {/* §26 降噪:無聲營地 — 移除邊框(虛線/實線),改用極低透明度純色背景融入 */}
-          <ProGhostButton
-            mode="waitlist"
-            featureId="body_doubling"
-            tone="muted"
-            variant="inline"
-            icon={Users}
-            onRequestWaitlist={bodyDoublingGhost.handleClick}
-            waitlistOpen={bodyDoublingGhost.open}
-            onJoinWaitlist={bodyDoublingGhost.handleJoin}
-            onCloseWaitlist={bodyDoublingGhost.handleDismiss}
-            dismissed={bodyDoublingGhost.dismissed}
-            className="border-0 whitespace-nowrap shrink-0"
-            style={{
-              background: "var(--hover-bg)",
-              border: "none",
-            }}
-          >
-            無聲營地
-          </ProGhostButton>
           {/* §Safari-test: 移除 touch-manipulation + active:scale, 改用 touch-action:auto + user-select:auto 測試 hit-testing */}
           <Link
             href="/?board=1"
@@ -432,22 +402,6 @@ export default function ZenDashboard() {
                 canShiftNext={visibleTasks.length >= 2}
                 onUpdateTitle={(id, title) => handleUpdateTask(id, { title })}
                 onOpenDetail={() => setDetailTaskId(focus.id)}
-                ghostButton={
-                  <ProGhostButton
-                    mode="waitlist"
-                    featureId="time_bar"
-                    tone="muted"
-                    variant="inline"
-                    icon={Hourglass}
-                    onRequestWaitlist={timebarGhost.handleClick}
-                    waitlistOpen={timebarGhost.open}
-                    onJoinWaitlist={timebarGhost.handleJoin}
-                    onCloseWaitlist={timebarGhost.handleDismiss}
-                    dismissed={timebarGhost.dismissed}
-                  >
-                    啟動專注消耗條
-                  </ProGhostButton>
-                }
               />
             ) : (
               <>
@@ -519,13 +473,11 @@ export default function ZenDashboard() {
       />
 
       {/* FeedbackButton — 禪模式下淡化,hover 才完全顯示 */}
-      <FeedbackButton isZenMode />
+      {!hideFloatingFeedback && <FeedbackButton isZenMode />}
 
       {/* §Onboarding Task：首次載入且任務清單為空時，自動注入 PWA 安裝教學任務。
          純前端 + localStorage sentinel,見 OnboardingTask.tsx */}
       <OnboardingTask />
-
-      {/* 假門測試 A / D 的候補 Modal 已由各自的 ProGhostButton 內嵌渲染（單一來源） */}
 
       {/* 方案 1A：禪模式原位滑出詳情與附件抽屜（不離禪模式、不打斷心流） */}
       <AnimatePresence>
@@ -580,7 +532,6 @@ function FocusCard({
   onSkip,
   onShiftNext,
   canShiftNext,
-  ghostButton,
   onUpdateTitle,
   onOpenDetail,
 }: {
@@ -591,7 +542,6 @@ function FocusCard({
   onSkip: () => void;
   onShiftNext: () => void;
   canShiftNext: boolean;
-  ghostButton?: React.ReactNode;
   onUpdateTitle: (id: string, title: string) => void;
   onOpenDetail?: () => void;
 }) {
@@ -738,11 +688,6 @@ function FocusCard({
           </button>
         );
       })()}
-
-      {/* 幽靈按鈕 — 絕對定位於卡片右上,§假門測試用 */}
-      {ghostButton && !isEditing && (
-        <div className="absolute right-5 top-5 sm:right-6 sm:top-6">{ghostButton}</div>
-      )}
 
       {/* 標題區 — Desktop 雙擊 / Mobile 長按 500ms 觸發編輯 */}
       {isEditing ? (

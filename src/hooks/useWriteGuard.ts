@@ -23,8 +23,9 @@ export function useWriteGuard() {
   const editingTaskIdsRef = useRef<Set<string>>(new Set());
   const lastEditActivityRef = useRef<Map<string, number>>(new Map());
 
-  // 任務刪除保護（Undo 視窗）
+  // 任務刪除保護（Undo 視窗 + 雲端刪除進行中共享集合）
   const recentDeleteTimestamps = useRef<Map<string, number>>(new Map());
+  const deletedTaskIdsRef = useRef<Set<string>>(new Set());
 
   // ── 任務寫入標記 ─────────────────────────────────────
   const markRecentlyWritten = useCallback((id: string) => {
@@ -121,6 +122,7 @@ export function useWriteGuard() {
     editingTaskIdsRef,
     lastEditActivityRef,
     recentDeleteTimestamps,
+    deletedTaskIdsRef,
     // Callbacks
     markRecentlyWritten,
     isWithinRecentWriteWindow,

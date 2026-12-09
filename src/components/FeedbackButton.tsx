@@ -79,8 +79,8 @@ export function FeedbackButton({ isZenMode = false }: { isZenMode?: boolean }) {
         title="📣 任何想法 / bug / 優化建議都歡迎"
         className={`fixed ${isZenMode ? "right-4" : "left-4"} bottom-24 z-[150] flex items-center justify-center w-12 h-12 rounded-full shadow-lg transition-all duration-200 ease-out hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none ${isZenMode ? "opacity-40 hover:opacity-100" : ""}`}
         style={{
-          background: isZenMode ? "rgba(241, 245, 249, 0.85)" : "var(--brand)",
-          color: isZenMode ? "#94a3b8" : "var(--brand-foreground, white)",
+          background: isZenMode ? "var(--surface-elevated)" : "var(--brand)",
+          color: isZenMode ? "var(--text-tertiary)" : "var(--brand-foreground, white)",
           boxShadow: "0 8px 24px rgba(0,0,0,0.18)",
         }}
         onMouseEnter={(e) => {
@@ -91,8 +91,8 @@ export function FeedbackButton({ isZenMode = false }: { isZenMode?: boolean }) {
         }}
         onMouseLeave={(e) => {
           if (isZenMode) {
-            e.currentTarget.style.background = "rgba(241, 245, 249, 0.85)";
-            e.currentTarget.style.color = "#94a3b8";
+            e.currentTarget.style.background = "var(--surface-elevated)";
+            e.currentTarget.style.color = "var(--text-tertiary)";
           }
         }}
       >

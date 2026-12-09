@@ -241,7 +241,7 @@ export function AccountSection() {
                     </span>
                     <button
                       onClick={() => void handleRemoveBetaUser(email)}
-                      className="p-1.5 rounded-lg hover:bg-red-50 transition-colors flex-shrink-0 ml-2 disabled:opacity-50"
+                      className="p-1.5 rounded-lg hover:bg-[var(--hover-danger)] transition-colors flex-shrink-0 ml-2 disabled:opacity-50"
                       style={{ color: "var(--status-danger)" }}
                       aria-label={`移除 ${email}`}
                       disabled={betaBusy}

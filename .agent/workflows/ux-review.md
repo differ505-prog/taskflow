@@ -50,8 +50,9 @@ description: 以產品體驗總監與上市驗收官身分評估商業產品成�
     PROJ="$(basename "$PWD")"
 
     trigger_cursor() {
-      printf "%s" "請無視先前對話模式，嚴格依照 .cursor/rules/ui-executor.mdc 規範，立即讀取專案根目錄 ./task.md，批次實作所有標記為 [!] 或 [ ] 的任務並完成靜態驗證後將狀態改為 [?]。" | pbcopy
+      PROMPT="請無視先前對話模式，嚴格依照 .cursor/rules/ui-executor.mdc 規範，立即讀取專案根目錄 ./task.md，批次實作所有標記為 [!] 或 [ ] 的任務並完成靜態驗證後將狀態改為 [?]。"
       for attempt in 1 2 3; do
+        printf "%s" "$PROMPT" | pbcopy
         if osascript \
           -e 'tell application "Cursor" to activate' \
           -e 'delay 0.8' \
@@ -67,18 +68,23 @@ description: 以產品體驗總監與上市驗收官身分評估商業產品成�
           -e 'key code 34 using command down' \
           -e 'delay 0.6' \
           -e 'if frontmost is false then error "FOCUS_LOST_BEFORE_PASTE"' \
+          -e 'key code 0 using command down' \
+          -e 'delay 0.1' \
           -e 'key code 9 using command down' \
-          -e 'delay 0.35' \
-          -e 'set pastedOK to false' \
-          -e 'try' \
-          -e '  set focusEl to value of attribute "AXFocusedUIElement"' \
-          -e '  set focusVal to value of attribute "AXValue" of focusEl' \
-          -e '  if focusVal contains "ui-executor.mdc" then set pastedOK to true' \
-          -e 'end try' \
-          -e 'if pastedOK is false then' \
+          -e 'delay 0.45' \
+          -e 'tell current application to set the clipboard to "__VERIFY__"' \
+          -e 'delay 0.1' \
+          -e 'key code 0 using command down' \
+          -e 'delay 0.1' \
+          -e 'key code 8 using command down' \
+          -e 'delay 0.25' \
+          -e 'tell current application to set clipVal to (the clipboard as text)' \
+          -e 'if not (clipVal contains "ui-executor.mdc" and (length of clipVal) < 400) then' \
           -e '  key code 6 using command down' \
           -e '  error "PASTE_VERIFICATION_FAILED_ROLLED_BACK"' \
           -e 'end if' \
+          -e 'key code 124' \
+          -e 'delay 0.15' \
           -e 'key code 36' \
           -e 'end tell' >/dev/null 2>&1; then
           return 0
@@ -100,7 +106,7 @@ description: 以產品體驗總監與上市驗收官身分評估商業產品成�
         RETRIED=1
         trigger_cursor
       fi
-      if ! grep -Eq '^\s*[-*]\s*\[( |!)\]' task.md && ! pgrep -f "next build|vite build|tsc" >/dev/null 2>&1; then
+      if ! grep -Eq '^\s*[-*]\s*\[( |!)\]' task.md && ! pgrep -f "next build|vite build|tsc --noEmit" >/dev/null 2>&1; then
         sleep 3
         break
       fi

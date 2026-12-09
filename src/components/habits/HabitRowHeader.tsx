@@ -121,7 +121,7 @@ export function HabitRowHeader({
         {isArchived && onRestore ? (
           <button
             onClick={onRestore}
-            className="px-2 py-1 rounded-lg text-[12px] font-medium hover:bg-blue-50 transition-colors"
+            className="px-2 py-1 rounded-lg text-[12px] font-medium hover:bg-[var(--brand-tint)] transition-colors"
             style={{ color: "var(--brand)" }}
             aria-label="還原習慣"
           >

@@ -31,6 +31,15 @@ import {
   batchSaveTasks as batchSavePersonalTasks,
   deleteTask as deleteTaskFirebase,
 } from "../personalTaskSync";
+import {
+  addPendingTaskCreate,
+  addPendingTaskDelete,
+  getActiveTombstoneIds,
+  recordTaskTombstone,
+  removePendingTaskCreate,
+  removePendingTaskDelete,
+  removeTaskTombstone,
+} from "../taskSyncMerge";
 import { logger } from "../logger";
 
 const syncLog = logger.ns("TasksProvider");
@@ -47,6 +56,7 @@ interface WriteGuard {
   isWithinRecentWriteWindow: (id: string) => boolean;
   isWithinEditingActivityWindow: (id: string) => boolean;
   recentDeleteTimestamps: React.MutableRefObject<Map<string, number>>;
+  deletedTaskIdsRef: React.MutableRefObject<Set<string>>;
   markRecentDelete: (id: string) => void;
 }
 
@@ -138,9 +148,8 @@ export function TasksProvider({
   // use a ref so the closure is always fresh without adding to the dependency array.
   const toggleTaskStatusRef = useRef<(id: string) => void>(() => {});
 
-  // deletedTaskIdsRef + guard timers: originally in AppProvider.
-  // Kept here to track deleted task IDs locally for merge guards.
-  const deletedTaskIdsRef = useRef<Set<string>>(new Set());
+  // 共用 writeGuard.deletedTaskIdsRef，確保與 subscribeTasks / provider 同步讀取同一份刪除集合
+  const deletedTaskIdsRef = writeGuard.deletedTaskIdsRef;
   const deletedTaskIdsRef_deleteGuards = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
   // ── Sync tasksRef ───────────────────────────────────────────
@@ -165,21 +174,33 @@ export function TasksProvider({
   const persistPersonalTask = useCallback(
     (task: Task) => {
       if (!userUid) return;
-      savePersonalTask(userUid, task).catch((err) =>
-        syncLog.warn("savePersonalTask 失敗", { id: task.id, error: String(err) })
-      );
+      if (deletedTaskIdsRef.current.has(task.id) || getActiveTombstoneIds(userUid).has(task.id)) {
+        return;
+      }
+      savePersonalTask(userUid, task)
+        .then(() => removePendingTaskCreate(userUid, task.id))
+        .catch((err) =>
+          syncLog.warn("savePersonalTask 失敗", { id: task.id, error: String(err) })
+        );
     },
-    [userUid]
+    [userUid, deletedTaskIdsRef]
   );
 
   const persistPersonalTasks = useCallback(
     (batch: Task[]) => {
       if (!userUid || batch.length === 0) return;
-      batchSavePersonalTasks(userUid, batch).catch((err) =>
-        syncLog.warn("batchSavePersonalTasks 失敗", { count: batch.length, error: String(err) })
+      const tombstones = getActiveTombstoneIds(userUid);
+      const safeBatch = batch.filter(
+        (t) => !deletedTaskIdsRef.current.has(t.id) && !tombstones.has(t.id)
       );
+      if (safeBatch.length === 0) return;
+      batchSavePersonalTasks(userUid, safeBatch)
+        .then(() => safeBatch.forEach((t) => removePendingTaskCreate(userUid, t.id)))
+        .catch((err) =>
+          syncLog.warn("batchSavePersonalTasks 失敗", { count: safeBatch.length, error: String(err) })
+        );
     },
-    [userUid]
+    [userUid, deletedTaskIdsRef]
   );
 
   // ── Local helper ─────────────────────────────────────────────
@@ -410,6 +431,9 @@ export function TasksProvider({
       setTasks(updated);
       saveTasks(updated);
       markRecentlyWritten(id);
+      removeTaskTombstone(userUid, id);
+      removePendingTaskDelete(userUid, id);
+      addPendingTaskCreate(userUid, id);
       persistPersonalTask(task);
       return id;
     },
@@ -474,7 +498,12 @@ export function TasksProvider({
       tasksRef.current = updated;
       setTasks(updated);
       saveTasks(updated);
-      ids.forEach((id) => markRecentlyWritten(id));
+      ids.forEach((id) => {
+        markRecentlyWritten(id);
+        removeTaskTombstone(userUid, id);
+        removePendingTaskDelete(userUid, id);
+        addPendingTaskCreate(userUid, id);
+      });
       persistPersonalTasks(newTasks);
       return ids;
     },
@@ -541,6 +570,16 @@ export function TasksProvider({
       const previous = previousTasksRef.current;
       const task = previous.find((t) => t.id === taskId);
       if (!task) return;
+      deletedTaskIdsRef.current.delete(taskId);
+      const existingGuard = deletedTaskIdsRef_deleteGuards.current.get(taskId);
+      if (existingGuard) {
+        clearTimeout(existingGuard);
+        deletedTaskIdsRef_deleteGuards.current.delete(taskId);
+      }
+      recentDeleteTimestamps.current.delete(taskId);
+      removeTaskTombstone(userUid, taskId);
+      removePendingTaskDelete(userUid, taskId);
+      addPendingTaskCreate(userUid, taskId);
       const currentTasks = tasksRef.current;
       const updated = [task, ...currentTasks];
       tasksRef.current = updated;
@@ -549,7 +588,7 @@ export function TasksProvider({
       markRecentlyWritten(taskId);
       persistPersonalTask(task);
     },
-    [setTasks, markRecentlyWritten, persistPersonalTask]
+    [setTasks, markRecentlyWritten, persistPersonalTask, userUid, deletedTaskIdsRef, recentDeleteTimestamps]
   );
 
   // ── deleteTask ───────────────────────────────────────────────
@@ -561,8 +600,11 @@ export function TasksProvider({
 
       previousTasksRef.current = currentTasks;
 
-      // §FIX-J: deletedTaskIdsRef must survive until Realtime DELETE callback processes it.
+      // 寫入本地墓碑與待刪佇列，防止離線／重整／跨裝置舊快取將已刪任務推回雲端
       deletedTaskIdsRef.current.add(id);
+      recordTaskTombstone(userUid, id);
+      addPendingTaskDelete(userUid, id);
+      removePendingTaskCreate(userUid, id);
       const DELETE_GUARD_MS = 30_000;
       const existingGuard = deletedTaskIdsRef_deleteGuards.current.get(id);
       if (existingGuard) clearTimeout(existingGuard);
@@ -577,17 +619,23 @@ export function TasksProvider({
       setTasks(updated);
       saveTasks(updated);
 
-      if (userUid) {
-        deleteTaskFirebase(userUid, id).catch((err) =>
-          console.warn(`[TasksProvider] deleteTaskFirebase 失敗 ${id}`, err)
-        );
-      }
-
       // Mark as recently deleted for undo-window guards
       recentDeleteTimestamps.current.set(id, Date.now());
       setTimeout(() => recentDeleteTimestamps.current.delete(id), RECENT_DELETE_WINDOW_MS);
+
+      if (userUid) {
+        try {
+          await deleteTaskFirebase(userUid, id);
+          removePendingTaskDelete(userUid, id);
+        } catch (err) {
+          syncLog.warn("deleteTask 雲端刪除失敗，保留 pendingDelete 等待重試", {
+            id,
+            error: String(err),
+          });
+        }
+      }
     },
-    [recentDeleteTimestamps, setTasks, userUid]
+    [recentDeleteTimestamps, setTasks, userUid, deletedTaskIdsRef]
   );
 
   // ── toggleTaskStatus ─────────────────────────────────────────

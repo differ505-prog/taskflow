@@ -117,7 +117,7 @@ export function CalendarTaskItem({
             haptic("medium");
             onDelete();
           }}
-          className="flex-shrink-0 -mr-2 p-1 rounded-lg opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-red-50 transition-all duration-150 active:scale-90"
+          className="flex-shrink-0 -mr-2 p-1 rounded-lg opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-[var(--hover-danger)] transition-all duration-150 active:scale-90"
           style={{ color: "var(--text-tertiary)" }}
           aria-label="刪除任務"
           title="刪除"

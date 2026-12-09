@@ -27,7 +27,7 @@ export default function PresenceDot() {
 
   return (
     <div
-      className="inline-flex items-center gap-2 rounded-full bg-slate-100/50 px-3 py-1.5 backdrop-blur"
+      className="relative inline-flex items-center gap-2 rounded-full bg-[var(--surface-hover)] px-3 py-1.5 backdrop-blur"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       aria-label={`此刻約有 ${range.min} 到 ${range.max} 位專注中,這是基於時區的估算數值`}
@@ -39,7 +39,7 @@ export default function PresenceDot() {
       </span>
 
       {/* 主文案:字體縮小 + 顏色調淡,更緊密依附 FAB */}
-      <span className="text-[11px] text-slate-400 tabular-nums">
+      <span className="text-[11px] text-[var(--text-tertiary)] tabular-nums">
         此刻約有 {range.min}-{range.max} 位專注中
       </span>
 
@@ -51,13 +51,13 @@ export default function PresenceDot() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 4 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="absolute bottom-full right-0 mb-2 w-64 rounded-lg bg-slate-800/95 px-3 py-2 text-xs leading-relaxed text-slate-100 shadow-lg backdrop-blur"
+            className="absolute bottom-full right-0 mb-2 w-64 rounded-lg bg-[var(--surface-elevated)] px-3 py-2 text-xs leading-relaxed text-[var(--text-primary)] shadow-lg ring-1 ring-[var(--border)] backdrop-blur"
             role="tooltip"
           >
             此刻約有 {range.min} 到 {range.max} 位用戶與你同在,這是基於時區的估算,希望能為你的專注時刻帶來一點安靜的陪伴。
             {/* 小三角箭頭 */}
             <span
-              className="absolute right-4 top-full h-2 w-2 -translate-y-1/2 rotate-45 bg-slate-800/95"
+              className="absolute right-4 top-full h-2 w-2 -translate-y-1/2 rotate-45 bg-[var(--surface-elevated)]"
               aria-hidden
             />
           </motion.div>

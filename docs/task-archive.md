@@ -112,3 +112,16 @@
 - [x] **Phase 3（3.1–3.5）**：移除 `FirebaseDataProvider.tsx`、`firebase.ts`、`firestore.rules` 與雙軌 legacy 分支，拆出純 Supabase `sharedListBridge.ts`，卸載 `firebase`，新增 `supabase/migrations/README.md`
 - [x] **Phase 4（4.1–4.5）**：合併 `GhostButton`/`ProWaitlistModal` 至單一 `ProGhostButton` + `UpgradeModal`（補齊全模式 `Esc` 與 `relative` 關閉鈕定位）；建立 `useOnboardingFlow` 單一互斥狀態機（含跨元件事件同步與 `hasTasks`）；以原生 `useSyncExternalStore` 取代 `zustand`、以輕量 Hook 取代 `@tanstack/react-query`
 - [x] **Phase 5（5.1–5.5）**：10 個散落 Hooks 收斂至 `src/hooks/`；5 個破千行元件全數拆解至 `<= 450` 行（`HabitsPage` 327、`CalendarView` 361、`TaskForm` 425、`TaskDetailPanel` 441、`AppShell` 443）；接入 `dependency-cruiser`（修復 5 處 `SettingsSections` 循環依賴，421 模組 0 違規）與 `jscpd`（1.89% 重複率 `< 3%`）掛載 CI；全站 Build Gate 全綠（`tsc`、`biome`、`knip`、`depcruise`、`jscpd`、`vitest` 30 檔 / 335 測試、`next build` 36/36 頁、`check:sw`、Playwright E2E 4/4 smoke）
+
+## 方案 A：App Store 上市止血版 ＋ 手機版擠壓 Bug 修復 已驗收歸檔（2026-12-09｜Round 0: 6.8 → Round 1: 7.8 → Round 2 驗收通過 9.2 / 10.0）
+- [x] **1.1 修復手機版 `isMobile` 永遠為 `false`**（`src/components/shell/useAppShellTaskControls.ts` 補回 `window.innerWidth < 768` 偵測，手機端不再誤掛 44px 拖曳手柄）
+- [x] **1.2 修復手機版任務標題擠壓成窄條與膠囊重疊**（`src/components/shell/AppShellMainContent.tsx` 改 `px-3 sm:px-6`、`src/components/TaskListItem.tsx` 手機改上下雙行滿寬標題並隱藏與左滑重複的按鈕）
+- [x] **1.3 修復收集箱／今天／全部任務頁頭標題空白**（`src/components/shell/useAppShellSummary.ts` 補齊 `VIEW_TITLES` 靜態對應）
+- [x] **1.4 修復 `BoardDrawer` 底層 `FeedbackButton` 穿透、安全區與上方裁切**（`src/components/ZenDashboard.tsx`、`src/components/ZenHomeShell.tsx`、`src/components/AppShell.tsx`）
+- [x] **1.5 Phase 1 單元與建置驗證**（`vitest` 31 檔 / 341 測試全綠、`next build` 36/36 頁通過）
+- [x] **2.1–2.4 全站深色模式硬編碼亮色全面 Token 化**（`CommandCenter` 含 L311、`AppLayout` `MonthViewTabs`、`AddToTodayButton`、`ZenHomeShell`、`FlowTimer`、`PresenceDot`、`ProgressBadge`、`WarmupFlow`、`WarmupSection`、`FeedbackButton`、`TaskCommentsDrawer`、`TaskCommentsInline`、`SwipeableSubTask`、`HabitRowHeader`、`DescriptionSection` 及全站 11 處 `hover:bg-red-50` 清零）
+- [x] **3.1 移除禪模式主畫面假門 `ProGhostButton`**（`src/components/ZenDashboard.tsx` 移除「無聲營地」與「啟動專注消耗條」及未使用 import）
+- [x] **3.2 更新 `LandingPage.tsx` 上市合規**（移除「Beta 公測中」字樣並補上受 `AUTH_PROVIDERS.apple.enabled` 控制的 HIG 合規 Sign in with Apple 按鈕）
+- [x] **3.3 修正 `TaskListItem.tsx` 中文子任務字體**（L453 / L512 `font-mono` → `font-sans`）
+- [x] **4.1–4.2 品牌門面圖資重製與清理**（滿版無白邊 Indigo 512/192/180 App Icon、1200×630 與 1200×1200 無錯字 OG 圖；刪除 `.tmp` 與 `scripts/gen-brand-images.js` 修復 `knip`）
+- [x] **5.1 全站品質門檻總驗收**（`tsc` 0 錯、`biome` 0 error、`knip` 0 問題、`depcruise` 0 違規、`vitest` 31 檔 341 測全綠、`next build` 36/36 頁、`check:sw` exit 0）

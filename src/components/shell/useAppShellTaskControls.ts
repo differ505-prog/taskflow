@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSensors, useSensor } from "@dnd-kit/core";
 import {
   MouseSensor,
@@ -40,6 +40,13 @@ export function useAppShellTaskControls({
   // 桌面版維持 sortable 完整功能。
   const [isMobile, setIsMobile] = useState(false);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   // MouseSensor + TouchSensor(取代 PointerSensor)
   // 原因:PointerSensor 在 iOS Safari 上已知限制 — touchmove 期間無法可靠 preventDefault,

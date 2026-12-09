@@ -176,40 +176,40 @@ export function CommandCenter({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="flex h-full min-h-0 flex-col gap-6 bg-slate-50/95 p-4 sm:p-6"
+      className="flex h-full min-h-0 flex-col gap-6 bg-[var(--surface-muted)] p-4 sm:p-6"
       role="region"
       aria-label="Command Center：戰略排程模式"
     >
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/60 pb-4">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
           <div className="flex flex-col">
-            <h1 className="text-balance text-lg font-semibold tracking-tight text-slate-800 sm:text-xl">
+            <h1 className="text-balance text-lg font-semibold tracking-tight text-[var(--text-primary)] sm:text-xl">
               Command Center
             </h1>
-            <p className="text-balance text-xs text-slate-400">
+            <p className="text-balance text-xs text-[var(--text-tertiary)]">
               拖曳待命任務到任一日期 · 過去的破關會微微發光,未來模糊無壓
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 rounded-full bg-white/70 px-2 py-1 ring-1 ring-slate-200/60">
+            <div className="flex items-center gap-1 rounded-full bg-[var(--surface)]/70 px-2 py-1 ring-1 ring-[var(--border)]">
               <button
                 type="button"
                 onClick={() => setMonthOffset((v) => v - 1)}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 active:scale-95"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] active:scale-95"
                 aria-label="上個月"
               >
                 <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m15 18-6-6 6-6" />
                 </svg>
               </button>
-              <span className="min-w-[88px] text-center text-sm font-medium text-slate-600">
+              <span className="min-w-[88px] text-center text-sm font-medium text-[var(--text-secondary)]">
                 {visibleMonth.getFullYear()} 年 {visibleMonth.getMonth() + 1} 月
               </span>
               <button
                 type="button"
                 onClick={() => setMonthOffset((v) => v + 1)}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 active:scale-95"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] active:scale-95"
                 aria-label="下個月"
               >
                 <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -221,7 +221,7 @@ export function CommandCenter({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={() => setMonthOffset(0)}
-              className="flex h-8 items-center gap-1 rounded-full bg-white/70 px-3 text-[12px] font-medium text-slate-600 ring-1 ring-slate-200/60 transition-all hover:bg-white hover:text-slate-800 active:scale-95"
+              className="flex h-8 items-center gap-1 rounded-full bg-[var(--surface)]/70 px-3 text-[12px] font-medium text-[var(--text-secondary)] ring-1 ring-[var(--border)] transition-all hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)] active:scale-95"
               aria-label="跳回今天"
             >
               今天
@@ -230,7 +230,7 @@ export function CommandCenter({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center gap-1.5 rounded-full bg-slate-800 px-4 py-2 text-sm font-medium text-slate-50 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-slate-900 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand)] px-4 py-2 text-sm font-medium text-[var(--brand-foreground)] shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[var(--brand-hover)] hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
               aria-label="返回收件箱"
             >
               <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -258,7 +258,7 @@ export function CommandCenter({ onClose }: { onClose: () => void }) {
           </div>
           <DragOverlay>
             {activeTask ? (
-              <div className="rounded-xl bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-xl ring-1 ring-slate-300">
+              <div className="rounded-xl bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--text-primary)] shadow-xl ring-1 ring-[var(--border)]">
                 {activeTask.title}
               </div>
             ) : null}
@@ -274,22 +274,22 @@ export function CommandCenter({ onClose }: { onClose: () => void }) {
 function BacklogPanel({ tasks }: { tasks: Task[] }) {
   return (
     <aside
-      className="flex flex-col gap-3 rounded-2xl bg-white/60 p-4 ring-1 ring-slate-200/60 backdrop-blur"
+      className="flex flex-col gap-3 rounded-2xl bg-[var(--surface)]/60 p-4 ring-1 ring-[var(--border)] backdrop-blur"
       aria-label="待命任務"
     >
       <div className="flex items-baseline justify-between">
-        <h2 className="text-balance text-xs font-semibold uppercase tracking-widest text-slate-400">
+        <h2 className="text-balance text-xs font-semibold uppercase tracking-widest text-[var(--text-tertiary)]">
           Backlog
         </h2>
-        <span className="text-[11px] text-slate-400">{tasks.length} 個待命</span>
+        <span className="text-[11px] text-[var(--text-tertiary)]">{tasks.length} 個待命</span>
       </div>
-      <p className="text-balance text-[11px] leading-relaxed text-slate-400">
+      <p className="text-balance text-[11px] leading-relaxed text-[var(--text-tertiary)]">
         把任務拖到右邊任一日期即可排程
       </p>
 
       {tasks.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-200/60 bg-slate-50/60 px-3 py-6 text-center">
-          <p className="text-balance text-xs text-slate-400">所有任務都已排程 · 享受清晰</p>
+        <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-muted)]/60 px-3 py-6 text-center">
+          <p className="text-balance text-xs text-[var(--text-tertiary)]">所有任務都已排程 · 享受清晰</p>
         </div>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -308,7 +308,7 @@ function BacklogItem({ task }: { task: Task }) {
   return (
     <li
       ref={setNodeRef}
-      className={`group flex cursor-grab touch-none items-center gap-3 rounded-xl bg-white px-3 py-2.5 text-sm text-slate-700 ring-1 ring-slate-200/60 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-sm active:cursor-grabbing ${
+      className={`group flex cursor-grab touch-none items-center gap-3 rounded-xl bg-[var(--surface)] px-3 py-2.5 text-sm text-[var(--text-primary)] ring-1 ring-[var(--border)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-sm active:cursor-grabbing ${
         isDragging ? "opacity-40" : "opacity-100"
       }`}
       {...attributes}
@@ -324,7 +324,7 @@ function BacklogItem({ task }: { task: Task }) {
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="transition-colors duration-200 group-hover:text-slate-500"
+        className="transition-colors duration-200 group-hover:text-[var(--text-secondary)]"
           style={{ color: "var(--text-tertiary)" }}
       >
         <circle cx="9" cy="6" r="1" fill="currentColor" />
@@ -356,7 +356,7 @@ function CalendarGrid({
         {WEEKDAY_LABELS.map((label) => (
           <div
             key={label}
-            className="text-center text-[11px] font-medium uppercase tracking-wider text-slate-400"
+            className="text-center text-[11px] font-medium uppercase tracking-wider text-[var(--text-tertiary)]"
           >
             {label}
           </div>
@@ -394,17 +394,17 @@ function DateCellView({
   const containerClass = cell.isFuture
     ? "bg-zinc-50/30 ring-zinc-200/30 text-zinc-400"
     : cell.isPast
-    ? "bg-white/70 ring-slate-200/60"
-    : "bg-white ring-slate-200";
+    ? "bg-[var(--surface)]/70 ring-[var(--border)]"
+    : "bg-[var(--surface)] ring-[var(--border)]";
 
-  const todayHighlight = cell.isToday ? "ring-2 ring-slate-700 shadow-sm" : "";
+  const todayHighlight = cell.isToday ? "ring-2 ring-[var(--brand)] shadow-sm" : "";
   const nonCurrentMonth = !cell.isCurrentMonth ? "opacity-40" : "";
 
   return (
     <div
       ref={setNodeRef}
       className={`group relative flex min-h-[88px] flex-col gap-1 rounded-xl p-2 ring-1 transition-all duration-200 ease-out ${containerClass} ${todayHighlight} ${nonCurrentMonth} ${
-        isOver ? "scale-[1.02] bg-slate-100 ring-slate-400 shadow-md" : ""
+        isOver ? "scale-[1.02] bg-[var(--surface-hover)] ring-[var(--border)] shadow-md" : ""
       }`}
       aria-label={`${cell.date}${cell.isToday ? " (今天)" : ""}`}
     >
@@ -412,12 +412,12 @@ function DateCellView({
         <span
           className={`text-xs ${
             cell.isToday
-              ? "font-semibold text-slate-800"
+              ? "font-semibold text-[var(--text-primary)]"
               : cell.isFuture
               ? "text-zinc-400"
               : cell.isCurrentMonth
-              ? "text-slate-700"
-              : "text-slate-400"
+              ? "text-[var(--text-primary)]"
+              : "text-[var(--text-tertiary)]"
           }`}
         >
           {cell.day}
@@ -429,8 +429,8 @@ function DateCellView({
             key={task.taskId}
             className={`group/task flex items-center gap-1 truncate rounded-md px-1.5 py-0.5 text-[11px] ${
               task.status === "done"
-                ? "bg-amber-50/60 text-slate-400 line-through"
-                : "bg-slate-100/80 text-slate-700"
+                ? "bg-[var(--status-warning-tint)]/60 text-[var(--text-tertiary)] line-through"
+                : "bg-[var(--surface-hover)] text-[var(--text-primary)]"
             }`}
             title={task.title}
           >
@@ -440,7 +440,7 @@ function DateCellView({
                 e.stopPropagation();
                 onToggleStatus(task.taskId);
               }}
-              className="flex h-3 w-3 flex-shrink-0 items-center justify-center rounded-full border border-slate-300 transition-colors hover:border-slate-500"
+              className="flex h-3 w-3 flex-shrink-0 items-center justify-center rounded-full border border-[var(--border)] transition-colors hover:border-[var(--border-hover)]"
               aria-label={task.status === "done" ? "標記為未完成" : "標記為完成"}
             >
               {task.status === "done" && (
@@ -456,7 +456,7 @@ function DateCellView({
                 e.stopPropagation();
                 onUnschedule(task.taskId);
               }}
-              className="flex-shrink-0 text-slate-300 opacity-0 transition-opacity hover:text-slate-500 group-hover/task:opacity-100"
+              className="flex-shrink-0 text-[var(--text-tertiary)] opacity-0 transition-opacity hover:text-[var(--text-secondary)] group-hover/task:opacity-100"
               aria-label="取消排程"
               title="取消排程"
             >

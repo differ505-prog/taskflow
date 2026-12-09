@@ -164,7 +164,7 @@ export function AppShellMainContent(props: AppShellMainContentProps) {
   } = props;
 
   return (
-    <div className="px-6 py-5 min-w-0 flex flex-col flex-1">
+    <div className="px-3 sm:px-6 py-4 sm:py-5 min-w-0 flex flex-col flex-1">
       {/* 今天視圖節慶橫幅 + Viewer 唯讀提示 */}
       <AppShellBanners
         currentView={currentView}

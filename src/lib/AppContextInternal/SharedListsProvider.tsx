@@ -291,9 +291,11 @@ export function SharedListsProvider({
   const deleteSharedTask = useCallback((sharedListId: string, taskId: string) => {
     if (!canEditSharedList(sharedListId)) {
       log.warn("Viewer cannot delete tasks");
+      toast.error("您沒有此共享清單的刪除權限");
       return;
     }
-    const data = sharedLists[sharedListId];
+    const currentSharedLists = getSharedLists();
+    const data = currentSharedLists[sharedListId] || sharedLists[sharedListId];
     if (!data) return;
     const updatedTasks = data.tasks.filter((t) => t.id !== taskId);
     const updatedData: SharedListData = { ...data, tasks: updatedTasks };
@@ -306,7 +308,7 @@ export function SharedListsProvider({
     lastSyncedTaskCountRef.current[sharedListId] = updatedTasks.length;
     updateSharedSnapshot(sharedListId, updatedData.list, updatedTasks, ownerId, data.ownerName, (sid, writtenTasks) => {
       setSharedLists((prev) => ({ ...prev, [sid]: { ...prev[sid], tasks: writtenTasks } }));
-      saveSharedList(sid, { ...sharedLists[sid], tasks: writtenTasks });
+      saveSharedList(sid, { ...data, tasks: writtenTasks });
       snapshotTasksRef.current[sid] = writtenTasks;
       const hash = JSON.stringify(writtenTasks.map((t) => `${t.id}:${t.updatedAt}`).sort());
       lastSyncedHashRef.current[sid] = hash;
@@ -314,6 +316,7 @@ export function SharedListsProvider({
       isWritingRef.current[sid] = false;
     }).catch((err) => {
       log.error("Failed to delete task", err);
+      toast.error("刪除同步失敗，任務已還原");
       isWritingRef.current[sharedListId] = false;
       saveSharedList(sharedListId, data);
       setSharedLists(getSharedLists());

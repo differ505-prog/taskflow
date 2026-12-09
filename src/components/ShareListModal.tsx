@@ -134,7 +134,7 @@ function MemberRow({
           </select>
           <button
             onClick={onRemove}
-            className="p-1.5 rounded-lg hover:bg-red-50 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-[var(--hover-danger)] transition-colors"
             style={{ color: "var(--status-danger)" }}
             title="移除成員"
           >
@@ -589,7 +589,7 @@ export function ShareListModal({ isOpen, onClose, listToShare: staleListToShare,
                       onClick={() => {
                         removeAcceptedSharedList(key);
                       }}
-                      className="p-2 rounded-lg hover:bg-red-50 transition-colors flex-shrink-0"
+                      className="p-2 rounded-lg hover:bg-[var(--hover-danger)] transition-colors flex-shrink-0"
                       style={{ color: "var(--text-tertiary)" }}
                       title="離開清單"
                     >

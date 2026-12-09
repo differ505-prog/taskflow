@@ -51,9 +51,47 @@ export function CalendarView({
     completeTask,
     addTask,
     deleteTask,
+    deleteSharedTask,
     searchQuery,
     selectTask,
   } = useApp();
+  const findSharedListIdForTask = useCallback(
+    (taskId: string): string | undefined => {
+      for (const [listId, data] of Object.entries(sharedLists) as [string, SharedListData][]) {
+        if (data.tasks.some((t: Task) => t.id === taskId)) return listId;
+      }
+      return undefined;
+    },
+    [sharedLists],
+  );
+  const handleToggleTaskStatus = useCallback(
+    (taskId: string) => {
+      const sharedListId = findSharedListIdForTask(taskId);
+      if (sharedListId) {
+        const task = sharedLists[sharedListId]?.tasks.find((t: Task) => t.id === taskId);
+        if (!task) return;
+        const nextDone = task.status !== "done";
+        updateSharedTask(sharedListId, taskId, {
+          status: nextDone ? "done" : "todo",
+          completedAt: nextDone ? new Date().toISOString() : undefined,
+        });
+        return;
+      }
+      completeTask(taskId);
+    },
+    [findSharedListIdForTask, sharedLists, updateSharedTask, completeTask],
+  );
+  const handleDeleteTask = useCallback(
+    (taskId: string) => {
+      const sharedListId = findSharedListIdForTask(taskId);
+      if (sharedListId) {
+        deleteSharedTask(sharedListId, taskId);
+      } else {
+        void deleteTask(taskId);
+      }
+    },
+    [findSharedListIdForTask, deleteSharedTask, deleteTask],
+  );
   const allTasks = useMemo(() => {
     const sharedTasks = Object.values(sharedLists || {}).flatMap((listData) => listData.tasks);
     return [...tasks, ...sharedTasks];
@@ -247,8 +285,8 @@ export function CalendarView({
             selectTask(id);
           }}
           onSelectTask={selectTask}
-          onToggleStatus={completeTask}
-          onDelete={deleteTask}
+          onToggleStatus={handleToggleTaskStatus}
+          onDelete={handleDeleteTask}
           onQuickAdd={submitQuickAdd}
           onOpenTaskForm={openTaskForm}
           prevMonth={hookPrevMonth}
@@ -348,8 +386,8 @@ export function CalendarView({
           selectTask(id);
         }}
         onQuickAdd={submitQuickAdd}
-        onToggleStatus={completeTask}
-        onDelete={deleteTask}
+        onToggleStatus={handleToggleTaskStatus}
+        onDelete={handleDeleteTask}
         externalDateTitleMap={externalCal.dateTitleMap}
         hideRecurring={hideRecurring}
         onToggleHideRecurring={toggleHideRecurring}

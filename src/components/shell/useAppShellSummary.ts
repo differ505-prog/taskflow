@@ -6,6 +6,18 @@ import type { SharedListData } from "@/lib/storage";
 import { getLocalToday } from "@/lib/dateUtils";
 import { getTasksViewFocusSummary } from "@/lib/pomodoroHelpers";
 
+const VIEW_TITLES: Record<string, string> = {
+  inbox: "收集箱",
+  today: "今天",
+  all: "全部任務",
+  archived: "已封存",
+  quadrant: "緩急圖",
+  calendar: "月視圖",
+  habits: "習慣打卡",
+  tags: "標籤管理",
+  stats: "統計分析",
+};
+
 export interface UseAppShellSummaryArgs {
   currentView: AppView;
   currentSharedListId: string | undefined;
@@ -61,7 +73,7 @@ export function useAppShellSummary({
     ? sharedLists[currentSharedListId]?.list.name
     : currentListId
       ? lists.find((l) => l.id === currentListId)?.name
-      : undefined;
+      : (VIEW_TITLES[currentView] ?? "任務");
 
   const selectedTask = selectedTaskId
     ? currentSharedListId
