@@ -20,7 +20,7 @@ npm run dev
 - **動畫**: Framer Motion 12
 - **圖示**: Lucide React
 - **時間**: date-fns 4
-- **持久化**: LocalStorage
+- **持久化**: Supabase（共享清單 / Realtime）+ Firebase（個人任務 / Storage）
 
 ## 功能特色
 
@@ -32,7 +32,7 @@ npm run dev
 - 搜尋過濾
 - 網格/列表視圖切換
 - 響應式設計 (桌機/平板/手機)
-- 資料本地持久化
+- 資料雲端持久化（Supabase + Firebase）
 - **附件上傳**（限管理員 / Beta 用戶，使用 Firebase Storage）
 - **AI 任務粉碎機** (Gemini 1.5 Flash,幫 ADHD 把任務拆成 3-5 個極微小步驟;每日 3 次上限)
 
